@@ -4,6 +4,8 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using PWE.App.ViewModels;
 using PWE.Core.Domain;
+using PWE.Windows.FileSystem.Canonical;
+using PWE.Windows.Shell.Launch;
 
 namespace PWE.App.Views;
 
@@ -98,6 +100,9 @@ public partial class ExplorerView : UserControl
                 Add("위로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,-1)),vm.CanMoveProject(id,-1));
                 Add("아래로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,1)),vm.CanMoveProject(id,1));
                 Add("경로 재연결…",MainViewModel.Cmd(()=>vm.ReconnectAsync(id)));
+                var project=nodes[0].Project;
+                menu.Items.Add(new Separator());
+                Add("정본 비교·배포 (ai_skills)…",MainViewModel.Cmd(() => { OpenCanonicalSync(project); return Task.CompletedTask; }));
             }
             Add(nodes.Count>1 ? "선택한 프로젝트 등록 해제…" : "등록 해제…",
                 MainViewModel.Cmd(()=>vm.UnregisterProjectsAsync(nodes)));
@@ -117,6 +122,13 @@ public partial class ExplorerView : UserControl
 
         void Add(string label, ICommand command, bool enabled=true) =>
             menu.Items.Add(new MenuItem { Header=label, Command=command, IsEnabled=enabled });
+    }
+    private static void OpenCanonicalSync(ProjectRegistration project)
+    {
+        var model=new CanonicalSyncViewModel(project.DisplayName,project.Path,new CanonicalSyncService(),MeldLauncher.Detect(),
+            (title,summary,details)=>ProjectListDialog.Show(title,summary,details,"배포","취소"),
+            (title,summary,details)=>ProjectListDialog.Show(title,summary,details));
+        new CanonicalSyncWindow(model) { Owner=Application.Current.MainWindow }.Show();
     }
     private static void CopyTreePaths(IEnumerable<TreeFolderNodeViewModel> nodes) =>
         Clipboard.SetText(string.Join(Environment.NewLine,nodes.Select(node=>node.NameToolTip).Distinct(StringComparer.OrdinalIgnoreCase)));

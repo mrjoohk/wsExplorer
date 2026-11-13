@@ -82,6 +82,16 @@ PWE.App.exe --data-root C:\PWE-Test-State
 
 삭제가 필요하면 별도로 Windows 탐색기에서 수행한다. PWE가 Windows의 Undo나 복원을 보장하지는 않는다.
 
+## 정본 비교·배포 (ai_skills)
+
+프로젝트 루트를 오른쪽 클릭하거나 프로젝트 관리 메뉴에서 **정본 비교·배포 (ai_skills)…**를 고른다. 정본은 `AI_SKILLS_HOME`, 없으면 프로젝트 상위 폴더의 `ai_skills/skills/pipelines.json`으로 찾는다.
+
+- 비교 대상: `templates/project`의 시작 템플릿 파일과, 프로젝트에 **이미 있는** 스킬 사본(`.claude/skills`, `.agents/skills`, 구 경로 `.codex/skills`). 텍스트 파일은 ai_skills와 같은 방식으로 줄바꿈(CRLF/LF)·BOM 차이를 무시한다.
+- 비교 제외: 링크(공용 연결)된 스킬, `SKILL.md`가 없는 빈 폴더, 이전 이름(별칭) 스킬, 정본에 없는 프로젝트 전용 스킬.
+- Meld: 스킬 묶음은 폴더 비교, 양쪽에 있는 파일은 파일 비교로 연다. 왼쪽이 정본, 오른쪽이 프로젝트다. Meld에서 저장하면 그 파일(정본 포함)이 바로 바뀐다.
+- 배포 규칙: 기본으로 아무것도 선택하지 않는다. 선택한 파일만 정본으로 **백업 없이 덮어쓴다**. `GLOBAL_RULES.md`, `PROJECT_RULES.template.md`, `tools/`, `policies/`, `graph/checks_config.template.json`, 스킬 사본 파일이 대상이다. `AGENTS.md`·`CLAUDE.md`는 없을 때만 만들고 다르면 Meld로 직접 병합한다. README·대장·로그·`skills-manifest.json`은 참고용이다.
+- 안전장치: 새 스킬 사본을 만들거나 프로젝트 파일을 지우지 않는다. 쓰기 직전에 정본과 프로젝트 파일이 비교 때와 같은지 다시 확인하고, 다르면 건너뛴다. 상위 경로의 링크와 프로젝트 밖 대상은 거부한다.
+
 ## 단축키
 
 | 입력 | 동작 |

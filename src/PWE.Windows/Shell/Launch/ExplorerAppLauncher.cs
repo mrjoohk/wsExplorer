@@ -167,7 +167,7 @@ public sealed class ExplorerAppLauncher
         return archive;
     }
 
-    private static string? FindExecutable(string executableName, string installFolder)
+    internal static string? FindExecutable(string executableName, string installFolder)
     {
         foreach (var hive in new[] { RegistryHive.CurrentUser, RegistryHive.LocalMachine })
         {

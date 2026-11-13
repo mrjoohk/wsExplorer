@@ -1,0 +1,224 @@
+using System.IO;
+using PWE.Core.Domain;
+using PWE.Windows.FileSystem.Canonical;
+using PWE.Windows.Shell.Launch;
+
+namespace PWE.Windows.Tests.Canonical;
+
+/// <summary>Fixture: workspace/ai_skills (catalog, one skill, starter template) and workspace/proj.</summary>
+public sealed class CanonicalSyncServiceTests : IDisposable
+{
+    private readonly string workspace = Path.Combine(Path.GetTempPath(), "pwe-canonical-" + Guid.NewGuid().ToString("N"));
+    private string Library => Path.Combine(workspace, "ai_skills");
+    private string Project => Path.Combine(workspace, "proj");
+    private readonly CanonicalSyncService service = new();
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public CanonicalSyncServiceTests()
+    {
+        Write(Library, "skills/pipelines.json", """
+            {"schema_version":3,"canonical_root":"skills",
+             "categories":{"general":["alpha","beta"],"other":["gamma"]},
+             "skill_install_excludes":{"alpha":["runtime"]},
+             "skill_aliases":{"old-alpha":{"skill":"alpha"}}}
+            """);
+        Write(Library, "skills/general/alpha/SKILL.md", "alpha v2\n");
+        Write(Library, "skills/general/alpha/references/ref.md", "ref\n");
+        Write(Library, "skills/general/alpha/runtime/tool.py", "excluded\n");
+        Write(Library, "skills/general/beta/SKILL.md", "beta\n");
+        Write(Library, "templates/project/AGENTS.md", "agents canonical\n");
+        Write(Library, "templates/project/GLOBAL_RULES.md", "rules v2\n");
+        Write(Library, "templates/project/README.md", "starter readme\n");
+        Write(Library, "templates/project/tools/graph_checks.py", "checks v2\n");
+
+        Write(Project, "AGENTS.md", "project-specific agents\n");
+        Write(Project, "GLOBAL_RULES.md", "rules v1\r\n");
+        Write(Project, "README.md", "my project\n");
+        Write(Project, ".claude/skills/alpha/SKILL.md", "alpha v1\n");
+        Write(Project, ".claude/skills/alpha/local-notes.md", "mine\n");
+        Write(Project, ".agents/skills/alpha/SKILL.md", "alpha v2\r\n");
+        Write(Project, ".agents/skills/alpha/references/ref.md", "ref\n");
+        Directory.CreateDirectory(Path.Combine(Project, ".claude/skills/beta")); // empty placeholder
+        Write(Project, ".claude/skills/old-alpha/SKILL.md", "old\n");
+        Write(Project, ".claude/skills/my-own/SKILL.md", "project only skill\n");
+    }
+
+    public void Dispose()
+    {
+        try { Directory.Delete(workspace, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+    }
+
+    private static void Write(string root, string rel, string text)
+    {
+        var path = Path.Combine(root, rel.Replace('/', Path.DirectorySeparatorChar));
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        File.WriteAllText(path, text);
+    }
+
+    private string Read(string rel) => File.ReadAllText(Path.Combine(Project, rel.Replace('/', Path.DirectorySeparatorChar)));
+    private CanonicalComparison Compare() { var r = service.Compare(Project, Library, Ct); Assert.True(r.IsSuccess, r.Error?.UserMessage); return r.Value!; }
+    private static CanonicalFileEntry File_(CanonicalComparison c, string projectRelative) =>
+        c.Groups.SelectMany(g => g.Files).Single(f => f.ProjectRelativePath == projectRelative);
+
+    [Fact]
+    public void LocatesNearestAncestorLibrary()
+    {
+        if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(CanonicalLibraryLocator.EnvironmentVariable)))
+            Assert.Skip("AI_SKILLS_HOME is set; ancestor discovery is bypassed by design.");
+        var r = CanonicalLibraryLocator.Locate(Project);
+        Assert.True(r.IsSuccess);
+        Assert.Equal(Path.GetFullPath(Library), r.Value!.Root);
+        Assert.Equal(["alpha", "beta"], r.Value.Skills.Keys.Order());  // gamma has no SKILL.md
+        Assert.Equal("alpha", r.Value.Aliases["old-alpha"]);
+    }
+
+    [Fact]
+    public void ComparesTemplateAndExistingSkillCopies()
+    {
+        var c = Compare();
+        Assert.True(c.DeploymentAllowed);
+        Assert.Equal(CanonicalFileStatus.Changed, File_(c, "GLOBAL_RULES.md").Status);
+        Assert.Equal(CanonicalFileStatus.MissingInProject, File_(c, "tools/graph_checks.py").Status);
+        Assert.Equal(CanonicalDeployPolicy.CreateOnly, File_(c, "AGENTS.md").Policy);
+        Assert.False(File_(c, "AGENTS.md").CanDeploy); // differs: merge by hand
+        Assert.False(File_(c, "README.md").CanDeploy); // reference only
+
+        var claude = c.Groups.Single(g => g.Id == ".claude/skills/alpha");
+        Assert.Equal(CanonicalFileStatus.Changed, claude.Files.Single(f => f.RelativePath == "SKILL.md").Status);
+        Assert.Equal(CanonicalFileStatus.MissingInProject, claude.Files.Single(f => f.RelativePath == "references/ref.md").Status);
+        Assert.Equal(CanonicalFileStatus.ProjectOnly, claude.Files.Single(f => f.RelativePath == "local-notes.md").Status);
+        Assert.DoesNotContain(claude.Files, f => f.RelativePath.StartsWith("runtime/"));
+
+        var agents = c.Groups.Single(g => g.Id == ".agents/skills/alpha");
+        Assert.All(agents.Files, f => Assert.Equal(CanonicalFileStatus.Same, f.Status)); // CRLF-only difference
+
+        Assert.False(c.Groups.Single(g => g.Id == ".claude/skills/beta").Comparable);       // empty placeholder
+        Assert.False(c.Groups.Single(g => g.Id == ".claude/skills/old-alpha").Comparable);  // alias
+        Assert.False(c.Groups.Single(g => g.Id == ".claude/skills/my-own").Comparable);     // project only
+        Assert.DoesNotContain(c.Groups, g => g.Id == ".claude/skills/gamma");
+    }
+
+    [Fact]
+    public void DeployOverwritesCreatesAndNeverDeletes()
+    {
+        var c = Compare();
+        var items = c.Groups.SelectMany(g => g.Files).Where(f => f.CanDeploy).ToArray();
+        var result = service.Deploy(c, items, Ct);
+        Assert.Equal(items.Length, result.Copied);
+        Assert.Equal("rules v2\n", Read("GLOBAL_RULES.md"));
+        Assert.Equal("checks v2\n", Read("tools/graph_checks.py"));
+        Assert.Equal("alpha v2\n", Read(".claude/skills/alpha/SKILL.md"));
+        Assert.Equal("ref\n", Read(".claude/skills/alpha/references/ref.md"));
+        Assert.Equal("mine\n", Read(".claude/skills/alpha/local-notes.md"));
+        Assert.Equal("project-specific agents\n", Read("AGENTS.md"));
+        Assert.Equal("my project\n", Read("README.md"));
+        Assert.Empty(Directory.GetFiles(Path.Combine(Project, ".claude/skills/beta")));
+        Assert.Empty(Directory.GetFiles(Project, "*.pwe-*.tmp", SearchOption.AllDirectories));
+
+        var again = Compare();
+        Assert.DoesNotContain(again.Groups.SelectMany(g => g.Files), f => f.CanDeploy);
+    }
+
+    [Fact]
+    public void DeployCreatesMissingCreateOnlyFile()
+    {
+        File.Delete(Path.Combine(Project, "AGENTS.md"));
+        var c = Compare();
+        var agents = File_(c, "AGENTS.md");
+        Assert.True(agents.CanDeploy);
+        Assert.Equal(1, service.Deploy(c, [agents], Ct).Copied);
+        Assert.Equal("agents canonical\n", Read("AGENTS.md"));
+    }
+
+    [Fact]
+    public void ProjectChangeAfterComparisonIsSkipped()
+    {
+        var c = Compare();
+        Write(Project, "GLOBAL_RULES.md", "edited after compare\n");
+        var r = service.Deploy(c, [File_(c, "GLOBAL_RULES.md")], Ct);
+        Assert.Equal(CanonicalDeployItemStatus.SkippedStale, r.Items.Single().Status);
+        Assert.Equal("edited after compare\n", Read("GLOBAL_RULES.md"));
+    }
+
+    [Fact]
+    public void CanonicalChangeAfterComparisonIsSkipped()
+    {
+        var c = Compare();
+        Write(Library, "templates/project/GLOBAL_RULES.md", "rules v3\n");
+        var r = service.Deploy(c, [File_(c, "GLOBAL_RULES.md")], Ct);
+        Assert.Equal(CanonicalDeployItemStatus.SkippedStale, r.Items.Single().Status);
+        Assert.Equal("rules v1\r\n", Read("GLOBAL_RULES.md"));
+    }
+
+    [Fact]
+    public void FileCreatedAfterComparisonIsNotOverwritten()
+    {
+        var c = Compare();
+        Write(Project, "tools/graph_checks.py", "local tool\n");
+        var r = service.Deploy(c, [File_(c, "tools/graph_checks.py")], Ct);
+        Assert.Equal(CanonicalDeployItemStatus.SkippedStale, r.Items.Single().Status);
+        Assert.Equal("local tool\n", Read("tools/graph_checks.py"));
+    }
+
+    [Fact]
+    public void ForgedEntriesAreRejected()
+    {
+        var c = Compare();
+        var real = File_(c, "GLOBAL_RULES.md");
+        var outside = real with { ProjectPath = Path.Combine(workspace, "outside.md") };
+        var reference = File_(c, "README.md") with { Policy = CanonicalDeployPolicy.Overwrite };
+        var r = service.Deploy(c, [outside, reference], Ct);
+        Assert.All(r.Items, x => Assert.Equal(CanonicalDeployItemStatus.Failed, x.Status));
+        Assert.False(File.Exists(Path.Combine(workspace, "outside.md")));
+        Assert.Equal("my project\n", Read("README.md"));
+    }
+
+    [Fact]
+    public void RemovedSkillCopyIsNotRecreated()
+    {
+        var c = Compare();
+        var item = c.Groups.Single(g => g.Id == ".claude/skills/alpha").Files.Single(f => f.RelativePath == "SKILL.md");
+        Directory.Delete(Path.Combine(Project, ".claude/skills/alpha"), true);
+        var r = service.Deploy(c, [item], Ct);
+        Assert.Equal(CanonicalDeployItemStatus.SkippedStale, r.Items.Single().Status);
+        Assert.False(Directory.Exists(Path.Combine(Project, ".claude/skills/alpha")));
+    }
+
+    [Fact]
+    public void LibraryItselfIsCompareOnly()
+    {
+        var r = service.Compare(Library, Library, Ct);
+        Assert.True(r.IsSuccess);
+        Assert.False(r.Value!.DeploymentAllowed);
+    }
+
+    [Fact]
+    public void JunctionedSkillCopyIsNotCompared()
+    {
+        var link = Path.Combine(Project, ".agents", "skills", "beta");
+        // A junction is what setup_shared_skills.py creates without Developer Mode.
+        var start = new System.Diagnostics.ProcessStartInfo("cmd.exe") { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+        foreach (var a in new[] { "/c", "mklink", "/J", link, Path.Combine(Library, "skills", "general", "beta") }) start.ArgumentList.Add(a);
+        using (var p = System.Diagnostics.Process.Start(start)!) { p.WaitForExit(); Assert.Equal(0, p.ExitCode); }
+        Assert.True((File.GetAttributes(link) & FileAttributes.ReparsePoint) != 0);
+        var c = Compare();
+        var group = c.Groups.Single(g => g.Id == ".agents/skills/beta");
+        Assert.False(group.Comparable);
+        Assert.Empty(group.Files);
+        Directory.Delete(link); // Remove the junction only, never its canonical target.
+        Assert.True(File.Exists(Path.Combine(Library, "skills", "general", "beta", "SKILL.md")));
+    }
+
+    [Fact]
+    public void MeldArgumentsPutCanonicalLeftAndRequireBothSides()
+    {
+        var left = Path.Combine(Library, "templates", "project", "GLOBAL_RULES.md");
+        var right = Path.Combine(Project, "GLOBAL_RULES.md");
+        var ok = MeldLauncher.BuildArguments(left, right, "정본", "프로젝트");
+        Assert.True(ok.IsSuccess);
+        Assert.Equal(["--label", "정본", "--label", "프로젝트", left, right], ok.Value!);
+        Assert.False(MeldLauncher.BuildArguments(left, Path.Combine(Project, "missing.md"), "a", "b").IsSuccess);
+        Assert.False(MeldLauncher.BuildArguments(left, Project, "a", "b").IsSuccess); // file vs directory
+        Assert.False(MeldLauncher.FromPath(null).Compare(left, right).IsSuccess);
+    }
+}
