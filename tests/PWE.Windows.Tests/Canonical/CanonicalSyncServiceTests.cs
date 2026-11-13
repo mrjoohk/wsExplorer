@@ -265,6 +265,97 @@ public sealed class CanonicalSyncServiceTests : IDisposable
         Assert.False(Directory.Exists(Drafts));
     }
 
+    private string HomeSkills => Path.Combine(workspace, "home", ".claude", "skills");
+    private string HomeId(string name) => HomeSkills.Replace('\\', '/') + "/" + name;
+    private CanonicalComparison CompareWithHome()
+    {
+        var r = service.Compare(Project, Library, Ct, [HomeSkills]);
+        Assert.True(r.IsSuccess, r.Error?.UserMessage);
+        return r.Value!;
+    }
+
+    [Fact]
+    public void ExtraSkillFolderIsComparedAndWritesStayInsideIt()
+    {
+        Write(HomeSkills, "alpha/SKILL.md", "alpha v1\n");
+        Write(HomeSkills, "personal/SKILL.md", "personal skill\n");
+        var c = CompareWithHome();
+        var alpha = Group(c, HomeId("alpha"));
+        Assert.True(alpha.Comparable);
+        Assert.Equal(HomeSkills, alpha.WriteRoot);
+        Assert.Contains(".claude/skills", alpha.Title);
+        Assert.True(Group(c, HomeId("personal")).ProjectOnly);
+        Assert.Null(Group(c, ".claude/skills/alpha").WriteRoot);
+
+        var skill = alpha.Files.Single(f => f.RelativePath == "SKILL.md");
+        var forged = skill with { ProjectPath = Path.Combine(Project, "GLOBAL_RULES.md") };
+        var r = service.Deploy(c, [forged, skill], Ct);
+        Assert.Equal(CanonicalDeployItemStatus.Failed, r.Items[0].Status);   // outside the extra folder
+        Assert.Equal(CanonicalDeployItemStatus.Copied, r.Items[1].Status);
+        Assert.Equal("alpha v2\n", File.ReadAllText(Path.Combine(HomeSkills, "alpha", "SKILL.md")));
+        Assert.Equal("rules v1\r\n", Read("GLOBAL_RULES.md"));
+        Assert.False(File.Exists(Path.Combine(HomeSkills, "alpha", "references", "ref.md"))); // only the selected file
+    }
+
+    [Fact]
+    public void ExtraFolderSkillIsStagedToDraftsWithItsFolderRecorded()
+    {
+        Write(HomeSkills, "personal/SKILL.md", "personal skill\nlog: " + Path.Combine(HomeSkills, "personal", "log.csv") + "\n");
+        var c = CompareWithHome();
+        var staged = service.StageDraft(c, Group(c, HomeId("personal")));
+        Assert.True(staged.IsSuccess, staged.Error?.UserMessage);
+        Assert.Single(staged.Value!.Warnings); // absolute path of this PC
+        var source = File.ReadAllText(Path.Combine(Drafts, "personal", CanonicalSyncService.DraftSourceFile));
+        Assert.Contains("추가 스킬 폴더: `" + HomeSkills + "`", source);
+        Assert.True(File.Exists(Path.Combine(HomeSkills, "personal", "SKILL.md")));
+    }
+
+    [Fact]
+    public void UnusableExtraFoldersAreReportedNotCompared()
+    {
+        var missing = Path.Combine(workspace, "nowhere");
+        var r = service.Compare(Project, Library, Ct,
+            [missing, Path.Combine(Library, "skills"), Path.Combine(Project, ".claude", "skills") + "\\", "relative\\skills"]);
+        Assert.True(r.IsSuccess);
+        var c = r.Value!;
+        Assert.Contains(c.Notices, n => n.Contains(missing));
+        Assert.Contains(c.Notices, n => n.Contains("정본과 겹쳐"));
+        Assert.Contains(c.Notices, n => n.Contains("이미 기본으로 비교"));
+        Assert.Contains(c.Notices, n => n.Contains("절대 경로"));
+        Assert.All(c.Groups, g => Assert.Null(g.WriteRoot));
+    }
+
+    [Fact]
+    public void SettingsStoreKeepsLibraryAndFoldersPerProject()
+    {
+        var store = new CanonicalSyncSettingsStore(Path.Combine(workspace, "data"));
+        Assert.Equal((CanonicalSyncSettings.Empty, (string?)null), store.Load());
+        var a = Guid.NewGuid(); var b = Guid.NewGuid();
+        Assert.Null(store.SaveLibraryRoot(Library + "\\"));
+        Assert.Null(store.SaveExtraSkillFolders(a, [HomeSkills, HomeSkills.ToUpperInvariant() + "\\", "relative", ""]));
+        Assert.Null(store.SaveExtraSkillFolders(b, [Project]));
+        var (saved, problem) = store.Load();
+        Assert.Null(problem);
+        Assert.Equal(Library, saved.LibraryRoot);
+        Assert.Equal([HomeSkills], saved.FoldersFor(a));
+        Assert.Equal([Project], saved.FoldersFor(b));
+
+        Assert.Null(store.SaveExtraSkillFolders(a, []));
+        Assert.Null(store.SaveLibraryRoot(null));
+        (saved, _) = store.Load();
+        Assert.Empty(saved.FoldersFor(a));
+        Assert.Equal([Project], saved.FoldersFor(b));
+        Assert.Null(saved.LibraryRoot);
+        Assert.Empty(Directory.GetFiles(Path.Combine(workspace, "data"), "*.tmp"));
+
+        File.WriteAllText(store.FilePath, "{ not json");
+        (saved, problem) = store.Load();
+        Assert.NotNull(problem);
+        Assert.Empty(saved.FoldersFor(b));
+        File.WriteAllText(store.FilePath, """{"schemaVersion":2}""");
+        Assert.NotNull(store.Load().Problem);
+    }
+
     [Fact]
     public void MeldArgumentsPutCanonicalLeftAndRequireBothSides()
     {

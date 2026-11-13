@@ -11,7 +11,7 @@ public sealed class CanonicalSyncViewModel : ObservableObject
 {
     private readonly CanonicalSyncService service;
     private readonly MeldLauncher meld;
-    private readonly Func<string, string, IEnumerable<string>, bool> confirm;
+    private readonly Func<string, string, IEnumerable<string>, string, bool> confirm;
     private readonly Action<string, string, IEnumerable<string>> report;
     private CanonicalComparison? comparison;
     private List<CanonicalGroupRow> allGroups = [];
@@ -20,12 +20,30 @@ public sealed class CanonicalSyncViewModel : ObservableObject
     private bool showOnlyDifferences = true, isBusy;
     private string summary = "", status = "", libraryText = "정본 확인 중…";
     private string[] notices = [];
+    private readonly Guid projectId;
+    private readonly CanonicalSyncSettingsStore? settings;
+    private readonly Func<string, string?, string?> pickFolder;
+    private string? libraryOverride, settingsProblem;
 
-    public CanonicalSyncViewModel(string projectName, string projectRoot, CanonicalSyncService service, MeldLauncher meld,
-        Func<string, string, IEnumerable<string>, bool> confirm, Action<string, string, IEnumerable<string>> report)
+    /// <param name="settings">Where the chosen ai_skills root and extra skill folders are kept; null keeps them for this window only.</param>
+    /// <param name="pickFolder">Shows a folder picker (title, initial folder) and returns the chosen folder or null.</param>
+    public CanonicalSyncViewModel(string projectName, string projectRoot, Guid projectId, CanonicalSyncService service, MeldLauncher meld,
+        Func<string, string, IEnumerable<string>, string, bool> confirm, Action<string, string, IEnumerable<string>> report,
+        CanonicalSyncSettingsStore? settings, Func<string, string?, string?> pickFolder)
     {
-        ProjectName = projectName; ProjectRoot = projectRoot;
+        ProjectName = projectName; ProjectRoot = projectRoot; this.projectId = projectId;
         this.service = service; this.meld = meld; this.confirm = confirm; this.report = report;
+        this.settings = settings; this.pickFolder = pickFolder;
+        if (settings is not null)
+        {
+            var (saved, problem) = settings.Load();
+            libraryOverride = saved.LibraryRoot; settingsProblem = problem;
+            foreach (var folder in saved.FoldersFor(projectId)) SkillFolders.Add(folder);
+        }
+        ChooseLibraryCommand = new RelayCommand(async _ => { try { await ChooseLibraryAsync(); } catch (Exception e) { Status = e.Message; } }, _ => IsIdle);
+        ResetLibraryCommand = new RelayCommand(async _ => { try { await SetLibraryAsync(null); } catch (Exception e) { Status = e.Message; } }, _ => IsIdle && libraryOverride is not null);
+        AddSkillFolderCommand = new RelayCommand(async _ => { try { await AddSkillFolderAsync(); } catch (Exception e) { Status = e.Message; } }, _ => IsIdle);
+        RemoveSkillFolderCommand = new RelayCommand(async p => { try { await RemoveSkillFolderAsync(p as string); } catch (Exception e) { Status = e.Message; } }, p => IsIdle && p is string);
         RefreshCommand = MainViewModel.Cmd(RefreshAsync);
         MeldGroupCommand = new RelayCommand(_ => OpenMeld(SelectedGroup?.CanonicalDirectory, SelectedGroup?.ProjectDirectory),
             _ => meld.IsAvailable && SelectedGroup is { Comparable: true, Group.Kind: CanonicalGroupKind.Skill, CanonicalDirectory: not null });
@@ -61,6 +79,76 @@ public sealed class CanonicalSyncViewModel : ObservableObject
     public ICommand StageDraftCommand { get; }
     public ICommand SelectGroupCommand { get; }
     public ICommand ClearGroupCommand { get; }
+    public ICommand ChooseLibraryCommand { get; }
+    public ICommand ResetLibraryCommand { get; }
+    public ICommand AddSkillFolderCommand { get; }
+    public ICommand RemoveSkillFolderCommand { get; }
+    /// <summary>The ai_skills root chosen in this window; null means AI_SKILLS_HOME or the ancestor search.</summary>
+    public string? LibraryOverride => libraryOverride;
+    /// <summary>Extra folders whose child skill folders are compared for this project.</summary>
+    public ObservableCollection<string> SkillFolders { get; } = [];
+    public bool HasSkillFolders => SkillFolders.Count > 0;
+    public string LibrarySourceText => libraryOverride is not null ? "직접 지정"
+        : !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(CanonicalLibraryLocator.EnvironmentVariable)) ? CanonicalLibraryLocator.EnvironmentVariable
+        : "상위 폴더 자동 탐색";
+
+    private async Task ChooseLibraryAsync()
+    {
+        var picked = pickFolder("ai_skills 정본 폴더 선택", libraryOverride ?? comparison?.Library.Root);
+        if (picked is null) return;
+        var root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(picked));
+        // Choosing ai_skills/skills by mistake is accepted as its parent library.
+        if (!File.Exists(Path.Combine(root, "skills", "pipelines.json")) && File.Exists(Path.Combine(root, "pipelines.json"))
+            && Path.GetDirectoryName(root) is { } parent && File.Exists(Path.Combine(parent, "skills", "pipelines.json")))
+            root = parent;
+        var check = await Task.Run(() => CanonicalLibraryLocator.Load(root));
+        if (!check.IsSuccess)
+        {
+            report("정본 폴더 지정", "ai_skills 정본 폴더가 아닙니다.", [check.Error!.UserMessage, "", "skills/pipelines.json이 있는 ai_skills 폴더를 고르세요."]);
+            return;
+        }
+        await SetLibraryAsync(root);
+    }
+
+    private async Task SetLibraryAsync(string? root)
+    {
+        if (settings?.SaveLibraryRoot(root) is { } error) { report("정본 폴더 지정", error, []); return; }
+        libraryOverride = root;
+        Changed(nameof(LibraryOverride)); Changed(nameof(LibrarySourceText));
+        CommandManager.InvalidateRequerySuggested();
+        await RefreshAsync();
+    }
+
+    private async Task AddSkillFolderAsync()
+    {
+        var picked = pickFolder("비교할 스킬 폴더 선택 (스킬 폴더들이 들어 있는 상위 폴더)", SkillFolders.LastOrDefault() ?? ProjectRoot);
+        if (picked is null) return;
+        var folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(picked));
+        if (SkillFolders.Contains(folder, StringComparer.OrdinalIgnoreCase)) { Status = "이미 추가한 폴더입니다."; return; }
+        if (SkillFolders.Count >= CanonicalSyncSettingsStore.FolderLimitPerProject)
+        { Status = $"추가 스킬 폴더는 프로젝트마다 {CanonicalSyncSettingsStore.FolderLimitPerProject}개까지입니다."; return; }
+        if (File.Exists(Path.Combine(folder, "SKILL.md")) && Path.GetDirectoryName(folder) is { } parent
+            && confirm("스킬 폴더 추가", "고른 폴더가 스킬 하나입니다. 그 상위 폴더를 추가할까요? 취소하면 고른 폴더를 그대로 추가합니다.",
+                ["고른 폴더: " + folder, "상위 폴더: " + parent], "상위 폴더 추가"))
+            folder = parent;
+        await SaveSkillFoldersAsync(SkillFolders.Append(folder).ToArray());
+    }
+
+    private async Task RemoveSkillFolderAsync(string? folder)
+    {
+        if (folder is null) return;
+        await SaveSkillFoldersAsync(SkillFolders.Where(f => !f.Equals(folder, StringComparison.OrdinalIgnoreCase)).ToArray());
+    }
+
+    private async Task SaveSkillFoldersAsync(string[] folders)
+    {
+        folders = CanonicalSyncSettingsStore.Normalize(folders);
+        if (settings?.SaveExtraSkillFolders(projectId, folders) is { } error) { report("추가 스킬 폴더", error, []); return; }
+        SkillFolders.Clear();
+        foreach (var f in folders) SkillFolders.Add(f);
+        Changed(nameof(HasSkillFolders));
+        await RefreshAsync();
+    }
 
     public async Task RefreshAsync()
     {
@@ -70,18 +158,22 @@ public sealed class CanonicalSyncViewModel : ObservableObject
         {
             var previous = SelectedGroup?.Group.Id;
             Result<CanonicalComparison> result;
-            try { result = await Task.Run(() => service.Compare(ProjectRoot)); }
+            var library = libraryOverride; var folders = SkillFolders.ToArray();
+            try { result = await Task.Run(() => service.Compare(ProjectRoot, library, default, folders)); }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
             { result = Result<CanonicalComparison>.Failure(new(ErrorCode.AccessDenied, "비교 중 파일을 읽지 못했습니다: " + e.Message)); }
+            var settingsNotices = settingsProblem is null ? Array.Empty<string>() : [settingsProblem];
             if (!result.IsSuccess)
             {
-                comparison = null; allGroups = []; Groups.Clear(); Notices = [];
-                LibraryText = "정본 없음"; Summary = ""; Status = result.Error!.UserMessage;
+                comparison = null; allGroups = []; Groups.Clear(); Notices = settingsNotices;
+                LibraryText = $"정본 없음 ({LibrarySourceText})" + (library is null ? "" : ": " + library);
+                Summary = ""; Status = result.Error!.UserMessage;
+                Changed(nameof(CheckedCount)); Changed(nameof(VisibleFiles));
                 return;
             }
             comparison = result.Value!;
-            LibraryText = "정본: " + comparison.Library.Root;
-            Notices = comparison.Notices.Distinct().ToArray();
+            LibraryText = $"정본 ({LibrarySourceText}): " + comparison.Library.Root;
+            Notices = settingsNotices.Concat(comparison.Notices).Distinct().ToArray();
             allGroups = comparison.Groups.Select(g => new CanonicalGroupRow(g, comparison.DeploymentAllowed)).ToList();
             foreach (var file in allGroups.SelectMany(g => g.Files)) file.PropertyChanged += (_, _) => Changed(nameof(CheckedCount));
             Changed(nameof(CheckedCount));
@@ -130,7 +222,7 @@ public sealed class CanonicalSyncViewModel : ObservableObject
         details.AddRange(plan.Warnings.Count == 0 ? ["자동 검사 경고: 없음"] : plan.Warnings.Select(w => "[경고] " + w));
         if (!confirm("drafts로 보내기",
                 $"프로젝트 전용 스킬을 ai_skills/drafts에 검토용으로 복사합니다(파일 {plan.FileCount}개, {plan.TotalBytes:N0}바이트).\n" +
-                "pipelines.json 등록·설치는 하지 않으며 프로젝트 파일은 바꾸지 않습니다.", details))
+                "pipelines.json 등록·설치는 하지 않으며 프로젝트 파일은 바꾸지 않습니다.", details, "보내기"))
             return;
         IsBusy = true; Status = "drafts로 복사하는 중…";
         Result<DraftStageResult> result;
@@ -152,7 +244,7 @@ public sealed class CanonicalSyncViewModel : ObservableObject
         var details = items.Select(x => (x.Status == CanonicalFileStatus.MissingInProject ? "[새 파일] " : "[덮어쓰기] ") + x.ProjectRelativePath);
         if (!confirm("정본 배포",
                 $"{ProjectName}에 정본 파일 {items.Length}개를 씁니다. 새 파일 {created}개, 덮어쓰기 {replaced}개입니다.\n" +
-                "덮어쓴 파일은 백업하지 않습니다. 프로젝트 파일은 삭제하지 않습니다.", details))
+                "덮어쓴 파일은 백업하지 않습니다. 프로젝트 파일은 삭제하지 않습니다.", details, "배포"))
             return;
         IsBusy = true; Status = "배포하는 중…";
         CanonicalDeployResult result;

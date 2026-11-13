@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     public MainWindow() => InitializeComponent();
     public nint OwnerHandle => Interlocked.CompareExchange(ref handle, 0, 0);
     public uint ActivationMessage { get; set; }
+    public AppServices? Services => services;
     public void Attach(AppServices value)
     {
         services = value;

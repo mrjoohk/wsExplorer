@@ -32,12 +32,14 @@ public sealed class AppServices : IDisposable
     public JsonOperationJournal Journal { get; }
     public DiagnosticLog Diagnostics { get; }
     public FolderSizeService FolderSizes { get; }
+    public PWE.Windows.FileSystem.Canonical.CanonicalSyncSettingsStore CanonicalSettings { get; }
 
     public AppServices(string dataRoot, Func<nint> ownerWindow)
     {
         DataRoot = Path.GetFullPath(dataRoot);
         Diagnostics=new(DataRoot);
         Diagnostics.Write("app.started");
+        CanonicalSettings = new(DataRoot);
         var rules = new WindowsPathRules();
         var probe = new WindowsPathProbe(rules);
         var paths = new PathPolicy(rules, probe);

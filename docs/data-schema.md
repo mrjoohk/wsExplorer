@@ -10,6 +10,7 @@
 <LocalApplicationData>/ProjectWorkspaceExplorer/
   workspace.json
   ui-state.json
+  canonical-sync.json        # 정본 비교 창: 직접 지정한 ai_skills 폴더, 프로젝트별 추가 스킬 폴더
   backups/
   logs/
   operations/
@@ -19,6 +20,7 @@
 
 - `workspace.json`: 사용자 등록 정보와 Workspace 기본 설정. 사용자 명령이 성공할 때 저장한다.
 - `ui-state.json`: 폐기 가능한 UI 복원 정보. 750ms 디바운스, 종료 시 최대 2초 flush를 시도한다.
+- `canonical-sync.json`: `{"schemaVersion":1,"libraryRoot":"<절대 경로>|null","extraSkillFolders":{"<프로젝트 ID>":["<절대 경로>", ...]}}`. 정본 비교 창에서 바꿀 때만 임시 파일을 거쳐 저장한다. 읽지 못하면 기본값(자동 탐색, 추가 폴더 없음)으로 비교하고 창에 알린다. 프로젝트당 추가 폴더는 20개까지다.
 - `operations/<operationId>.json`: 변경 전 요청과 완료 결과. 앱 종료로 결과가 불명확한 작업을 찾는 용도다. 복구/Undo 엔진이 아니다.
 - 개발·통합 테스트는 주입한 전용 임시 AppData 루트를 사용한다. 실제 사용자의 앱 데이터와 fixture를 공유하지 않는다.
 - 포터블 실행도 사용자 데이터는 이 위치에 저장한다. 실행 파일 폴더나 등록 프로젝트 안에 portable 설정을 자동 생성하지 않는다.

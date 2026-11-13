@@ -14,7 +14,40 @@
     <DockPanel Margin="16">
         <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
             <TextBlock Text="{Binding ProjectRoot}" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Pwe.Text}" TextTrimming="CharacterEllipsis"/>
-            <TextBlock Text="{Binding LibraryText}" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,4,0,0" TextTrimming="CharacterEllipsis"/>
+            <DockPanel Margin="0,4,0,0">
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="정본 폴더 지정…" Command="{Binding ChooseLibraryCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="6,0,0,0"
+                            ToolTip="ai_skills 폴더(skills/pipelines.json이 있는 폴더)를 직접 고릅니다. AI_SKILLS_HOME과 자동 탐색보다 먼저 씁니다."/>
+                    <Button Content="자동 탐색으로" Command="{Binding ResetLibraryCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="4,0,0,0"
+                            ToolTip="직접 지정을 지우고 AI_SKILLS_HOME 또는 상위 폴더 탐색으로 정본을 찾습니다."/>
+                </StackPanel>
+                <TextBlock Text="{Binding LibraryText}" ToolTip="{Binding LibraryText}" Foreground="{StaticResource Pwe.TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </DockPanel>
+            <DockPanel Margin="0,4,0,0">
+                <Button DockPanel.Dock="Right" Content="스킬 폴더 추가…" Command="{Binding AddSkillFolderCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="6,0,0,0" VerticalAlignment="Top"
+                        ToolTip="기본 폴더(.claude/skills·.agents/skills·.codex/skills) 외에 비교할 스킬 폴더를 이 프로젝트에 추가합니다. 예: C:\Users\(사용자)\.claude\skills"/>
+                <TextBlock DockPanel.Dock="Left" Text="추가 스킬 폴더:" Foreground="{StaticResource Pwe.TextSecondary}" VerticalAlignment="Top" Margin="0,3,6,0"/>
+                <TextBlock Text="없음 (기본 폴더만 비교)" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,3,0,0">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                        <DataTrigger Binding="{Binding HasSkillFolders}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+                    </Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+                <ItemsControl ItemsSource="{Binding SkillFolders}" AutomationProperties.Name="추가 스킬 폴더">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border BorderBrush="{StaticResource Pwe.Border}" BorderThickness="1" CornerRadius="3" Padding="6,1,2,1" Margin="0,0,4,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="{Binding}" ToolTip="{Binding}" Foreground="{StaticResource Pwe.Text}" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis"/>
+                                    <Button Content="✕" Command="{Binding DataContext.RemoveSkillFolderCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"
+                                            Style="{StaticResource Pwe.SubtleButton}" Padding="4,0" Margin="4,0,0,0" ToolTip="이 폴더를 비교 대상에서 뺍니다(폴더는 지우지 않음)."
+                                            AutomationProperties.Name="추가 스킬 폴더 빼기"/>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
             <TextBlock Text="{Binding MeldText}" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
             <TextBlock Text="{Binding Summary}" Foreground="{StaticResource Pwe.Text}" Margin="0,8,0,0" TextWrapping="Wrap"/>
             <ItemsControl ItemsSource="{Binding Notices}" Visibility="{Binding HasNotices, Converter={StaticResource VisibleIfTrue}}" Margin="0,6,0,0">

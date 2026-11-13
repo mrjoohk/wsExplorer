@@ -125,9 +125,17 @@ public partial class ExplorerView : UserControl
     }
     private static void OpenCanonicalSync(ProjectRegistration project)
     {
-        var model=new CanonicalSyncViewModel(project.DisplayName,project.Path,new CanonicalSyncService(),MeldLauncher.Detect(),
-            (title,summary,details)=>ProjectListDialog.Show(title,summary,details,"배포","취소"),
-            (title,summary,details)=>ProjectListDialog.Show(title,summary,details));
+        var settings=(Application.Current.MainWindow as MainWindow)?.Services?.CanonicalSettings;
+        var model=new CanonicalSyncViewModel(project.DisplayName,project.Path,project.Id,new CanonicalSyncService(),MeldLauncher.Detect(),
+            (title,summary,details,ok)=>ProjectListDialog.Show(title,summary,details,ok,"취소"),
+            (title,summary,details)=>ProjectListDialog.Show(title,summary,details),
+            settings,
+            (title,initial)=>
+            {
+                var dialog=new Microsoft.Win32.OpenFolderDialog { Title=title };
+                if (!string.IsNullOrEmpty(initial) && Directory.Exists(initial)) dialog.InitialDirectory=initial;
+                return dialog.ShowDialog()==true ? dialog.FolderName : null;
+            });
         new CanonicalSyncWindow(model) { Owner=Application.Current.MainWindow }.Show();
     }
     private static void CopyTreePaths(IEnumerable<TreeFolderNodeViewModel> nodes) =>

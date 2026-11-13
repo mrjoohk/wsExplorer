@@ -44,7 +44,10 @@ public sealed record CanonicalFileEntry(
     };
 }
 
-/// <summary>One comparison unit: the starter template, or one skill copy under one runtime folder.</summary>
+/// <summary>
+/// One comparison unit: the starter template, or one skill copy under one runtime folder or user-added skill folder.
+/// <paramref name="WriteRoot"/> bounds every write for the group; null means the project root.
+/// </summary>
 public sealed record CanonicalGroup(
     string Id,
     CanonicalGroupKind Kind,
@@ -54,7 +57,8 @@ public sealed record CanonicalGroup(
     IReadOnlyList<CanonicalFileEntry> Files,
     bool Comparable,
     string? Note = null,
-    bool ProjectOnly = false);
+    bool ProjectOnly = false,
+    string? WriteRoot = null);
 
 /// <summary>Result of copying a project-only skill into ai_skills/drafts for review (never registered).</summary>
 public sealed record DraftStageResult(string DraftDirectory, int FileCount, long TotalBytes, IReadOnlyList<string> Warnings);
