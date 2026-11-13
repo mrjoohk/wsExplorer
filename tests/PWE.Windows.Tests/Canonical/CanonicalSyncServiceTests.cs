@@ -204,6 +204,7 @@ public sealed class CanonicalSyncServiceTests : IDisposable
         var c = Compare();
         var group = c.Groups.Single(g => g.Id == ".agents/skills/beta");
         Assert.False(group.Comparable);
+        Assert.Equal(CanonicalExclusion.Link, group.Exclusion);
         Assert.Empty(group.Files);
         Directory.Delete(link); // Remove the junction only, never its canonical target.
         Assert.True(File.Exists(Path.Combine(Library, "skills", "general", "beta", "SKILL.md")));
@@ -295,6 +296,22 @@ public sealed class CanonicalSyncServiceTests : IDisposable
         Assert.Equal("alpha v2\n", File.ReadAllText(Path.Combine(HomeSkills, "alpha", "SKILL.md")));
         Assert.Equal("rules v1\r\n", Read("GLOBAL_RULES.md"));
         Assert.False(File.Exists(Path.Combine(HomeSkills, "alpha", "references", "ref.md"))); // only the selected file
+    }
+
+    [Fact]
+    public void ExclusionReasonsAreRecordedAndDotFoldersSkipped()
+    {
+        Write(HomeSkills, ".trash/old/SKILL.md", "trashed\n");
+        Write(HomeSkills, "synced/state.json", "{}\n");
+        Write(Project, ".claude/skills/.git/HEAD", "ref\n");
+        var c = CompareWithHome();
+        Assert.DoesNotContain(c.Groups, g => g.Id.Contains("/.trash") || g.Id.Contains("/.git"));
+        Assert.Equal(CanonicalExclusion.NoSkillFile, Group(c, HomeId("synced")).Exclusion);
+        Assert.False(Group(c, HomeId("synced")).ProjectOnly);
+        Assert.Equal(CanonicalExclusion.NoSkillFile, Group(c, ".claude/skills/beta").Exclusion);   // catalog skill, empty folder
+        Assert.Equal(CanonicalExclusion.Alias, Group(c, ".claude/skills/old-alpha").Exclusion);
+        Assert.Equal(CanonicalExclusion.NotInCatalog, Group(c, ".claude/skills/my-own").Exclusion);
+        Assert.Equal(CanonicalExclusion.None, Group(c, ".claude/skills/alpha").Exclusion);
     }
 
     [Fact]

@@ -16,6 +16,9 @@ public enum CanonicalDeployPolicy
 
 public enum CanonicalGroupKind { Template, Skill }
 
+/// <summary>Why a skill folder is not compared. Link and NoSkillFile need no action and are hidden by the difference filter.</summary>
+public enum CanonicalExclusion { None, Link, Alias, NotInCatalog, NoSkillFile }
+
 /// <summary>The shared library located from AI_SKILLS_HOME or the nearest ancestor ai_skills folder.</summary>
 public sealed record CanonicalLibrary(
     string Root,
@@ -58,7 +61,8 @@ public sealed record CanonicalGroup(
     bool Comparable,
     string? Note = null,
     bool ProjectOnly = false,
-    string? WriteRoot = null);
+    string? WriteRoot = null,
+    CanonicalExclusion Exclusion = CanonicalExclusion.None);
 
 /// <summary>Result of copying a project-only skill into ai_skills/drafts for review (never registered).</summary>
 public sealed record DraftStageResult(string DraftDirectory, int FileCount, long TotalBytes, IReadOnlyList<string> Warnings);

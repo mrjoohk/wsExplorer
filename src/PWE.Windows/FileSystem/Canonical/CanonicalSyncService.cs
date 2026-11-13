@@ -62,7 +62,7 @@ public sealed class CanonicalSyncService
                 notices.Add($"{folder} 폴더가 링크라서 비교하지 않습니다.");
                 continue;
             }
-            foreach (var dir in new DirectoryInfo(baseDir).EnumerateDirectories().OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
+            foreach (var dir in new DirectoryInfo(baseDir).EnumerateDirectories().Where(IsSkillCandidate).OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 groups.Add(CompareSkill(library, folder, label, legacy ? "구 Codex 경로(.codex)의 사본입니다." : null, dir, null, notices, cancellationToken));
@@ -82,7 +82,7 @@ public sealed class CanonicalSyncService
             var idPrefix = baseDir.Replace('\\', '/');
             var parts = idPrefix.Split('/', StringSplitOptions.RemoveEmptyEntries);
             var label = "추가: " + string.Join("/", parts.Skip(Math.Max(1, parts.Length - 2)));
-            foreach (var dir in new DirectoryInfo(baseDir).EnumerateDirectories().OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
+            foreach (var dir in new DirectoryInfo(baseDir).EnumerateDirectories().Where(IsSkillCandidate).OrderBy(d => d.Name, StringComparer.OrdinalIgnoreCase))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 groups.Add(CompareSkill(library, idPrefix, label, "추가 스킬 폴더: " + baseDir, dir, baseDir, notices, cancellationToken));
@@ -106,6 +106,9 @@ public sealed class CanonicalSyncService
             "AGENTS.md·CLAUDE.md는 없을 때만 만들고, 다르면 Meld로 직접 병합합니다. README·대장·로그는 참고용입니다.");
     }
 
+    /// <summary>Dot folders (.trash, .git, ...) can never be skill names and are not listed.</summary>
+    private static bool IsSkillCandidate(DirectoryInfo dir) => !dir.Name.StartsWith('.');
+
     private static CanonicalGroup CompareSkill(CanonicalLibrary library, string folder, string label, string? folderNote,
         DirectoryInfo dir, string? writeRoot, List<string> notices, CancellationToken token)
     {
@@ -113,17 +116,22 @@ public sealed class CanonicalSyncService
         var title = $"{dir.Name} · {label}";
         string Note(string text) => folderNote is null ? text : text + " (" + folderNote + ")";
         if ((dir.Attributes & FileAttributes.ReparsePoint) != 0)
-            return new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false, Note("링크(공용 연결)라서 비교·배포 대상이 아닙니다."), WriteRoot: writeRoot);
+            return new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false, Note("링크(공용 연결)라서 비교·배포 대상이 아닙니다."),
+                WriteRoot: writeRoot, Exclusion: CanonicalExclusion.Link);
         if (library.Aliases.TryGetValue(dir.Name, out var replacement))
             return new(id, CanonicalGroupKind.Skill, title, library.Skills.GetValueOrDefault(replacement), dir.FullName, [], false,
-                Note($"이전 이름입니다. 정본에서는 {replacement}로 통합되었습니다."), WriteRoot: writeRoot);
+                Note($"이전 이름입니다. 정본에서는 {replacement}로 통합되었습니다."), WriteRoot: writeRoot, Exclusion: CanonicalExclusion.Alias);
+        bool hasSkillFile = File.Exists(Path.Combine(dir.FullName, "SKILL.md"));
         if (!library.Skills.TryGetValue(dir.Name, out var source))
-            return new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false,
-                Note("정본에 없는 프로젝트 전용 스킬입니다. 검토용으로 ai_skills/drafts에 보낼 수 있습니다."),
-                ProjectOnly: File.Exists(Path.Combine(dir.FullName, "SKILL.md")), WriteRoot: writeRoot);
-        if (!File.Exists(Path.Combine(dir.FullName, "SKILL.md")))
+            return hasSkillFile
+                ? new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false,
+                    Note("정본에 없는 프로젝트 전용 스킬입니다. 검토용으로 ai_skills/drafts에 보낼 수 있습니다."),
+                    ProjectOnly: true, WriteRoot: writeRoot, Exclusion: CanonicalExclusion.NotInCatalog)
+                : new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false,
+                    Note("SKILL.md가 없는 폴더라 스킬로 보지 않습니다."), WriteRoot: writeRoot, Exclusion: CanonicalExclusion.NoSkillFile);
+        if (!hasSkillFile)
             return new(id, CanonicalGroupKind.Skill, title, source, dir.FullName, [], false,
-                Note("SKILL.md가 없는 폴더라 사본으로 보지 않습니다. 새 사본은 만들지 않습니다."), WriteRoot: writeRoot);
+                Note("SKILL.md가 없는 폴더라 사본으로 보지 않습니다. 새 사본은 만들지 않습니다."), WriteRoot: writeRoot, Exclusion: CanonicalExclusion.NoSkillFile);
 
         library.Excludes.TryGetValue(dir.Name, out var excludes);
         var canonical = Files(source, excludes, notices, token).ToDictionary(x => x.Rel, x => x.Path, StringComparer.Ordinal);

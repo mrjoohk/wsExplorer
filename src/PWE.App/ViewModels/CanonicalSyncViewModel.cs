@@ -189,7 +189,8 @@ public sealed class CanonicalSyncViewModel : ObservableObject
     {
         var selected = SelectedGroup;
         Groups.Clear();
-        foreach (var g in allGroups.Where(g => !ShowOnlyDifferences || g.HasDifferences || !g.Comparable))
+        // Links and folders without SKILL.md need no action, so the difference filter hides them.
+        foreach (var g in allGroups.Where(g => !ShowOnlyDifferences || g.HasDifferences || g.NeedsAttention))
             Groups.Add(g);
         SelectedGroup = selected is not null && Groups.Contains(selected) ? selected : Groups.FirstOrDefault();
     }
@@ -199,9 +200,12 @@ public sealed class CanonicalSyncViewModel : ObservableObject
         var skills = allGroups.Where(g => g.Group.Kind == CanonicalGroupKind.Skill).ToArray();
         var template = allGroups.FirstOrDefault(g => g.Group.Kind == CanonicalGroupKind.Template);
         var skillText = skills.Length == 0 ? "스킬 사본 없음"
-            : $"스킬 사본 {skills.Count(g => g.Comparable)}개 (동일 {skills.Count(g => g.Comparable && !g.HasDifferences)} · 차이 {skills.Count(g => g.HasDifferences)} · 비교 제외 {skills.Count(g => !g.Comparable)})";
+            : $"스킬 사본 {skills.Count(g => g.Comparable)}개 (동일 {skills.Count(g => g.Comparable && !g.HasDifferences)} · 차이 {skills.Count(g => g.HasDifferences)}) · 프로젝트 전용·이전 이름 {skills.Count(g => g.NeedsAttention)}";
         var templateText = template is null ? "" : $"템플릿 차이 {template.Files.Count(f => f.Entry.Status != CanonicalFileStatus.Same)}개 · ";
-        Summary = templateText + skillText;
+        int links = skills.Count(g => g.Group.Exclusion == CanonicalExclusion.Link);
+        int empty = skills.Count(g => g.Group.Exclusion == CanonicalExclusion.NoSkillFile);
+        var quietText = links + empty == 0 ? "" : $" · 공용 링크 {links} · SKILL.md 없음 {empty}";
+        Summary = templateText + skillText + quietText;
     }
 
     private void OpenMeld(string? left, string? right)
@@ -275,12 +279,20 @@ public sealed class CanonicalGroupRow
     public string ProjectDirectory => Group.ProjectDirectory;
     public string? Note => Group.Note;
     public bool HasDifferences => Comparable && Group.Files.Any(f => f.Status != CanonicalFileStatus.Same);
+    /// <summary>Excluded but actionable: an old (alias) name to rename, or a project-only skill to send to drafts.</summary>
+    public bool NeedsAttention => Group.Exclusion is CanonicalExclusion.Alias or CanonicalExclusion.NotInCatalog;
     public string StateText
     {
         get
         {
             if (Group.ProjectOnly) return "프로젝트 전용";
-            if (!Comparable) return "비교 제외";
+            if (!Comparable) return Group.Exclusion switch
+            {
+                CanonicalExclusion.Link => "공용 링크",
+                CanonicalExclusion.Alias => "이전 이름",
+                CanonicalExclusion.NoSkillFile => "SKILL.md 없음",
+                _ => "비교 제외"
+            };
             int changed = Group.Files.Count(f => f.Status == CanonicalFileStatus.Changed);
             int missing = Group.Files.Count(f => f.Status == CanonicalFileStatus.MissingInProject);
             int extra = Group.Files.Count(f => f.Status == CanonicalFileStatus.ProjectOnly);
