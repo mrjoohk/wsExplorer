@@ -209,6 +209,62 @@ public sealed class CanonicalSyncServiceTests : IDisposable
         Assert.True(File.Exists(Path.Combine(Library, "skills", "general", "beta", "SKILL.md")));
     }
 
+    private CanonicalGroup Group(CanonicalComparison c, string id) => c.Groups.Single(g => g.Id == id);
+    private string Drafts => Path.Combine(Library, "drafts");
+
+    [Fact]
+    public void ProjectOnlySkillIsStagedToDraftsWithWarnings()
+    {
+        Write(Project, ".claude/skills/my-own/references/notes.md",
+            "[ok](../SKILL.md) [web](https://example.com) [out](../../../../outside.md) [gone](missing.md)\nsee " + Project + "\n");
+        Write(Project, ".claude/skills/my-own/__pycache__/x.pyc", "cache");
+        var c = Compare();
+        var group = Group(c, ".claude/skills/my-own");
+        Assert.True(group.ProjectOnly);
+
+        var preview = service.StageDraft(c, group, dryRun: true);
+        Assert.True(preview.IsSuccess, preview.Error?.UserMessage);
+        Assert.False(Directory.Exists(Drafts)); // dry run writes nothing
+        Assert.Equal(3, preview.Value!.Warnings.Count); // outside link, missing link, project path
+
+        var staged = service.StageDraft(c, group);
+        Assert.True(staged.IsSuccess, staged.Error?.UserMessage);
+        var draft = Path.Combine(Drafts, "my-own");
+        Assert.Equal(draft, staged.Value!.DraftDirectory);
+        Assert.Equal("project only skill\n", File.ReadAllText(Path.Combine(draft, "SKILL.md")));
+        Assert.True(File.Exists(Path.Combine(draft, "references", "notes.md")));
+        Assert.False(Directory.Exists(Path.Combine(draft, "__pycache__")));
+        Assert.Contains("pipelines.json에 등록되지 않았고", File.ReadAllText(Path.Combine(draft, CanonicalSyncService.DraftSourceFile)));
+        Assert.Single(Directory.GetDirectories(Drafts)); // no leftover temporary folder
+        Assert.True(File.Exists(Path.Combine(Project, ".claude/skills/my-own/SKILL.md"))); // project untouched
+        Assert.DoesNotContain("my-own", File.ReadAllText(Path.Combine(Library, "skills", "pipelines.json")));
+    }
+
+    [Fact]
+    public void ExistingDraftIsNeverOverwritten()
+    {
+        Write(Library, "drafts/MY-OWN/SKILL.md", "earlier draft\n");
+        var c = Compare();
+        var r = service.StageDraft(c, Group(c, ".claude/skills/my-own"));
+        Assert.False(r.IsSuccess);
+        Assert.Equal("earlier draft\n", File.ReadAllText(Path.Combine(Drafts, "MY-OWN", "SKILL.md")));
+        Assert.Single(Directory.GetDirectories(Drafts));
+    }
+
+    [Fact]
+    public void OnlyValidProjectOnlySkillsCanBeStaged()
+    {
+        Write(Project, ".claude/skills/My_Skill/SKILL.md", "bad name\n");
+        var c = Compare();
+        Assert.False(service.StageDraft(c, Group(c, ".claude/skills/alpha")).IsSuccess);      // canonical copy
+        Assert.False(service.StageDraft(c, Group(c, ".claude/skills/old-alpha")).IsSuccess);  // alias
+        Assert.False(service.StageDraft(c, Group(c, ".claude/skills/beta")).IsSuccess);       // empty placeholder
+        var bad = service.StageDraft(c, Group(c, ".claude/skills/My_Skill"));
+        Assert.False(bad.IsSuccess);
+        Assert.Equal(ErrorCode.InvalidPath, bad.Error!.Code);
+        Assert.False(Directory.Exists(Drafts));
+    }
+
     [Fact]
     public void MeldArgumentsPutCanonicalLeftAndRequireBothSides()
     {

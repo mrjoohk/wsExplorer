@@ -91,7 +91,9 @@ public sealed class CanonicalSyncService
             return new(id, CanonicalGroupKind.Skill, title, library.Skills.GetValueOrDefault(replacement), dir.FullName, [], false,
                 Note($"이전 이름입니다. 정본에서는 {replacement}로 통합되었습니다."));
         if (!library.Skills.TryGetValue(dir.Name, out var source))
-            return new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false, Note("정본에 없는 프로젝트 전용 스킬입니다."));
+            return new(id, CanonicalGroupKind.Skill, title, null, dir.FullName, [], false,
+                Note("정본에 없는 프로젝트 전용 스킬입니다. 검토용으로 ai_skills/drafts에 보낼 수 있습니다."),
+                ProjectOnly: File.Exists(Path.Combine(dir.FullName, "SKILL.md")));
         if (!File.Exists(Path.Combine(dir.FullName, "SKILL.md")))
             return new(id, CanonicalGroupKind.Skill, title, source, dir.FullName, [], false,
                 Note("SKILL.md가 없는 폴더라 사본으로 보지 않습니다. 새 사본은 만들지 않습니다."));
@@ -219,6 +221,142 @@ public sealed class CanonicalSyncService
             if (temp is not null) try { File.Delete(temp); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         }
     }
+
+    public const string DraftSourceFile = "DRAFT_SOURCE.md";
+    private const int DraftFileLimit = 4000;
+    private const long DraftByteLimit = 64L * 1024 * 1024;
+    private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
+    { "con", "prn", "aux", "nul", "com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
+      "lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9" };
+
+    /// <summary>
+    /// Copies a project-only skill into ai_skills/drafts/&lt;name&gt; for review. Drafts are never registered in
+    /// pipelines.json or installed; promotion stays a manual library change. Never overwrites an existing draft and
+    /// never changes the project. With <paramref name="dryRun"/>, only validates and reports what would be copied.
+    /// </summary>
+    public Result<DraftStageResult> StageDraft(CanonicalComparison comparison, CanonicalGroup group, bool dryRun = false)
+    {
+        string? temp = null;
+        try
+        {
+            if (!comparison.Groups.Contains(group) || group.Kind != CanonicalGroupKind.Skill || !group.ProjectOnly)
+                return DraftFail(ErrorCode.UnsupportedPath, "정본에 없는 프로젝트 전용 스킬만 drafts로 보낼 수 있습니다.");
+            if (!comparison.DeploymentAllowed)
+                return DraftFail(ErrorCode.BoundaryViolation, "이 프로젝트는 정본 저장소와 겹쳐 drafts로 보낼 수 없습니다.");
+            var source = Path.GetFullPath(group.ProjectDirectory);
+            var name = Path.GetFileName(source);
+            if (!CanonicalPolicy.IsValidSkillName(name) || name.Length > 64 || ReservedNames.Contains(name))
+                return DraftFail(ErrorCode.InvalidPath, $"스킬 이름 '{name}'은 정본 규칙(영문 소문자·숫자·하이픈)에 맞지 않습니다. 이름을 바꾼 뒤 다시 시도하세요.");
+            var library = comparison.Library;
+            if (library.Skills.ContainsKey(name) || library.Aliases.ContainsKey(name))
+                return DraftFail(ErrorCode.DuplicateProject, $"정본에 이미 '{name}' 스킬(또는 이전 이름)이 있습니다.");
+            if (!CanonicalLibraryLocator.IsUnder(source, comparison.ProjectRoot) || !Directory.Exists(source) || IsReparse(source))
+                return DraftFail(ErrorCode.NotFound, "프로젝트의 스킬 폴더를 찾을 수 없거나 링크입니다.");
+            if (!File.Exists(Path.Combine(source, "SKILL.md")))
+                return DraftFail(ErrorCode.NotFound, "SKILL.md가 없습니다.");
+
+            var drafts = Path.Combine(library.Root, "drafts");
+            if (Directory.Exists(drafts) && IsReparse(drafts)) return DraftFail(ErrorCode.UnsupportedReparse, "ai_skills/drafts가 링크입니다.");
+            var target = Path.Combine(drafts, name);
+            if (Directory.Exists(drafts) && new DirectoryInfo(drafts).EnumerateFileSystemInfos().Any(e => e.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                return DraftFail(ErrorCode.DuplicateProject, $"ai_skills/drafts/{name}이 이미 있습니다. 기존 초안을 검토하거나 정리한 뒤 다시 보내세요.");
+
+            var warnings = new List<string>();
+            var files = new List<(string Rel, string Path)>();
+            long total = 0;
+            foreach (var entry in new DirectoryInfo(source).EnumerateFileSystemInfos("*", new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = 0 }))
+            {
+                var rel = Path.GetRelativePath(source, entry.FullName).Replace('\\', '/');
+                if ((entry.Attributes & FileAttributes.ReparsePoint) != 0)
+                    return DraftFail(ErrorCode.UnsupportedReparse, $"스킬 안에 링크가 있어 보낼 수 없습니다: {rel}");
+                if (entry is not FileInfo file || CanonicalPolicy.IsIgnored(rel)) continue;
+                if (rel.Equals(DraftSourceFile, StringComparison.OrdinalIgnoreCase))
+                    return DraftFail(ErrorCode.Conflict, $"스킬에 이미 {DraftSourceFile} 파일이 있습니다.");
+                total += file.Length;
+                if (files.Count >= DraftFileLimit || total > DraftByteLimit)
+                    return DraftFail(ErrorCode.UnsupportedPath, "스킬이 너무 큽니다(파일 4000개 또는 64MB 초과).");
+                files.Add((rel, file.FullName));
+            }
+            warnings.AddRange(ReviewWarnings(source, comparison.ProjectRoot, files));
+            if (dryRun) return Result<DraftStageResult>.Success(new(target, files.Count, total, warnings));
+
+            Directory.CreateDirectory(drafts);
+            temp = Path.Combine(drafts, "." + name + ".pwe-" + Guid.NewGuid().ToString("N") + ".tmp");
+            Directory.CreateDirectory(temp);
+            foreach (var (rel, path) in files)
+            {
+                var destination = Path.Combine(temp, rel.Replace('/', Path.DirectorySeparatorChar));
+                Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
+                File.Copy(path, destination);
+                if (!File.ReadAllBytes(path).AsSpan().SequenceEqual(File.ReadAllBytes(destination)))
+                    return DraftFail(ErrorCode.SaveFailed, "복사본 확인에 실패했습니다: " + rel);
+            }
+            File.WriteAllText(Path.Combine(temp, DraftSourceFile), DraftSource(comparison, source, files.Count, total, warnings), new System.Text.UTF8Encoding(false));
+            Directory.Move(temp, target); // Fails instead of merging if a draft appeared meanwhile.
+            temp = null;
+            return Result<DraftStageResult>.Success(new(target, files.Count, total, warnings));
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return DraftFail(ErrorCode.SaveFailed, "drafts로 보내지 못했습니다: " + e.Message);
+        }
+        finally
+        {
+            // Only our own temporary folder of plain copied files is removed.
+            if (temp is not null) try { Directory.Delete(temp, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    private static IEnumerable<string> ReviewWarnings(string source, string projectRoot, IReadOnlyList<(string Rel, string Path)> files)
+    {
+        var rootForms = new[] { projectRoot, projectRoot.Replace('\\', '/') };
+        foreach (var (rel, path) in files)
+        {
+            var extension = Path.GetExtension(rel);
+            if (extension is not (".md" or ".py" or ".json" or ".yaml" or ".yml" or ".txt" or ".ps1" or ".sh")) continue;
+            string text;
+            try { text = File.ReadAllText(path); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { continue; }
+            if (rootForms.Any(r => text.Contains(r, StringComparison.OrdinalIgnoreCase)))
+                yield return $"{rel}: 프로젝트 절대 경로가 들어 있습니다. 정본 승격 전 일반화하세요.";
+            if (extension != ".md") continue;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(text, @"\]\(([^)\s]+)\)"))
+            {
+                var link = m.Groups[1].Value.Trim('<', '>');
+                if (link.Contains("://") || link.StartsWith('#') || link.StartsWith("mailto:", StringComparison.OrdinalIgnoreCase)) continue;
+                link = link.Split('#')[0];
+                if (link.Length == 0) continue;
+                var resolved = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, Uri.UnescapeDataString(link)));
+                if (!CanonicalLibraryLocator.IsUnder(resolved, source))
+                    yield return $"{rel}: 스킬 밖을 가리키는 링크 '{link}'";
+                else if (!File.Exists(resolved) && !Directory.Exists(resolved))
+                    yield return $"{rel}: 없는 파일을 가리키는 링크 '{link}'";
+            }
+        }
+    }
+
+    private static string DraftSource(CanonicalComparison comparison, string source, int count, long total, IReadOnlyList<string> warnings)
+    {
+        var lines = new List<string>
+        {
+            "# 초안 출처 (wsExplorer가 생성)", "",
+            "이 폴더는 프로젝트 전용 스킬을 검토하려고 복사한 초안입니다. pipelines.json에 등록되지 않았고 설치되지 않습니다.",
+            "정본으로 승격할 때 `skills/<category>/<name>/`로 옮기고 이 파일은 삭제합니다.", "",
+            $"- 원본: `{source}`",
+            $"- 프로젝트: `{comparison.ProjectRoot}`",
+            $"- 복사 시각(UTC): {DateTimeOffset.UtcNow:yyyy-MM-dd HH:mm:ss}",
+            $"- 파일: {count}개, {total:N0}바이트", "",
+            "## 승격 전 확인", "",
+            "- 이름이 기존 스킬·이전 이름과 겹치지 않는가",
+            "- 프로젝트 고유 사실(경로·키·규칙)이 남아 있지 않은가 — 프로젝트 사실은 PROJECT_RULES.md로",
+            "- 상대 링크가 스킬 폴더 안에서 해석되는가",
+            "- pipelines.json 분류·필수 파일·project_resources 등록과 `--check` 검증", ""
+        };
+        lines.Add(warnings.Count == 0 ? "자동 검사 경고: 없음" : "## 자동 검사 경고");
+        if (warnings.Count > 0) { lines.Add(""); lines.AddRange(warnings.Select(w => "- " + w)); }
+        return string.Join("\n", lines) + "\n";
+    }
+
+    private static Result<DraftStageResult> DraftFail(ErrorCode code, string message) => Result<DraftStageResult>.Failure(new(code, message));
 
     private static bool IsReparse(string path)
     {

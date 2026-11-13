@@ -32,6 +32,8 @@ public sealed class CanonicalSyncViewModel : ObservableObject
         MeldFileCommand = new RelayCommand(_ => OpenMeld(SelectedFile?.Entry.CanonicalPath, SelectedFile?.Entry.ProjectPath),
             _ => meld.IsAvailable && SelectedFile is { Entry.Status: CanonicalFileStatus.Changed or CanonicalFileStatus.Same });
         DeployCommand = MainViewModel.Cmd(DeployAsync);
+        StageDraftCommand = new RelayCommand(async _ => { try { await StageDraftAsync(); } catch (Exception e) { Status = e.Message; } },
+            _ => IsIdle && SelectedGroup is { Group.ProjectOnly: true });
         SelectGroupCommand = new RelayCommand(_ => { if (SelectedGroup is { } g) foreach (var f in g.Files.Where(f => f.CanDeploy)) f.IsChecked = true; }, _ => SelectedGroup is not null);
         ClearGroupCommand = new RelayCommand(_ => { if (SelectedGroup is { } g) foreach (var f in g.Files) f.IsChecked = false; }, _ => SelectedGroup is not null);
     }
@@ -56,6 +58,7 @@ public sealed class CanonicalSyncViewModel : ObservableObject
     public ICommand MeldGroupCommand { get; }
     public ICommand MeldFileCommand { get; }
     public ICommand DeployCommand { get; }
+    public ICommand StageDraftCommand { get; }
     public ICommand SelectGroupCommand { get; }
     public ICommand ClearGroupCommand { get; }
 
@@ -116,6 +119,29 @@ public sealed class CanonicalSyncViewModel : ObservableObject
         Status = result.IsSuccess ? "Meld를 열었습니다. Meld에서 저장하면 그 파일이 바로 바뀝니다(정본 포함)." : result.Error!.UserMessage;
     }
 
+    private async Task StageDraftAsync()
+    {
+        if (comparison is null || IsBusy || SelectedGroup is not { Group.ProjectOnly: true } row) return;
+        var snapshot = comparison; var group = row.Group;
+        var preview = await Task.Run(() => service.StageDraft(snapshot, group, dryRun: true));
+        if (!preview.IsSuccess) { report("drafts로 보내기", preview.Error!.UserMessage, []); Status = preview.Error.UserMessage; return; }
+        var plan = preview.Value!;
+        var details = new List<string> { "원본: " + group.ProjectDirectory, "대상: " + plan.DraftDirectory, "" };
+        details.AddRange(plan.Warnings.Count == 0 ? ["자동 검사 경고: 없음"] : plan.Warnings.Select(w => "[경고] " + w));
+        if (!confirm("drafts로 보내기",
+                $"프로젝트 전용 스킬을 ai_skills/drafts에 검토용으로 복사합니다(파일 {plan.FileCount}개, {plan.TotalBytes:N0}바이트).\n" +
+                "pipelines.json 등록·설치는 하지 않으며 프로젝트 파일은 바꾸지 않습니다.", details))
+            return;
+        IsBusy = true; Status = "drafts로 복사하는 중…";
+        Result<DraftStageResult> result;
+        try { result = await Task.Run(() => service.StageDraft(snapshot, group)); }
+        finally { IsBusy = false; }
+        if (!result.IsSuccess) { report("drafts로 보내기", result.Error!.UserMessage, []); Status = result.Error.UserMessage; return; }
+        Status = $"drafts로 보냈습니다: {result.Value!.DraftDirectory}";
+        report("drafts로 보내기", $"복사 완료: 파일 {result.Value.FileCount}개", ["위치: " + result.Value.DraftDirectory,
+            "출처·승격 전 확인 목록: " + CanonicalSyncService.DraftSourceFile, "", "정본 승격은 ai_skills에서 검토 후 직접 진행합니다."]);
+    }
+
     private async Task DeployAsync()
     {
         if (comparison is null || IsBusy) return;
@@ -161,6 +187,7 @@ public sealed class CanonicalGroupRow
     {
         get
         {
+            if (Group.ProjectOnly) return "프로젝트 전용";
             if (!Comparable) return "비교 제외";
             int changed = Group.Files.Count(f => f.Status == CanonicalFileStatus.Changed);
             int missing = Group.Files.Count(f => f.Status == CanonicalFileStatus.MissingInProject);

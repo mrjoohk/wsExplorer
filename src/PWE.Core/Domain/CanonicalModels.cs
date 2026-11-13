@@ -53,7 +53,11 @@ public sealed record CanonicalGroup(
     string ProjectDirectory,
     IReadOnlyList<CanonicalFileEntry> Files,
     bool Comparable,
-    string? Note = null);
+    string? Note = null,
+    bool ProjectOnly = false);
+
+/// <summary>Result of copying a project-only skill into ai_skills/drafts for review (never registered).</summary>
+public sealed record DraftStageResult(string DraftDirectory, int FileCount, long TotalBytes, IReadOnlyList<string> Warnings);
 
 public sealed record CanonicalComparison(
     string ProjectRoot,

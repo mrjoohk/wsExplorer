@@ -49,6 +49,7 @@
                     <WrapPanel Margin="0,0,0,4">
                         <Button Content="묶음을 Meld로 비교" Command="{Binding MeldGroupCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,4,4" ToolTip="정본 스킬 폴더(왼쪽)와 프로젝트 사본(오른쪽)을 폴더 비교로 엽니다."/>
                         <Button Content="파일을 Meld로 비교" Command="{Binding MeldFileCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,4,4" ToolTip="양쪽에 모두 있는 파일을 비교합니다. Meld에서 저장하면 그 파일이 바로 바뀝니다."/>
+                        <Button Content="drafts로 보내기…" Command="{Binding StageDraftCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,4,4" ToolTip="정본에 없는 프로젝트 전용 스킬을 ai_skills/drafts에 검토용으로 복사합니다. 등록·설치는 하지 않습니다."/>
                         <Button Content="이 묶음 모두 선택" Command="{Binding SelectGroupCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="8,0,4,4"/>
                         <Button Content="선택 해제" Command="{Binding ClearGroupCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="0,0,4,4"/>
                     </WrapPanel>
