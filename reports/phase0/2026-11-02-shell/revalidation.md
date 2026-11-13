@@ -1,0 +1,13 @@
+# Revalidation after exact Shell terminal-status mapping
+
+The original failing evidence is preserved as `native-fixture-before-mapping.json`; `README.md` describes that original attempt. The current `native-fixture-result.json` is a separate successful revalidation after the Shell owner changed only the precise terminal Move/Rename `0x00270008` mapping with an actual destination. The fixture success assertion now accepts HRESULT 0, or that exact informational HRESULT for Move/Rename, while still requiring Succeeded item/overall statuses, no aborted flag, no reconciliation request and matching actual destination/disk hashes.
+
+The same-volume native CreateDirectory, Copy, Move and Rename fixture passed. Recycle remained rejected without native deletion and the file stayed intact. All generated Temp fixture roots were revalidated and cleaned.
+
+The optional cross-volume case did **not** execute any native file operation. Read-only Win32_LogicalDisk inspection identified C and K as fixed local volumes, no provider name, distinct volume serials (`5651DB90`, `1C14DCC7`). General volume details are in `volume-information.json`. The case created dedicated GUID roots under Temp/C and project `.tools`/K, then used the real WindowsPathProbe and PathPolicy with those two roots registered. Before the first Copy, PathPolicy rejected the destination with Unknown / `0x80070057` / “Unable to verify filesystem identity.” Every probed K directory from the dedicated destination through K root reported that error; C fixture/ancestors succeeded. The probe source requires per-directory case-sensitivity information and does not expose which underlying identity API failed, so this report does not assert a narrower root cause.
+
+The final read-only volume query identifies C as NTFS and K as exFAT. Unsupported per-directory case-sensitivity querying on exFAT is a possible explanation, but the probe's generic error does not establish the exact failing API.
+
+`cross-volume-fixture-result.json` preserves actual roots, UTC times, validation error, all probe diagnostics and `results: []`. Both roots were safely cleaned. Cross-volume native copy/move remains **NotRun**, and the added policy acceptance assertion remains failing, rather than bypassing real path validation or claiming cross-volume support.
+
+Final Windows test build: zero errors, 51 cancellation-token analyzer warnings. Final execution: **32 total, 31 passed, 1 failed** (the cross-volume policy acceptance case). Existing Shell mapping unit cases and the actual same-volume native case passed. Native operation collision UI, actual recycle, undo, long-transfer cancellation, UNC and network timeout scenarios remain unverified Phase 0 work.

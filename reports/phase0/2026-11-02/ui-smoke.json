@@ -1,0 +1,13 @@
+{
+  "status": "passed",
+  "runtime": "10.0.14",
+  "initialEntryCount": 3,
+  "childNavigation": true,
+  "backNavigation": true,
+  "listViewPresent": true,
+  "treeViewPresent": true,
+  "realisedListContainers": 3,
+  "screenshot": "K:\\01.workspace\\AI_workspace\\wsExplorer\\artifacts\\validation\\8f0c47ebcbd5408e8481045966a8f198\\smoke.png",
+  "stateOutsideProject": true,
+  "completedAtUtc": "2026-11-02T06:41:22.7887519+00:00"
+}

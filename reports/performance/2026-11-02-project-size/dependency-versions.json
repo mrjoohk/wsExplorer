@@ -1,0 +1,8 @@
+[
+  "Microsoft.Data.Sqlite.Core/10.0.14",
+  "Microsoft.Data.Sqlite/10.0.14",
+  "SQLitePCLRaw.bundle_e_sqlite3/2.1.13",
+  "SQLitePCLRaw.core/2.1.13",
+  "SQLitePCLRaw.lib.e_sqlite3/2.1.13",
+  "SQLitePCLRaw.provider.e_sqlite3/2.1.13"
+]

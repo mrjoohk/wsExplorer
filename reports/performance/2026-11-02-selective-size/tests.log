@@ -1,0 +1,17 @@
+다음 위치에서 테스트를 실행하는 중 K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.Windows.Tests\bin\Debug\net10.0-windows\PWE.Windows.Tests.dll (net10.0|x64)
+다음 위치에서 테스트를 실행하는 중 K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.Core.Tests\bin\Debug\net10.0\PWE.Core.Tests.dll (net10.0|x64)
+다음 위치에서 테스트를 실행하는 중 K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.UiTests\bin\Debug\net10.0-windows\PWE.UiTests.dll (net10.0|x64)
+K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.Core.Tests\bin\Debug\net10.0\PWE.Core.Tests.dll (net10.0|x64) 통과 (1s 521ms)
+K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.UiTests\bin\Debug\net10.0-windows\PWE.UiTests.dll (net10.0|x64) 통과 (5s 728ms)
+K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.Windows.Tests\bin\Debug\net10.0-windows\PWE.Windows.Tests.dll (net10.0|x64) 통과 (12s 267ms)
+
+테스트 실행 요약: 통과!
+  K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.Core.Tests\bin\Debug\net10.0\PWE.Core.Tests.dll (net10.0|x64) 통과 (1s 521ms)
+  K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.Windows.Tests\bin\Debug\net10.0-windows\PWE.Windows.Tests.dll (net10.0|x64) 통과 (12s 267ms)
+  K:\01.workspace\AI_workspace\wsExplorer\tests\PWE.UiTests\bin\Debug\net10.0-windows\PWE.UiTests.dll (net10.0|x64) 통과 (5s 728ms)
+
+  합계: 145
+  실패: 0
+  성공: 145
+  건너뜀: 0
+  기간: 12s 757ms

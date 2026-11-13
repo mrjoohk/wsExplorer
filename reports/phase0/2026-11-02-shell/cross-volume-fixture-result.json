@@ -1,0 +1,222 @@
+{
+  "startedUtc": "2026-11-07T08:30:24.8154877+00:00",
+  "endedUtc": "2026-11-07T08:30:25.1172073+00:00",
+  "sourceRoot": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f",
+  "targetRoot": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f",
+  "status": "Passed",
+  "checks": [
+    "Copy: real PathPolicy accepted two registered fixture roots",
+    "Cross-volume copy preserves C source and produces matching K copy",
+    "Move: real PathPolicy accepted two registered fixture roots",
+    "Cross-volume move removes C source and preserves matching K destination and copy",
+    "Rename: real PathPolicy accepted two registered fixture roots",
+    "K destination rename preserves hash and removes previous name"
+  ],
+  "results": [
+    {
+      "OperationId": "4220b10b-7eda-4d07-af67-2333039c5425",
+      "OverallStatus": "Succeeded",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f\\payload.bin",
+          "ActualDestination": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f\\copy\\payload.bin",
+          "Status": "Succeeded",
+          "HResult": 0,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": null
+    },
+    {
+      "OperationId": "ed97560a-1e16-4e95-8144-d0ee69b9e262",
+      "OverallStatus": "Succeeded",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f\\payload.bin",
+          "ActualDestination": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f\\payload.bin",
+          "Status": "Succeeded",
+          "HResult": 2555912,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": null
+    },
+    {
+      "OperationId": "6fb5370b-fbe7-4354-ae22-f698c3944561",
+      "OverallStatus": "Succeeded",
+      "Items": [
+        {
+          "SourcePath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f\\payload.bin",
+          "ActualDestination": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f\\renamed.bin",
+          "Status": "Succeeded",
+          "HResult": 2555912,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": null
+    }
+  ],
+  "probeDiagnostics": [
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f\\payload.bin",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f\\payload.bin",
+      "Identity": "5651DB90:001100000011420D",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-dd7866f9e68a4e2f9648ed90a4036d5f",
+      "Identity": "5651DB90:0013000000114208",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local\\Temp",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local\\Temp",
+      "Identity": "5651DB90:00020000000002B6",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local",
+      "Identity": "5651DB90:00020000000002B5",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData",
+      "Identity": "5651DB90:00020000000002A1",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user",
+      "Identity": "5651DB90:0004000000000296",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users",
+      "Identity": "5651DB90:0001000000000DD0",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\",
+      "Identity": "5651DB90:0005000000000005",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f\\copy",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f\\copy",
+      "Identity": "1C14DCC7:000000353AB00000",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-dd7866f9e68a4e2f9648ed90a4036d5f",
+      "Identity": "1C14DCC7:00000029B9B04220",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools",
+      "Identity": "1C14DCC7:00000029B43A0640",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\01.workspace\\AI_workspace\\wsExplorer",
+      "Identity": "1C14DCC7:0000004224DE2680",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\01.workspace\\AI_workspace",
+      "Identity": "1C14DCC7:0000000EEEE81240",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\01.workspace",
+      "Identity": "1C14DCC7:0000000000C814C0",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "K:\\",
+      "Identity": "1C14DCC7:0000000000000000",
+      "CaseSensitive": false,
+      "Error": null
+    }
+  ],
+  "cleaned": true,
+  "inFlight": false
+}

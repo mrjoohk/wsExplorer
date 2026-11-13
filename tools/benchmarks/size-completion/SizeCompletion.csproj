@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <PweBinaryRoot Condition="'$(PweBinaryRoot)' == ''">$(MSBuildThisFileDirectory)..\..\..\artifacts\publish\win-x64-preview3</PweBinaryRoot>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="PWE.Core"><HintPath>$(PweBinaryRoot)\PWE.Core.dll</HintPath><Private>true</Private></Reference>
+    <Reference Include="PWE.Windows"><HintPath>$(PweBinaryRoot)\PWE.Windows.dll</HintPath><Private>true</Private></Reference>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.14" />
+  </ItemGroup>
+</Project>

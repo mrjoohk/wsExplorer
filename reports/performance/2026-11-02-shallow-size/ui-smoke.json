@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "runtime": "10.0.14",
+  "initialEntryCount": 3,
+  "childNavigation": true,
+  "backNavigation": true,
+  "literalBreadcrumb": true,
+  "folderSizeText": "100 B",
+  "indexedChildRatios": true,
+  "childSizeText": "70 B \u00B7 70%",
+  "grandchildSizeText": "",
+  "directFileSizeText": "21 B \u00B7 21%",
+  "shallowSizeScope": true,
+  "directTreeFileSelection": true,
+  "listViewPresent": true,
+  "treeViewPresent": true,
+  "realisedListContainers": 3,
+  "screenshot": "K:\\01.workspace\\AI_workspace\\wsExplorer\\artifacts\\validation\\1a9846405f3e4ac797deb1c770adbe0d\\smoke.png",
+  "stateOutsideProject": true,
+  "completedAtUtc": "2026-11-02T10:42:25.6394566+00:00"
+}

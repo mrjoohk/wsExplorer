@@ -1,0 +1,386 @@
+[
+  {
+    "path": "Directory.Build.props",
+    "sha256": "415E480D38B43E9F6C4BC7E1324216983AA8ED630CAA917F23D7097C2BF82C0A"
+  },
+  {
+    "path": "global.json",
+    "sha256": "F166A34DE4DB5819903C1C7AC6DFD174E22F78A69153F55336875BF12DF5D259"
+  },
+  {
+    "path": "ProjectWorkspaceExplorer.slnx",
+    "sha256": "506E3BF1BA243E1D8CFBFCB2CD6A9D3D4388D975E1F9DF630DE3E486EB1643D2"
+  },
+  {
+    "path": "src\\PWE.App\\App.xaml",
+    "sha256": "395EA53737E883BE6EE36B69A20EB273169686F6013862759C3CB01214B76C1E"
+  },
+  {
+    "path": "src\\PWE.App\\App.xaml.cs",
+    "sha256": "D3BF9A7BA266C9F84124468A1AEB5278FBA4D18A1414B804D2747D6A14164065"
+  },
+  {
+    "path": "src\\PWE.App\\Composition\\ActivationSignal.cs",
+    "sha256": "15F703ABF9187EB1ECEE241231A046298E22FD8A1CF162029623B78C28A111AB"
+  },
+  {
+    "path": "src\\PWE.App\\Composition\\AppServices.cs",
+    "sha256": "1A147A0B8E403A6812F018C55A9C91DE0DB672972D9D3E5FCFD7F7D2188D191C"
+  },
+  {
+    "path": "src\\PWE.App\\Composition\\FolderSizeImpactRunner.cs",
+    "sha256": "D032D800C835CB0F626AFF2B4DE771B6838281EA866CC1388959FE1B1E78992B"
+  },
+  {
+    "path": "src\\PWE.App\\Composition\\PerformanceRunner.cs",
+    "sha256": "1BB9ED633EEFB438ABE948EC9616E31F1E6B2C20BF783F097F20EB0BB0D7E632"
+  },
+  {
+    "path": "src\\PWE.App\\Composition\\SmokeRunner.cs",
+    "sha256": "7D7FDDCBD6D3B496F6405FC5A847DD40414119C5AA6B2EEE8B9DE9F7F65A6034"
+  },
+  {
+    "path": "src\\PWE.App\\GlobalUsings.cs",
+    "sha256": "9EB56B713F4BD450C169F140E74FF7B6D5E456F3742A30188B947223D01628E4"
+  },
+  {
+    "path": "src\\PWE.App\\MainWindow.xaml",
+    "sha256": "C00C7D37C8DC217E8162CF11461962824C6D4C09FB717C7477FC3153E1A90343"
+  },
+  {
+    "path": "src\\PWE.App\\MainWindow.xaml.cs",
+    "sha256": "9A043FA8FF21FD05946320861E73E1CE1C3C258F9B14BB039BE4CF6E12C38E16"
+  },
+  {
+    "path": "src\\PWE.App\\PWE.App.csproj",
+    "sha256": "8003BC8459D6B019E2FCEE69EF44501FBCA2A47F7CB92679BD1CEC9727D60FDB"
+  },
+  {
+    "path": "src\\PWE.App\\ViewModels\\MainViewModel.cs",
+    "sha256": "47FC74DDCB23650AA349FDEC8037078D70917235820491BBA804ED4BEA096813"
+  },
+  {
+    "path": "src\\PWE.App\\ViewModels\\ObservableObject.cs",
+    "sha256": "082486968F5472474640E07678BB72832E9F5F04C5F1EB3150EE0EEF57D005A5"
+  },
+  {
+    "path": "src\\PWE.App\\ViewModels\\TreeFolderNodeViewModel.cs",
+    "sha256": "7FCFFD081D8EA579E84207437A549C97BE36288A850B522E88E21B388A2B3FF3"
+  },
+  {
+    "path": "src\\PWE.App\\Views\\DisplayConverters.cs",
+    "sha256": "53BD03D80DAF34B7C880255BA378D13ED150D78A2D75C5F97F181FB03DCF1674"
+  },
+  {
+    "path": "src\\PWE.App\\Views\\ExplorerView.xaml",
+    "sha256": "25604AD70CAB956A82EB9B26A2AC56BA0C2E98AE91F9F32C344F265B9F24F0E8"
+  },
+  {
+    "path": "src\\PWE.App\\Views\\ExplorerView.xaml.cs",
+    "sha256": "9F39859BF7E19D006F09E979E88EF1B2B8EB2511038D91B40A45169BAAE36166"
+  },
+  {
+    "path": "src\\PWE.App\\Views\\TextPrompt.cs",
+    "sha256": "FB96F29DFFF39D8C49E31CC6EA335F6BE2670ADD5F21D7778471E9366F34956F"
+  },
+  {
+    "path": "src\\PWE.Core\\Abstractions\\IFolderSizeService.cs",
+    "sha256": "C55ABC885402F39D93C427E036E5F75B3A9533A4100B07CC18B33604E4155AD3"
+  },
+  {
+    "path": "src\\PWE.Core\\Abstractions\\ISelectiveFolderSizeService.cs",
+    "sha256": "3CCF36DF16054D401E26292B123D60A3F9A648469F8409B0F8B257B65D9CB039"
+  },
+  {
+    "path": "src\\PWE.Core\\Abstractions\\Ports.cs",
+    "sha256": "A0C2465EFCB1663DBA23DFC7DE50A306A6BE93C6E1BC0798D2D70EE5083D023E"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\Listing\\ListingProjection.cs",
+    "sha256": "957ECEDB39BADC8369AC82982A3D2B56F1ABF50BE2CE71ACACE2E200E2C395D9"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\Navigation\\NavigationController.cs",
+    "sha256": "F999AF17919F015BAA62C7F095206238750D534D57FC7DD0182D81F3A9829E57"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\Operations\\FileOperationService.cs",
+    "sha256": "A7A6D92ACAE193F57A2EAD363AE315D0341A4D4A6F6337BF985AC3DE892A1D52"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\Paths\\PathPolicy.cs",
+    "sha256": "1E9DA7FD6224B4A6A5BE3028D71B97E9A481407AA3BA900A9D3AE06494C2D0F2"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\Paths\\WindowsPathRules.cs",
+    "sha256": "D327022145FB4DAF69610A802CCF3CFFB775747080D36A3DB681C32A64EC6897"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\Projects\\ProjectRegistry.cs",
+    "sha256": "DC9F26C3F724818FFF2C7D6D7B8153BA2E8E6106A3A49297BE08E9968DECDC80"
+  },
+  {
+    "path": "src\\PWE.Core\\Application\\StateValidation\\StateValidators.cs",
+    "sha256": "E61F63BAC4A0EFE55A14BCDFD1F7D6076DFDBE109CBF154677DBB69A076DADAE"
+  },
+  {
+    "path": "src\\PWE.Core\\Domain\\FolderSizeModels.cs",
+    "sha256": "19F33ACABEF93C453A97DF1C7F769D38AE1F9B3C6FC7518BE9B398450028D2E8"
+  },
+  {
+    "path": "src\\PWE.Core\\Domain\\FolderSizeScopeModels.cs",
+    "sha256": "C8DA5FC96CDB9AB992CB1128CB0F088B9A4A850AD2FECE82E31B6C3EE699A6E1"
+  },
+  {
+    "path": "src\\PWE.Core\\Domain\\NavigationModels.cs",
+    "sha256": "C879971D7EC5B48C64FE1674144ADABE22A89AE9DCB62693C48B4E2BF96F94BB"
+  },
+  {
+    "path": "src\\PWE.Core\\Domain\\OperationModels.cs",
+    "sha256": "477F92767F745ED01F06107D49FD8C8BBDA51B490ED696F24F3D4A3D04F06FB8"
+  },
+  {
+    "path": "src\\PWE.Core\\Domain\\Result.cs",
+    "sha256": "9A5BA3CF8FFFCF6D2530B2E303E85CA9140251BDC588FC2C0B7B26460CDDBEA4"
+  },
+  {
+    "path": "src\\PWE.Core\\Domain\\WorkspaceModels.cs",
+    "sha256": "B0005F878F83CAF2FD0A8D37B87A768200EB2BAEE86AC8FA217F1C13D8B260B6"
+  },
+  {
+    "path": "src\\PWE.Core\\PWE.Core.csproj",
+    "sha256": "ED7C0F20902846ADDDAFBFC178137E3A0DD399BBA0A8C656195F76855D2233BB"
+  },
+  {
+    "path": "src\\PWE.Windows\\Diagnostics\\DiagnosticLog.cs",
+    "sha256": "28F7BC6FCA6C739D763CA8B8C52DBA69809DEF034EC5D9061537140E0A0EF3F9"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Enumeration\\DirectoryReader.cs",
+    "sha256": "7B5EADC551A7431C928D3A5483CC5D8D75F6F8BE91FFDF5ADDD7DB7E11528365"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Enumeration\\PathTypeClassifier.cs",
+    "sha256": "2538DDEE566E0181D9DED21192FFFB3037C883FDF31308AEF0795CDF865667DF"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Identity\\WindowsPathProbe.cs",
+    "sha256": "FFE91612E334151CB1F27F0158425CE7DD913C9877F75EBF45981F55A720A6E8"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Sizing\\BoundedFolderSizeIndex.cs",
+    "sha256": "6993D26247708CBDCF398A3C73CDE7519E35AB1C08752FC86DD2E1130EB8D1DB"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Sizing\\FolderSizeOptions.cs",
+    "sha256": "3923BF97469BA8A2E3D28C391C3159F1611EF30D103EB3227CDDFE174BB49038"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Sizing\\FolderSizeService.cs",
+    "sha256": "A068902E90EB53172D4D9EB52C7A047FDC99286E06C452B900070AB72E1823BD"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Sizing\\FolderSizeService.Selective.cs",
+    "sha256": "2C42468EF39FBAEAB39039F81C663EB0FB72D69530F5913A7407C9B4482DDBB7"
+  },
+  {
+    "path": "src\\PWE.Windows\\FileSystem\\Sizing\\Index\\SqliteFolderSizeIndex.cs",
+    "sha256": "D4C742CFB1957F574046FCE6C7422036888B62807F9687DE3755EB8ABB9151E2"
+  },
+  {
+    "path": "src\\PWE.Windows\\GlobalUsings.cs",
+    "sha256": "9EB56B713F4BD450C169F140E74FF7B6D5E456F3742A30188B947223D01628E4"
+  },
+  {
+    "path": "src\\PWE.Windows\\Persistence\\Atomic\\AtomicJsonPublisher.cs",
+    "sha256": "BAD18EC2CC046FC376502880E7699DCA4E88AD05A6D2A9025867D1323AF4F262"
+  },
+  {
+    "path": "src\\PWE.Windows\\Persistence\\Configuration\\JsonStateStore.cs",
+    "sha256": "33AD4C5A661A0BDE3D0E9E2CC775FB710C91811EAA9667E209F958DCB4A421FA"
+  },
+  {
+    "path": "src\\PWE.Windows\\Persistence\\Journal\\JsonOperationJournal.cs",
+    "sha256": "AB46F8B22001FE689CE4DF557C77B89449346C905583F6510760A664F5AB4B92"
+  },
+  {
+    "path": "src\\PWE.Windows\\PWE.Windows.csproj",
+    "sha256": "1155E12D80B44DCEFFC8131A8A35ED603D121538850F4468F712882EECDC96E4"
+  },
+  {
+    "path": "src\\PWE.Windows\\Shell\\Clipboard\\ClipboardBridge.cs",
+    "sha256": "71B1AD5FCC17215F3147F8705510E3EAF772C70FE8F660DD6349C32946E08AE5"
+  },
+  {
+    "path": "src\\PWE.Windows\\Shell\\FileOperations\\ShellFileOperationExecutor.cs",
+    "sha256": "2057C2D4952B0A0E26199DB31986D3EF2E3876D05F965977EB3BBE117B5FD33B"
+  },
+  {
+    "path": "src\\PWE.Windows\\Shell\\Interop\\FileOperationInterop.cs",
+    "sha256": "CCC4DF38D7691AAC6D93E693FE89A00D3EDDE62E7C2EBC053250154810D36D4A"
+  },
+  {
+    "path": "src\\PWE.Windows\\Shell\\Launch\\ShellLauncher.cs",
+    "sha256": "7A172971A5343731FB9A4C304EDAB398B28C283912028B5186277C806CE82042"
+  },
+  {
+    "path": "src\\PWE.Windows\\Shell\\Runtime\\ShellStaRuntime.cs",
+    "sha256": "C521BBD01E890834375CFD062F5C6C4F65BADF567A0DD05BE61E8195DD2F8601"
+  },
+  {
+    "path": "src\\PWE.Windows\\Watching\\WatcherChangeMonitor.cs",
+    "sha256": "0AA41FA70F04EADA6808DB7F49B930320E47C1C673E9ED0B41A0AE59C97E6BBE"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Contracts\\ContractTests.cs",
+    "sha256": "784C45A20110F61DA7C52463C03101DCE0D032DC4FAF1F5BF58504EF93F09BB5"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Listing\\ListingProjectionTests.cs",
+    "sha256": "19610E34208FD212A833258C0D784345B3A614DAA587610F7095EB499405F0E6"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Navigation\\NavigationControllerTests.cs",
+    "sha256": "8082ADE478B265A0298A8B0EF2679986D3E95D9A24AECAD252D4C8F6598F8409"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Operations\\FileOperationServiceTests.cs",
+    "sha256": "695A4AD784D1741BC2BB5D1300BD33B490BABB87DD9D55405562C30E68CE63C7"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Paths\\PathPolicyTests.cs",
+    "sha256": "7880685E5833CF1C42ACA0A28A5E1889CBEC9CCF242A2F05482B109E1DA6FFFA"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Paths\\WindowsPathRulesTests.cs",
+    "sha256": "C5748DE47A1A7367C3CCE9B6869337162082CD6865884955F17F0148D7BA521A"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\Projects\\ProjectRegistryTests.cs",
+    "sha256": "0E008483526D31269933CF624C4BBF3B4D2223AA0F1261A873E0A221142891FC"
+  },
+  {
+    "path": "tests\\PWE.Core.Tests\\PWE.Core.Tests.csproj",
+    "sha256": "895DBC558CF4C5E045EDCDD11E6A296DDDD78099F4321CEC7FDD7830C29C3D3E"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\GlobalUsings.cs",
+    "sha256": "9EB56B713F4BD450C169F140E74FF7B6D5E456F3742A30188B947223D01628E4"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\Presentation\\BreadcrumbRenderingTests.cs",
+    "sha256": "0A0996F0AAA30C17A93C73D35348B69FF360D244AACBE5BE34A391EBE2FD64C9"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\Presentation\\FolderSizeRatioTests.cs",
+    "sha256": "0CF5F266C7E1D6F103E030B3597EA22DC12E8EA571E3D5F071C85DE6385CFD48"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\Presentation\\FolderSizeTests.cs",
+    "sha256": "5CAB2B2FF2039DCED2A726571345298314C5816834590B635DD5FA52787A58F4"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\Presentation\\FolderSizeUsabilityTests.cs",
+    "sha256": "90744D14C9DC7894461E0CA0C342823F3E871930CC242EA7589D19D82FDA69BF"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\Presentation\\NavigationRaceTests.cs",
+    "sha256": "135EA8E6DFC50913CC6DFBB59C508C3AB4A845CF446116538DCE633944327A89"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\Presentation\\SelectiveFolderSizeTests.cs",
+    "sha256": "ED9C494E225839F0A2138B4F04EE0ECBD39D8A83452103C53B121D8D3AFD4DF6"
+  },
+  {
+    "path": "tests\\PWE.UiTests\\PWE.UiTests.csproj",
+    "sha256": "29179464FA42034AA1A9018E286E5D3387EA6140129E14D0BE89B1CF86716275"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Atomic\\AtomicJsonPublisherTests.cs",
+    "sha256": "1D0EBD65D7BD32A168EADC168E0C0D42AD07C81D5A7EA15CA581D4D51210B12B"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Clipboard\\ClipboardCompletionPolicyTests.cs",
+    "sha256": "52BC69FF5AD712B97E0AE715A79BCFD85F09F3AE6A0554158B6C141ABD6E877D"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Configuration\\JsonStateStoreTests.cs",
+    "sha256": "B878B09508C4AA763B198B939A6ECECD667C3AF77C4C06CA2F8B91BDB50315E8"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Diagnostics\\DiagnosticLogTests.cs",
+    "sha256": "9D8EF389A2F8652F6C08BD0EBDA0C0BCE0E8DDBF936ACF86DD0D325B22A987A7"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Enumeration\\DirectoryReaderTests.cs",
+    "sha256": "0EDD6F11BE4BFC473F15705D8171F00D274BA6BA868C55E05514964F39723120"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Enumeration\\PathTypeClassifierTests.cs",
+    "sha256": "1E778420188D946B51CBB18BFFDE744ECF870D81091A2526FCA5AE96F78E95AE"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\GlobalUsings.cs",
+    "sha256": "9EB56B713F4BD450C169F140E74FF7B6D5E456F3742A30188B947223D01628E4"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Identity\\WindowsPathProbeTests.cs",
+    "sha256": "0896195E723607344995388C470115666ECCAC46AB25CAFF8D76C10B747B46CA"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Integration\\ProjectIsolationTests.cs",
+    "sha256": "2A10309F78F2F208B11B0E0884950053A5E764DA842578AE8A65EB1BC9E77F9F"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Integration\\ShellFixtureTests.cs",
+    "sha256": "E84F2E80D845D9A327630A7FD46EA511EBE9D351E16EAF4309DC30A72797DF63"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Journal\\JsonOperationJournalTests.cs",
+    "sha256": "F96BBDDEF6CB2564962AC282A2616A088571BD7EEBA627240C9C81D66C7A7C24"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\PWE.Windows.Tests.csproj",
+    "sha256": "9A710391454AC38A23D12353035A5E4E37FDC69B9C5B40A7AAB66F6191EF3CA1"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\ShellExecution\\ShellItemOutcomeTests.cs",
+    "sha256": "EACA62F6429E457B83AEEBA1D65F185F503AE857C16FB3D803CB3410A7A3E356"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\ShellExecution\\ShellSafetyTests.cs",
+    "sha256": "5954264D3F55E71E14FBE1F02439A5D6C5E4FA71CA81310527A5B7120D1DBC95"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\ShellLaunch\\ShellLauncherTests.cs",
+    "sha256": "4C4F9528A7D48183A6B2A1AE97B12907BA857E390A167D5CC5EC97BD8A2C72BF"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Sizing\\FolderSizeServiceTests.cs",
+    "sha256": "7F81D047C1B40E6A3889CC86AF233AC3945708CA8454D255B4CABB6F07B2C6E2"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Sizing\\Index\\SqliteFolderSizeIndexTests.cs",
+    "sha256": "7BAAAC29447E98921798727A3BD7944D090BEFEB0B9C4BE5E06252804C62BA98"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Sizing\\Preview6FolderSizeServiceTests.cs",
+    "sha256": "7106265EB86FBBAC2CC26F022252D061FCFEC58870957D29D0FDFDB9780148F6"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Sizing\\ProjectFolderSizeServiceTests.cs",
+    "sha256": "C7B13B44FA0E42D4BAC81AA9F71B3653285FD3FBEB97C00F5962C6303C21553E"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Sizing\\SelectiveFolderSizeServiceTests.cs",
+    "sha256": "2807896C159C16EF0329EFE5BED11BABD7D97B64168BDC6A2864762ECDA901D2"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Watching\\WatcherChangeMonitorTests.cs",
+    "sha256": "C6AC0139C385FEDA8DB425A65C0B3166AF1810A22862943358AE00993B9AAE02"
+  },
+  {
+    "path": "tests\\PWE.Windows.Tests\\Watching\\WatchStartLimitTests.cs",
+    "sha256": "7EBDC4660064A319FE406EFD10A9BD8E1AD54825D47FDD7D98693F39F2698C65"
+  }
+]

@@ -1,0 +1,8021 @@
+{
+  "status": "measured",
+  "failure": null,
+  "runtime": "10.0.14",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "logicalProcessors": 16,
+  "elapsedSeconds": 56.8918068,
+  "fixtureFiles": 6000,
+  "fixtureFileBytes": 1024,
+  "externalReadBytes": 4096,
+  "externalProbeSamplesPerTrial": 300,
+  "trialsPerMode": 3,
+  "configuredMetadataEntriesPerSecond": 20000,
+  "stressWorkload": "Continuous serial repeated whole-project scans; each generation invalidates before measuring. This is a stress workload, not normal one-pass behavior.",
+  "productionBurstPolicy": {
+    "maximumOperations": 256,
+    "maximumActiveMilliseconds": 8,
+    "minimumRestMilliseconds": 4,
+    "adaptiveRest": "Three times burst work, capped at 100 ms; configured rate may require longer rest."
+  },
+  "pauseCheckPolicy": {
+    "separateRealService": true,
+    "entriesPerSecond": 100,
+    "index": "Separate SQLite index under provided data root",
+    "productionServicePaused": true
+  },
+  "physicallySettled": true,
+  "fixtureCleaned": true,
+  "trials": [
+    {
+      "trial": 0,
+      "mode": "paused_baseline",
+      "sampleCount": 300,
+      "externalProcessPriority": "Normal",
+      "elapsedMs": 5875.5689,
+      "metadataP50Ms": 0.2897,
+      "metadataP95Ms": 0.3459,
+      "metadataMaxMs": 0.6284,
+      "read4KiBP50Ms": 0.2535,
+      "read4KiBP95Ms": 0.3128,
+      "read4KiBMaxMs": 0.4258,
+      "appCpuMs": 250,
+      "appCpuPercentAllProcessors": 0.26593169556738583,
+      "externalProbeCpuMs": 1312.5,
+      "privateBeforeBytes": 110784512,
+      "privateAfterBytes": 110895104,
+      "dispatcherLagP95Ms": 14.209600000000137,
+      "dispatcherLagMaxMs": 28.18820000000005,
+      "dispatcherSamples": 92,
+      "progressNotifications": 0,
+      "cumulativeCompletedVisitedBefore": 0,
+      "cumulativeCompletedVisitedAfter": 0,
+      "completedScansDuringProbe": 0,
+      "completedScansSinceStressStart": 0,
+      "stressLoopStartedBeforeGo": null,
+      "stressLoopRunningAtProbeEnd": null,
+      "stressElapsedMsAtProbeEnd": 0,
+      "msSinceLatestCompletedScan": 0,
+      "latestScanState": "Queued",
+      "samples": [
+        {
+          "MetadataMs": 0.1366,
+          "Read4KiBMs": 0.1377
+        },
+        {
+          "MetadataMs": 0.1673,
+          "Read4KiBMs": 0.1566
+        },
+        {
+          "MetadataMs": 0.3259,
+          "Read4KiBMs": 0.2026
+        },
+        {
+          "MetadataMs": 0.345,
+          "Read4KiBMs": 0.2045
+        },
+        {
+          "MetadataMs": 0.3934,
+          "Read4KiBMs": 0.2873
+        },
+        {
+          "MetadataMs": 0.2764,
+          "Read4KiBMs": 0.1569
+        },
+        {
+          "MetadataMs": 0.1571,
+          "Read4KiBMs": 0.2091
+        },
+        {
+          "MetadataMs": 0.1732,
+          "Read4KiBMs": 0.1496
+        },
+        {
+          "MetadataMs": 0.1776,
+          "Read4KiBMs": 0.1645
+        },
+        {
+          "MetadataMs": 0.3265,
+          "Read4KiBMs": 0.2489
+        },
+        {
+          "MetadataMs": 0.2836,
+          "Read4KiBMs": 0.2713
+        },
+        {
+          "MetadataMs": 0.3098,
+          "Read4KiBMs": 0.2173
+        },
+        {
+          "MetadataMs": 0.3097,
+          "Read4KiBMs": 0.2036
+        },
+        {
+          "MetadataMs": 0.2799,
+          "Read4KiBMs": 0.2611
+        },
+        {
+          "MetadataMs": 0.1436,
+          "Read4KiBMs": 0.1415
+        },
+        {
+          "MetadataMs": 0.2887,
+          "Read4KiBMs": 0.2921
+        },
+        {
+          "MetadataMs": 0.3169,
+          "Read4KiBMs": 0.2723
+        },
+        {
+          "MetadataMs": 0.3285,
+          "Read4KiBMs": 0.2851
+        },
+        {
+          "MetadataMs": 0.2958,
+          "Read4KiBMs": 0.2628
+        },
+        {
+          "MetadataMs": 0.1785,
+          "Read4KiBMs": 0.1753
+        },
+        {
+          "MetadataMs": 0.3262,
+          "Read4KiBMs": 0.2749
+        },
+        {
+          "MetadataMs": 0.2927,
+          "Read4KiBMs": 0.2795
+        },
+        {
+          "MetadataMs": 0.3143,
+          "Read4KiBMs": 0.2828
+        },
+        {
+          "MetadataMs": 0.3335,
+          "Read4KiBMs": 0.2974
+        },
+        {
+          "MetadataMs": 0.1637,
+          "Read4KiBMs": 0.1956
+        },
+        {
+          "MetadataMs": 0.3575,
+          "Read4KiBMs": 0.2952
+        },
+        {
+          "MetadataMs": 0.3758,
+          "Read4KiBMs": 0.2201
+        },
+        {
+          "MetadataMs": 0.2944,
+          "Read4KiBMs": 0.2792
+        },
+        {
+          "MetadataMs": 0.3548,
+          "Read4KiBMs": 0.2783
+        },
+        {
+          "MetadataMs": 0.1788,
+          "Read4KiBMs": 0.1926
+        },
+        {
+          "MetadataMs": 0.3139,
+          "Read4KiBMs": 0.2817
+        },
+        {
+          "MetadataMs": 0.2789,
+          "Read4KiBMs": 0.2727
+        },
+        {
+          "MetadataMs": 0.3384,
+          "Read4KiBMs": 0.2844
+        },
+        {
+          "MetadataMs": 0.2801,
+          "Read4KiBMs": 0.2688
+        },
+        {
+          "MetadataMs": 0.3106,
+          "Read4KiBMs": 0.2983
+        },
+        {
+          "MetadataMs": 0.3326,
+          "Read4KiBMs": 0.2845
+        },
+        {
+          "MetadataMs": 0.2692,
+          "Read4KiBMs": 0.2624
+        },
+        {
+          "MetadataMs": 0.3801,
+          "Read4KiBMs": 0.2808
+        },
+        {
+          "MetadataMs": 0.1564,
+          "Read4KiBMs": 0.2057
+        },
+        {
+          "MetadataMs": 0.2976,
+          "Read4KiBMs": 0.2716
+        },
+        {
+          "MetadataMs": 0.3352,
+          "Read4KiBMs": 0.2761
+        },
+        {
+          "MetadataMs": 0.1448,
+          "Read4KiBMs": 0.148
+        },
+        {
+          "MetadataMs": 0.3393,
+          "Read4KiBMs": 0.2948
+        },
+        {
+          "MetadataMs": 0.3851,
+          "Read4KiBMs": 0.2506
+        },
+        {
+          "MetadataMs": 0.3006,
+          "Read4KiBMs": 0.2761
+        },
+        {
+          "MetadataMs": 0.2779,
+          "Read4KiBMs": 0.2832
+        },
+        {
+          "MetadataMs": 0.2851,
+          "Read4KiBMs": 0.3094
+        },
+        {
+          "MetadataMs": 0.3349,
+          "Read4KiBMs": 0.2641
+        },
+        {
+          "MetadataMs": 0.3174,
+          "Read4KiBMs": 0.3292
+        },
+        {
+          "MetadataMs": 0.1681,
+          "Read4KiBMs": 0.1785
+        },
+        {
+          "MetadataMs": 0.3278,
+          "Read4KiBMs": 0.2893
+        },
+        {
+          "MetadataMs": 0.3348,
+          "Read4KiBMs": 0.3128
+        },
+        {
+          "MetadataMs": 0.3272,
+          "Read4KiBMs": 0.2853
+        },
+        {
+          "MetadataMs": 0.3278,
+          "Read4KiBMs": 0.2876
+        },
+        {
+          "MetadataMs": 0.1727,
+          "Read4KiBMs": 0.2009
+        },
+        {
+          "MetadataMs": 0.1552,
+          "Read4KiBMs": 0.1521
+        },
+        {
+          "MetadataMs": 0.3421,
+          "Read4KiBMs": 0.2787
+        },
+        {
+          "MetadataMs": 0.3041,
+          "Read4KiBMs": 0.2614
+        },
+        {
+          "MetadataMs": 0.3109,
+          "Read4KiBMs": 0.2693
+        },
+        {
+          "MetadataMs": 0.3213,
+          "Read4KiBMs": 0.2986
+        },
+        {
+          "MetadataMs": 0.2113,
+          "Read4KiBMs": 0.2868
+        },
+        {
+          "MetadataMs": 0.3155,
+          "Read4KiBMs": 0.2844
+        },
+        {
+          "MetadataMs": 0.3031,
+          "Read4KiBMs": 0.2569
+        },
+        {
+          "MetadataMs": 0.3238,
+          "Read4KiBMs": 0.2863
+        },
+        {
+          "MetadataMs": 0.1879,
+          "Read4KiBMs": 0.1337
+        },
+        {
+          "MetadataMs": 0.1683,
+          "Read4KiBMs": 0.1966
+        },
+        {
+          "MetadataMs": 0.3238,
+          "Read4KiBMs": 0.3548
+        },
+        {
+          "MetadataMs": 0.3293,
+          "Read4KiBMs": 0.283
+        },
+        {
+          "MetadataMs": 0.1808,
+          "Read4KiBMs": 0.1729
+        },
+        {
+          "MetadataMs": 0.2945,
+          "Read4KiBMs": 0.2563
+        },
+        {
+          "MetadataMs": 0.3253,
+          "Read4KiBMs": 0.2601
+        },
+        {
+          "MetadataMs": 0.3511,
+          "Read4KiBMs": 0.2902
+        },
+        {
+          "MetadataMs": 0.299,
+          "Read4KiBMs": 0.2681
+        },
+        {
+          "MetadataMs": 0.21,
+          "Read4KiBMs": 0.1473
+        },
+        {
+          "MetadataMs": 0.2939,
+          "Read4KiBMs": 0.2589
+        },
+        {
+          "MetadataMs": 0.3215,
+          "Read4KiBMs": 0.2811
+        },
+        {
+          "MetadataMs": 0.3159,
+          "Read4KiBMs": 0.285
+        },
+        {
+          "MetadataMs": 0.2802,
+          "Read4KiBMs": 0.255
+        },
+        {
+          "MetadataMs": 0.2771,
+          "Read4KiBMs": 0.2521
+        },
+        {
+          "MetadataMs": 0.1628,
+          "Read4KiBMs": 0.165
+        },
+        {
+          "MetadataMs": 0.1644,
+          "Read4KiBMs": 0.1678
+        },
+        {
+          "MetadataMs": 0.1907,
+          "Read4KiBMs": 0.1941
+        },
+        {
+          "MetadataMs": 0.3163,
+          "Read4KiBMs": 0.2751
+        },
+        {
+          "MetadataMs": 0.3159,
+          "Read4KiBMs": 0.2526
+        },
+        {
+          "MetadataMs": 0.1693,
+          "Read4KiBMs": 0.1487
+        },
+        {
+          "MetadataMs": 0.1426,
+          "Read4KiBMs": 0.1355
+        },
+        {
+          "MetadataMs": 0.312,
+          "Read4KiBMs": 0.2735
+        },
+        {
+          "MetadataMs": 0.3165,
+          "Read4KiBMs": 0.2587
+        },
+        {
+          "MetadataMs": 0.169,
+          "Read4KiBMs": 0.1558
+        },
+        {
+          "MetadataMs": 0.16,
+          "Read4KiBMs": 0.1612
+        },
+        {
+          "MetadataMs": 0.6284,
+          "Read4KiBMs": 0.2896
+        },
+        {
+          "MetadataMs": 0.1436,
+          "Read4KiBMs": 0.1354
+        },
+        {
+          "MetadataMs": 0.1919,
+          "Read4KiBMs": 0.1793
+        },
+        {
+          "MetadataMs": 0.3132,
+          "Read4KiBMs": 0.2679
+        },
+        {
+          "MetadataMs": 0.312,
+          "Read4KiBMs": 0.2724
+        },
+        {
+          "MetadataMs": 0.1668,
+          "Read4KiBMs": 0.1521
+        },
+        {
+          "MetadataMs": 0.1752,
+          "Read4KiBMs": 0.1568
+        },
+        {
+          "MetadataMs": 0.3106,
+          "Read4KiBMs": 0.2681
+        },
+        {
+          "MetadataMs": 0.3188,
+          "Read4KiBMs": 0.2933
+        },
+        {
+          "MetadataMs": 0.3521,
+          "Read4KiBMs": 0.2993
+        },
+        {
+          "MetadataMs": 0.3399,
+          "Read4KiBMs": 0.205
+        },
+        {
+          "MetadataMs": 0.169,
+          "Read4KiBMs": 0.1686
+        },
+        {
+          "MetadataMs": 0.1575,
+          "Read4KiBMs": 0.1386
+        },
+        {
+          "MetadataMs": 0.1888,
+          "Read4KiBMs": 0.1753
+        },
+        {
+          "MetadataMs": 0.2918,
+          "Read4KiBMs": 0.2786
+        },
+        {
+          "MetadataMs": 0.1942,
+          "Read4KiBMs": 0.1457
+        },
+        {
+          "MetadataMs": 0.1912,
+          "Read4KiBMs": 0.186
+        },
+        {
+          "MetadataMs": 0.1762,
+          "Read4KiBMs": 0.1704
+        },
+        {
+          "MetadataMs": 0.1726,
+          "Read4KiBMs": 0.1577
+        },
+        {
+          "MetadataMs": 0.1994,
+          "Read4KiBMs": 0.1729
+        },
+        {
+          "MetadataMs": 0.2027,
+          "Read4KiBMs": 0.1638
+        },
+        {
+          "MetadataMs": 0.1774,
+          "Read4KiBMs": 0.1639
+        },
+        {
+          "MetadataMs": 0.1901,
+          "Read4KiBMs": 0.2531
+        },
+        {
+          "MetadataMs": 0.1793,
+          "Read4KiBMs": 0.1688
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.2387
+        },
+        {
+          "MetadataMs": 0.1573,
+          "Read4KiBMs": 0.1642
+        },
+        {
+          "MetadataMs": 0.1545,
+          "Read4KiBMs": 0.1629
+        },
+        {
+          "MetadataMs": 0.1725,
+          "Read4KiBMs": 0.2164
+        },
+        {
+          "MetadataMs": 0.2736,
+          "Read4KiBMs": 0.2299
+        },
+        {
+          "MetadataMs": 0.1577,
+          "Read4KiBMs": 0.1678
+        },
+        {
+          "MetadataMs": 0.1358,
+          "Read4KiBMs": 0.1294
+        },
+        {
+          "MetadataMs": 0.3075,
+          "Read4KiBMs": 0.253
+        },
+        {
+          "MetadataMs": 0.3447,
+          "Read4KiBMs": 0.2334
+        },
+        {
+          "MetadataMs": 0.1643,
+          "Read4KiBMs": 0.1328
+        },
+        {
+          "MetadataMs": 0.2774,
+          "Read4KiBMs": 0.2497
+        },
+        {
+          "MetadataMs": 0.331,
+          "Read4KiBMs": 0.1728
+        },
+        {
+          "MetadataMs": 0.1712,
+          "Read4KiBMs": 0.1375
+        },
+        {
+          "MetadataMs": 0.1747,
+          "Read4KiBMs": 0.1396
+        },
+        {
+          "MetadataMs": 0.2762,
+          "Read4KiBMs": 0.1933
+        },
+        {
+          "MetadataMs": 0.1833,
+          "Read4KiBMs": 0.1624
+        },
+        {
+          "MetadataMs": 0.1808,
+          "Read4KiBMs": 0.15
+        },
+        {
+          "MetadataMs": 0.3218,
+          "Read4KiBMs": 0.1995
+        },
+        {
+          "MetadataMs": 0.1765,
+          "Read4KiBMs": 0.1816
+        },
+        {
+          "MetadataMs": 0.3211,
+          "Read4KiBMs": 0.2365
+        },
+        {
+          "MetadataMs": 0.1754,
+          "Read4KiBMs": 0.1467
+        },
+        {
+          "MetadataMs": 0.2799,
+          "Read4KiBMs": 0.2583
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.1899
+        },
+        {
+          "MetadataMs": 0.329,
+          "Read4KiBMs": 0.2376
+        },
+        {
+          "MetadataMs": 0.2773,
+          "Read4KiBMs": 0.2142
+        },
+        {
+          "MetadataMs": 0.2925,
+          "Read4KiBMs": 0.2559
+        },
+        {
+          "MetadataMs": 0.1706,
+          "Read4KiBMs": 0.141
+        },
+        {
+          "MetadataMs": 0.1483,
+          "Read4KiBMs": 0.172
+        },
+        {
+          "MetadataMs": 0.3361,
+          "Read4KiBMs": 0.1982
+        },
+        {
+          "MetadataMs": 0.333,
+          "Read4KiBMs": 0.2188
+        },
+        {
+          "MetadataMs": 0.3141,
+          "Read4KiBMs": 0.1966
+        },
+        {
+          "MetadataMs": 0.3038,
+          "Read4KiBMs": 0.1735
+        },
+        {
+          "MetadataMs": 0.2387,
+          "Read4KiBMs": 0.1465
+        },
+        {
+          "MetadataMs": 0.2897,
+          "Read4KiBMs": 0.1716
+        },
+        {
+          "MetadataMs": 0.1399,
+          "Read4KiBMs": 0.1369
+        },
+        {
+          "MetadataMs": 0.2904,
+          "Read4KiBMs": 0.1985
+        },
+        {
+          "MetadataMs": 0.1664,
+          "Read4KiBMs": 0.1446
+        },
+        {
+          "MetadataMs": 0.1679,
+          "Read4KiBMs": 0.1562
+        },
+        {
+          "MetadataMs": 0.3213,
+          "Read4KiBMs": 0.1769
+        },
+        {
+          "MetadataMs": 0.1762,
+          "Read4KiBMs": 0.1596
+        },
+        {
+          "MetadataMs": 0.3158,
+          "Read4KiBMs": 0.176
+        },
+        {
+          "MetadataMs": 0.1806,
+          "Read4KiBMs": 0.1579
+        },
+        {
+          "MetadataMs": 0.275,
+          "Read4KiBMs": 0.2227
+        },
+        {
+          "MetadataMs": 0.3073,
+          "Read4KiBMs": 0.1863
+        },
+        {
+          "MetadataMs": 0.1669,
+          "Read4KiBMs": 0.1987
+        },
+        {
+          "MetadataMs": 0.2944,
+          "Read4KiBMs": 0.2491
+        },
+        {
+          "MetadataMs": 0.3449,
+          "Read4KiBMs": 0.2939
+        },
+        {
+          "MetadataMs": 0.2772,
+          "Read4KiBMs": 0.255
+        },
+        {
+          "MetadataMs": 0.2913,
+          "Read4KiBMs": 0.2646
+        },
+        {
+          "MetadataMs": 0.3666,
+          "Read4KiBMs": 0.346
+        },
+        {
+          "MetadataMs": 0.1739,
+          "Read4KiBMs": 0.1574
+        },
+        {
+          "MetadataMs": 0.2869,
+          "Read4KiBMs": 0.2886
+        },
+        {
+          "MetadataMs": 0.3179,
+          "Read4KiBMs": 0.2557
+        },
+        {
+          "MetadataMs": 0.3171,
+          "Read4KiBMs": 0.2587
+        },
+        {
+          "MetadataMs": 0.309,
+          "Read4KiBMs": 0.2738
+        },
+        {
+          "MetadataMs": 0.1592,
+          "Read4KiBMs": 0.2291
+        },
+        {
+          "MetadataMs": 0.3003,
+          "Read4KiBMs": 0.2796
+        },
+        {
+          "MetadataMs": 0.2938,
+          "Read4KiBMs": 0.2614
+        },
+        {
+          "MetadataMs": 0.2848,
+          "Read4KiBMs": 0.2656
+        },
+        {
+          "MetadataMs": 0.1827,
+          "Read4KiBMs": 0.1802
+        },
+        {
+          "MetadataMs": 0.3257,
+          "Read4KiBMs": 0.2563
+        },
+        {
+          "MetadataMs": 0.2453,
+          "Read4KiBMs": 0.2869
+        },
+        {
+          "MetadataMs": 0.2845,
+          "Read4KiBMs": 0.2117
+        },
+        {
+          "MetadataMs": 0.1814,
+          "Read4KiBMs": 0.1474
+        },
+        {
+          "MetadataMs": 0.1741,
+          "Read4KiBMs": 0.1667
+        },
+        {
+          "MetadataMs": 0.3348,
+          "Read4KiBMs": 0.1978
+        },
+        {
+          "MetadataMs": 0.2708,
+          "Read4KiBMs": 0.2571
+        },
+        {
+          "MetadataMs": 0.2825,
+          "Read4KiBMs": 0.2044
+        },
+        {
+          "MetadataMs": 0.2874,
+          "Read4KiBMs": 0.2088
+        },
+        {
+          "MetadataMs": 0.2046,
+          "Read4KiBMs": 0.2101
+        },
+        {
+          "MetadataMs": 0.334,
+          "Read4KiBMs": 0.1911
+        },
+        {
+          "MetadataMs": 0.3207,
+          "Read4KiBMs": 0.222
+        },
+        {
+          "MetadataMs": 0.2824,
+          "Read4KiBMs": 0.209
+        },
+        {
+          "MetadataMs": 0.3215,
+          "Read4KiBMs": 0.2794
+        },
+        {
+          "MetadataMs": 0.3519,
+          "Read4KiBMs": 0.2813
+        },
+        {
+          "MetadataMs": 0.2983,
+          "Read4KiBMs": 0.2665
+        },
+        {
+          "MetadataMs": 0.2681,
+          "Read4KiBMs": 0.2598
+        },
+        {
+          "MetadataMs": 0.2956,
+          "Read4KiBMs": 0.2535
+        },
+        {
+          "MetadataMs": 0.1581,
+          "Read4KiBMs": 0.1415
+        },
+        {
+          "MetadataMs": 0.2791,
+          "Read4KiBMs": 0.2513
+        },
+        {
+          "MetadataMs": 0.3276,
+          "Read4KiBMs": 0.3971
+        },
+        {
+          "MetadataMs": 0.3065,
+          "Read4KiBMs": 0.2674
+        },
+        {
+          "MetadataMs": 0.2841,
+          "Read4KiBMs": 0.3981
+        },
+        {
+          "MetadataMs": 0.2678,
+          "Read4KiBMs": 0.2572
+        },
+        {
+          "MetadataMs": 0.3167,
+          "Read4KiBMs": 0.3876
+        },
+        {
+          "MetadataMs": 0.3099,
+          "Read4KiBMs": 0.2721
+        },
+        {
+          "MetadataMs": 0.1677,
+          "Read4KiBMs": 0.1305
+        },
+        {
+          "MetadataMs": 0.2847,
+          "Read4KiBMs": 0.2735
+        },
+        {
+          "MetadataMs": 0.2889,
+          "Read4KiBMs": 0.2641
+        },
+        {
+          "MetadataMs": 0.2991,
+          "Read4KiBMs": 0.2612
+        },
+        {
+          "MetadataMs": 0.466,
+          "Read4KiBMs": 0.3319
+        },
+        {
+          "MetadataMs": 0.1653,
+          "Read4KiBMs": 0.1753
+        },
+        {
+          "MetadataMs": 0.3312,
+          "Read4KiBMs": 0.2658
+        },
+        {
+          "MetadataMs": 0.3201,
+          "Read4KiBMs": 0.3041
+        },
+        {
+          "MetadataMs": 0.2716,
+          "Read4KiBMs": 0.2661
+        },
+        {
+          "MetadataMs": 0.3274,
+          "Read4KiBMs": 0.2915
+        },
+        {
+          "MetadataMs": 0.33,
+          "Read4KiBMs": 0.2774
+        },
+        {
+          "MetadataMs": 0.3228,
+          "Read4KiBMs": 0.2853
+        },
+        {
+          "MetadataMs": 0.1769,
+          "Read4KiBMs": 0.1606
+        },
+        {
+          "MetadataMs": 0.1556,
+          "Read4KiBMs": 0.1363
+        },
+        {
+          "MetadataMs": 0.271,
+          "Read4KiBMs": 0.2668
+        },
+        {
+          "MetadataMs": 0.2953,
+          "Read4KiBMs": 0.2628
+        },
+        {
+          "MetadataMs": 0.2691,
+          "Read4KiBMs": 0.2587
+        },
+        {
+          "MetadataMs": 0.3212,
+          "Read4KiBMs": 0.2844
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2584
+        },
+        {
+          "MetadataMs": 0.3184,
+          "Read4KiBMs": 0.261
+        },
+        {
+          "MetadataMs": 0.2953,
+          "Read4KiBMs": 0.2707
+        },
+        {
+          "MetadataMs": 0.2877,
+          "Read4KiBMs": 0.2549
+        },
+        {
+          "MetadataMs": 0.1576,
+          "Read4KiBMs": 0.1519
+        },
+        {
+          "MetadataMs": 0.2828,
+          "Read4KiBMs": 0.2577
+        },
+        {
+          "MetadataMs": 0.3265,
+          "Read4KiBMs": 0.2522
+        },
+        {
+          "MetadataMs": 0.2787,
+          "Read4KiBMs": 0.2479
+        },
+        {
+          "MetadataMs": 0.323,
+          "Read4KiBMs": 0.2913
+        },
+        {
+          "MetadataMs": 0.3184,
+          "Read4KiBMs": 0.2833
+        },
+        {
+          "MetadataMs": 0.168,
+          "Read4KiBMs": 0.1701
+        },
+        {
+          "MetadataMs": 0.1748,
+          "Read4KiBMs": 0.1747
+        },
+        {
+          "MetadataMs": 0.3022,
+          "Read4KiBMs": 0.3253
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.318
+        },
+        {
+          "MetadataMs": 0.2941,
+          "Read4KiBMs": 0.2688
+        },
+        {
+          "MetadataMs": 0.3073,
+          "Read4KiBMs": 0.3577
+        },
+        {
+          "MetadataMs": 0.3141,
+          "Read4KiBMs": 0.2673
+        },
+        {
+          "MetadataMs": 0.3101,
+          "Read4KiBMs": 0.2733
+        },
+        {
+          "MetadataMs": 0.2967,
+          "Read4KiBMs": 0.2764
+        },
+        {
+          "MetadataMs": 0.3743,
+          "Read4KiBMs": 0.4258
+        },
+        {
+          "MetadataMs": 0.3337,
+          "Read4KiBMs": 0.2822
+        },
+        {
+          "MetadataMs": 0.286,
+          "Read4KiBMs": 0.3028
+        },
+        {
+          "MetadataMs": 0.1704,
+          "Read4KiBMs": 0.1662
+        },
+        {
+          "MetadataMs": 0.2837,
+          "Read4KiBMs": 0.343
+        },
+        {
+          "MetadataMs": 0.3504,
+          "Read4KiBMs": 0.2825
+        },
+        {
+          "MetadataMs": 0.1728,
+          "Read4KiBMs": 0.1533
+        },
+        {
+          "MetadataMs": 0.1983,
+          "Read4KiBMs": 0.2113
+        },
+        {
+          "MetadataMs": 0.165,
+          "Read4KiBMs": 0.1698
+        },
+        {
+          "MetadataMs": 0.1546,
+          "Read4KiBMs": 0.1496
+        },
+        {
+          "MetadataMs": 0.1831,
+          "Read4KiBMs": 0.1592
+        },
+        {
+          "MetadataMs": 0.1767,
+          "Read4KiBMs": 0.1856
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2835
+        },
+        {
+          "MetadataMs": 0.2765,
+          "Read4KiBMs": 0.154
+        },
+        {
+          "MetadataMs": 0.2692,
+          "Read4KiBMs": 0.1404
+        },
+        {
+          "MetadataMs": 0.2616,
+          "Read4KiBMs": 0.137
+        },
+        {
+          "MetadataMs": 0.276,
+          "Read4KiBMs": 0.1882
+        },
+        {
+          "MetadataMs": 0.3282,
+          "Read4KiBMs": 0.1628
+        },
+        {
+          "MetadataMs": 0.2587,
+          "Read4KiBMs": 0.1422
+        },
+        {
+          "MetadataMs": 0.3323,
+          "Read4KiBMs": 0.1521
+        },
+        {
+          "MetadataMs": 0.1669,
+          "Read4KiBMs": 0.1502
+        },
+        {
+          "MetadataMs": 0.1781,
+          "Read4KiBMs": 0.1489
+        },
+        {
+          "MetadataMs": 0.3226,
+          "Read4KiBMs": 0.3239
+        },
+        {
+          "MetadataMs": 0.2967,
+          "Read4KiBMs": 0.2549
+        },
+        {
+          "MetadataMs": 0.6259,
+          "Read4KiBMs": 0.3438
+        },
+        {
+          "MetadataMs": 0.3168,
+          "Read4KiBMs": 0.2784
+        },
+        {
+          "MetadataMs": 0.3298,
+          "Read4KiBMs": 0.2676
+        },
+        {
+          "MetadataMs": 0.2902,
+          "Read4KiBMs": 0.2535
+        },
+        {
+          "MetadataMs": 0.3435,
+          "Read4KiBMs": 0.2792
+        },
+        {
+          "MetadataMs": 0.1661,
+          "Read4KiBMs": 0.1483
+        },
+        {
+          "MetadataMs": 0.2869,
+          "Read4KiBMs": 0.2562
+        },
+        {
+          "MetadataMs": 0.2756,
+          "Read4KiBMs": 0.2556
+        },
+        {
+          "MetadataMs": 0.2776,
+          "Read4KiBMs": 0.2508
+        },
+        {
+          "MetadataMs": 0.1582,
+          "Read4KiBMs": 0.1552
+        },
+        {
+          "MetadataMs": 0.16,
+          "Read4KiBMs": 0.155
+        },
+        {
+          "MetadataMs": 0.291,
+          "Read4KiBMs": 0.2557
+        },
+        {
+          "MetadataMs": 0.3162,
+          "Read4KiBMs": 0.2734
+        },
+        {
+          "MetadataMs": 0.1599,
+          "Read4KiBMs": 0.18
+        },
+        {
+          "MetadataMs": 0.3246,
+          "Read4KiBMs": 0.2836
+        },
+        {
+          "MetadataMs": 0.148,
+          "Read4KiBMs": 0.138
+        },
+        {
+          "MetadataMs": 0.3282,
+          "Read4KiBMs": 0.1841
+        },
+        {
+          "MetadataMs": 0.2669,
+          "Read4KiBMs": 0.2821
+        },
+        {
+          "MetadataMs": 0.283,
+          "Read4KiBMs": 0.2089
+        },
+        {
+          "MetadataMs": 0.2932,
+          "Read4KiBMs": 0.2583
+        },
+        {
+          "MetadataMs": 0.3459,
+          "Read4KiBMs": 0.268
+        },
+        {
+          "MetadataMs": 0.3358,
+          "Read4KiBMs": 0.2728
+        },
+        {
+          "MetadataMs": 0.1531,
+          "Read4KiBMs": 0.1465
+        },
+        {
+          "MetadataMs": 0.3276,
+          "Read4KiBMs": 0.2734
+        },
+        {
+          "MetadataMs": 0.2783,
+          "Read4KiBMs": 0.2598
+        },
+        {
+          "MetadataMs": 0.3326,
+          "Read4KiBMs": 0.2762
+        },
+        {
+          "MetadataMs": 0.3389,
+          "Read4KiBMs": 0.3084
+        },
+        {
+          "MetadataMs": 0.1649,
+          "Read4KiBMs": 0.147
+        },
+        {
+          "MetadataMs": 0.3374,
+          "Read4KiBMs": 0.2809
+        },
+        {
+          "MetadataMs": 0.3186,
+          "Read4KiBMs": 0.2857
+        },
+        {
+          "MetadataMs": 0.3365,
+          "Read4KiBMs": 0.266
+        },
+        {
+          "MetadataMs": 0.2729,
+          "Read4KiBMs": 0.2517
+        },
+        {
+          "MetadataMs": 0.2952,
+          "Read4KiBMs": 0.2666
+        },
+        {
+          "MetadataMs": 0.1729,
+          "Read4KiBMs": 0.166
+        },
+        {
+          "MetadataMs": 0.1558,
+          "Read4KiBMs": 0.1565
+        },
+        {
+          "MetadataMs": 0.1879,
+          "Read4KiBMs": 0.3703
+        },
+        {
+          "MetadataMs": 0.2907,
+          "Read4KiBMs": 0.2581
+        },
+        {
+          "MetadataMs": 0.3378,
+          "Read4KiBMs": 0.2871
+        },
+        {
+          "MetadataMs": 0.2884,
+          "Read4KiBMs": 0.2673
+        }
+      ],
+      "dispatcherLagSamplesMs": [
+        13.71180000000001,
+        13.125299999999982,
+        13.03309999999999,
+        12.961000000000013,
+        0,
+        13.989800000000002,
+        14.599299999999971,
+        12.492800000000045,
+        14.066599999999994,
+        12.94029999999998,
+        13.529300000000035,
+        12.274099999999976,
+        12.654300000000035,
+        14.1724999999999,
+        12.738000000000056,
+        14.08890000000008,
+        13.85089999999991,
+        13.024699999999939,
+        12.071800000000167,
+        14.04729999999995,
+        14.010700000000043,
+        0,
+        28.18820000000005,
+        12.980499999999893,
+        13.69970000000012,
+        13.824499999999944,
+        13.704200000000128,
+        11.930799999999863,
+        12.051000000000158,
+        14.093999999999824,
+        13.953200000000152,
+        14.135099999999966,
+        13.955599999999777,
+        13.92390000000023,
+        12.16339999999991,
+        14.028800000000047,
+        13.97380000000021,
+        13.95869999999968,
+        12.035800000000108,
+        13.669100000000071,
+        13.792899999999918,
+        14.190999999999804,
+        13.894000000000233,
+        13.477100000000064,
+        14.039699999999812,
+        11.452499999999873,
+        14.401000000000295,
+        13.808199999999943,
+        13.96349999999984,
+        14.166200000000117,
+        12.761399999999867,
+        13.14910000000009,
+        13.851700000000164,
+        0,
+        14.099500000000262,
+        14.10779999999977,
+        12.803600000000188,
+        13.927999999999884,
+        13.951700000000073,
+        14.007700000000114,
+        14.075199999999768,
+        13.68560000000025,
+        14.009399999999914,
+        13.599900000000162,
+        13.052899999999681,
+        13.22190000000046,
+        0,
+        13.012499999999818,
+        14.0020999999997,
+        14.065300000000207,
+        14.164499999999862,
+        13.4350000000004,
+        13.813599999999497,
+        12.97990000000027,
+        14.051699999999983,
+        12.798299999999472,
+        14.238000000000284,
+        12.104699999999866,
+        12.793999999999869,
+        14.024699999999939,
+        13.95180000000073,
+        0,
+        13.815599999999904,
+        14.026200000000244,
+        13.98109999999997,
+        13.113400000000183,
+        14.209600000000137,
+        13.865299999999479,
+        12.855500000000575,
+        14.014799999999923,
+        14.04989999999998,
+        13.952000000000226
+      ]
+    },
+    {
+      "trial": 0,
+      "mode": "repeated_full_project_stress",
+      "sampleCount": 300,
+      "externalProcessPriority": "Normal",
+      "elapsedMs": 5895.4832,
+      "metadataP50Ms": 0.2867,
+      "metadataP95Ms": 0.3472,
+      "metadataMaxMs": 0.5919,
+      "read4KiBP50Ms": 0.2591,
+      "read4KiBP95Ms": 0.3461,
+      "read4KiBMaxMs": 0.5572,
+      "appCpuMs": 1109.375,
+      "appCpuPercentAllProcessors": 1.1760857447613455,
+      "externalProbeCpuMs": 1296.875,
+      "privateBeforeBytes": 108662784,
+      "privateAfterBytes": 114180096,
+      "dispatcherLagP95Ms": 14.522799999999734,
+      "dispatcherLagMaxMs": 26.19260000000031,
+      "dispatcherSamples": 93,
+      "progressNotifications": 13,
+      "cumulativeCompletedVisitedBefore": 6002,
+      "cumulativeCompletedVisitedAfter": 42014,
+      "completedScansDuringProbe": 6,
+      "completedScansSinceStressStart": 7,
+      "stressLoopStartedBeforeGo": true,
+      "stressLoopRunningAtProbeEnd": true,
+      "stressElapsedMsAtProbeEnd": 6946.5185,
+      "msSinceLatestCompletedScan": 36.298,
+      "latestScanState": "Complete",
+      "samples": [
+        {
+          "MetadataMs": 0.1478,
+          "Read4KiBMs": 0.1857
+        },
+        {
+          "MetadataMs": 0.1746,
+          "Read4KiBMs": 0.1751
+        },
+        {
+          "MetadataMs": 0.2823,
+          "Read4KiBMs": 0.2662
+        },
+        {
+          "MetadataMs": 0.1506,
+          "Read4KiBMs": 0.1561
+        },
+        {
+          "MetadataMs": 0.2796,
+          "Read4KiBMs": 0.2889
+        },
+        {
+          "MetadataMs": 0.3019,
+          "Read4KiBMs": 0.1912
+        },
+        {
+          "MetadataMs": 0.1784,
+          "Read4KiBMs": 0.1466
+        },
+        {
+          "MetadataMs": 0.1762,
+          "Read4KiBMs": 0.1608
+        },
+        {
+          "MetadataMs": 0.3422,
+          "Read4KiBMs": 0.2664
+        },
+        {
+          "MetadataMs": 0.2856,
+          "Read4KiBMs": 0.2711
+        },
+        {
+          "MetadataMs": 0.1434,
+          "Read4KiBMs": 0.2527
+        },
+        {
+          "MetadataMs": 0.3209,
+          "Read4KiBMs": 0.283
+        },
+        {
+          "MetadataMs": 0.302,
+          "Read4KiBMs": 0.2684
+        },
+        {
+          "MetadataMs": 0.2053,
+          "Read4KiBMs": 0.1536
+        },
+        {
+          "MetadataMs": 0.3629,
+          "Read4KiBMs": 0.3852
+        },
+        {
+          "MetadataMs": 0.327,
+          "Read4KiBMs": 0.3036
+        },
+        {
+          "MetadataMs": 0.1836,
+          "Read4KiBMs": 0.3413
+        },
+        {
+          "MetadataMs": 0.3324,
+          "Read4KiBMs": 0.3072
+        },
+        {
+          "MetadataMs": 0.3343,
+          "Read4KiBMs": 0.2888
+        },
+        {
+          "MetadataMs": 0.3369,
+          "Read4KiBMs": 0.284
+        },
+        {
+          "MetadataMs": 0.2968,
+          "Read4KiBMs": 0.2774
+        },
+        {
+          "MetadataMs": 0.3343,
+          "Read4KiBMs": 0.3432
+        },
+        {
+          "MetadataMs": 0.1819,
+          "Read4KiBMs": 0.1663
+        },
+        {
+          "MetadataMs": 0.2602,
+          "Read4KiBMs": 0.2996
+        },
+        {
+          "MetadataMs": 0.3408,
+          "Read4KiBMs": 0.3004
+        },
+        {
+          "MetadataMs": 0.3599,
+          "Read4KiBMs": 0.3621
+        },
+        {
+          "MetadataMs": 0.1782,
+          "Read4KiBMs": 0.1544
+        },
+        {
+          "MetadataMs": 0.1718,
+          "Read4KiBMs": 0.1626
+        },
+        {
+          "MetadataMs": 0.35,
+          "Read4KiBMs": 0.2978
+        },
+        {
+          "MetadataMs": 0.3682,
+          "Read4KiBMs": 0.3242
+        },
+        {
+          "MetadataMs": 0.5919,
+          "Read4KiBMs": 0.3461
+        },
+        {
+          "MetadataMs": 0.3573,
+          "Read4KiBMs": 0.2969
+        },
+        {
+          "MetadataMs": 0.2445,
+          "Read4KiBMs": 0.1742
+        },
+        {
+          "MetadataMs": 0.2899,
+          "Read4KiBMs": 0.2849
+        },
+        {
+          "MetadataMs": 0.2798,
+          "Read4KiBMs": 0.2689
+        },
+        {
+          "MetadataMs": 0.166,
+          "Read4KiBMs": 0.1474
+        },
+        {
+          "MetadataMs": 0.3242,
+          "Read4KiBMs": 0.2819
+        },
+        {
+          "MetadataMs": 0.332,
+          "Read4KiBMs": 0.298
+        },
+        {
+          "MetadataMs": 0.3196,
+          "Read4KiBMs": 0.3113
+        },
+        {
+          "MetadataMs": 0.3175,
+          "Read4KiBMs": 0.1859
+        },
+        {
+          "MetadataMs": 0.3174,
+          "Read4KiBMs": 0.2581
+        },
+        {
+          "MetadataMs": 0.1701,
+          "Read4KiBMs": 0.1536
+        },
+        {
+          "MetadataMs": 0.2001,
+          "Read4KiBMs": 0.1949
+        },
+        {
+          "MetadataMs": 0.198,
+          "Read4KiBMs": 0.1622
+        },
+        {
+          "MetadataMs": 0.1734,
+          "Read4KiBMs": 0.1758
+        },
+        {
+          "MetadataMs": 0.3064,
+          "Read4KiBMs": 0.2834
+        },
+        {
+          "MetadataMs": 0.1583,
+          "Read4KiBMs": 0.1413
+        },
+        {
+          "MetadataMs": 0.1705,
+          "Read4KiBMs": 0.2106
+        },
+        {
+          "MetadataMs": 0.4945,
+          "Read4KiBMs": 0.3494
+        },
+        {
+          "MetadataMs": 0.3035,
+          "Read4KiBMs": 0.265
+        },
+        {
+          "MetadataMs": 0.2972,
+          "Read4KiBMs": 0.3352
+        },
+        {
+          "MetadataMs": 0.3194,
+          "Read4KiBMs": 0.2774
+        },
+        {
+          "MetadataMs": 0.3368,
+          "Read4KiBMs": 0.2858
+        },
+        {
+          "MetadataMs": 0.3191,
+          "Read4KiBMs": 0.2651
+        },
+        {
+          "MetadataMs": 0.1702,
+          "Read4KiBMs": 0.1894
+        },
+        {
+          "MetadataMs": 0.3281,
+          "Read4KiBMs": 0.2734
+        },
+        {
+          "MetadataMs": 0.3082,
+          "Read4KiBMs": 0.3434
+        },
+        {
+          "MetadataMs": 0.2908,
+          "Read4KiBMs": 0.2691
+        },
+        {
+          "MetadataMs": 0.2865,
+          "Read4KiBMs": 0.2655
+        },
+        {
+          "MetadataMs": 0.1655,
+          "Read4KiBMs": 0.138
+        },
+        {
+          "MetadataMs": 0.1601,
+          "Read4KiBMs": 0.1602
+        },
+        {
+          "MetadataMs": 0.158,
+          "Read4KiBMs": 0.1633
+        },
+        {
+          "MetadataMs": 0.3363,
+          "Read4KiBMs": 0.275
+        },
+        {
+          "MetadataMs": 0.2975,
+          "Read4KiBMs": 0.2688
+        },
+        {
+          "MetadataMs": 0.2005,
+          "Read4KiBMs": 0.1609
+        },
+        {
+          "MetadataMs": 0.2935,
+          "Read4KiBMs": 0.2909
+        },
+        {
+          "MetadataMs": 0.1615,
+          "Read4KiBMs": 0.1384
+        },
+        {
+          "MetadataMs": 0.2766,
+          "Read4KiBMs": 0.2482
+        },
+        {
+          "MetadataMs": 0.3291,
+          "Read4KiBMs": 0.2863
+        },
+        {
+          "MetadataMs": 0.2928,
+          "Read4KiBMs": 0.303
+        },
+        {
+          "MetadataMs": 0.3452,
+          "Read4KiBMs": 0.2967
+        },
+        {
+          "MetadataMs": 0.2941,
+          "Read4KiBMs": 0.2591
+        },
+        {
+          "MetadataMs": 0.1493,
+          "Read4KiBMs": 0.135
+        },
+        {
+          "MetadataMs": 0.341,
+          "Read4KiBMs": 0.2621
+        },
+        {
+          "MetadataMs": 0.2803,
+          "Read4KiBMs": 0.2853
+        },
+        {
+          "MetadataMs": 0.2915,
+          "Read4KiBMs": 0.2702
+        },
+        {
+          "MetadataMs": 0.1701,
+          "Read4KiBMs": 0.1535
+        },
+        {
+          "MetadataMs": 0.3001,
+          "Read4KiBMs": 0.2842
+        },
+        {
+          "MetadataMs": 0.2642,
+          "Read4KiBMs": 0.2586
+        },
+        {
+          "MetadataMs": 0.1674,
+          "Read4KiBMs": 0.1823
+        },
+        {
+          "MetadataMs": 0.3254,
+          "Read4KiBMs": 0.2879
+        },
+        {
+          "MetadataMs": 0.3352,
+          "Read4KiBMs": 0.2935
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.3091
+        },
+        {
+          "MetadataMs": 0.1826,
+          "Read4KiBMs": 0.1731
+        },
+        {
+          "MetadataMs": 0.1612,
+          "Read4KiBMs": 0.1728
+        },
+        {
+          "MetadataMs": 0.2941,
+          "Read4KiBMs": 0.2594
+        },
+        {
+          "MetadataMs": 0.1582,
+          "Read4KiBMs": 0.1384
+        },
+        {
+          "MetadataMs": 0.3061,
+          "Read4KiBMs": 0.2678
+        },
+        {
+          "MetadataMs": 0.1848,
+          "Read4KiBMs": 0.1405
+        },
+        {
+          "MetadataMs": 0.3083,
+          "Read4KiBMs": 0.1874
+        },
+        {
+          "MetadataMs": 0.3519,
+          "Read4KiBMs": 0.2886
+        },
+        {
+          "MetadataMs": 0.2935,
+          "Read4KiBMs": 0.2524
+        },
+        {
+          "MetadataMs": 0.3398,
+          "Read4KiBMs": 0.2631
+        },
+        {
+          "MetadataMs": 0.2897,
+          "Read4KiBMs": 0.2622
+        },
+        {
+          "MetadataMs": 0.1672,
+          "Read4KiBMs": 0.1528
+        },
+        {
+          "MetadataMs": 0.1686,
+          "Read4KiBMs": 0.2329
+        },
+        {
+          "MetadataMs": 0.284,
+          "Read4KiBMs": 0.2765
+        },
+        {
+          "MetadataMs": 0.1999,
+          "Read4KiBMs": 0.2664
+        },
+        {
+          "MetadataMs": 0.1611,
+          "Read4KiBMs": 0.1332
+        },
+        {
+          "MetadataMs": 0.1538,
+          "Read4KiBMs": 0.1324
+        },
+        {
+          "MetadataMs": 0.3291,
+          "Read4KiBMs": 0.2641
+        },
+        {
+          "MetadataMs": 0.3107,
+          "Read4KiBMs": 0.2093
+        },
+        {
+          "MetadataMs": 0.2925,
+          "Read4KiBMs": 0.2642
+        },
+        {
+          "MetadataMs": 0.3046,
+          "Read4KiBMs": 0.2724
+        },
+        {
+          "MetadataMs": 0.3067,
+          "Read4KiBMs": 0.2728
+        },
+        {
+          "MetadataMs": 0.1656,
+          "Read4KiBMs": 0.1667
+        },
+        {
+          "MetadataMs": 0.1485,
+          "Read4KiBMs": 0.1438
+        },
+        {
+          "MetadataMs": 0.3115,
+          "Read4KiBMs": 0.2591
+        },
+        {
+          "MetadataMs": 0.2917,
+          "Read4KiBMs": 0.2609
+        },
+        {
+          "MetadataMs": 0.2911,
+          "Read4KiBMs": 0.2624
+        },
+        {
+          "MetadataMs": 0.3127,
+          "Read4KiBMs": 0.266
+        },
+        {
+          "MetadataMs": 0.324,
+          "Read4KiBMs": 0.3303
+        },
+        {
+          "MetadataMs": 0.2072,
+          "Read4KiBMs": 0.1534
+        },
+        {
+          "MetadataMs": 0.3028,
+          "Read4KiBMs": 0.264
+        },
+        {
+          "MetadataMs": 0.1533,
+          "Read4KiBMs": 0.2054
+        },
+        {
+          "MetadataMs": 0.3414,
+          "Read4KiBMs": 0.2987
+        },
+        {
+          "MetadataMs": 0.1648,
+          "Read4KiBMs": 0.1444
+        },
+        {
+          "MetadataMs": 0.2916,
+          "Read4KiBMs": 0.2692
+        },
+        {
+          "MetadataMs": 0.1879,
+          "Read4KiBMs": 0.1736
+        },
+        {
+          "MetadataMs": 0.1659,
+          "Read4KiBMs": 0.1865
+        },
+        {
+          "MetadataMs": 0.1455,
+          "Read4KiBMs": 0.1421
+        },
+        {
+          "MetadataMs": 0.3032,
+          "Read4KiBMs": 0.2094
+        },
+        {
+          "MetadataMs": 0.2877,
+          "Read4KiBMs": 0.2578
+        },
+        {
+          "MetadataMs": 0.1715,
+          "Read4KiBMs": 0.1672
+        },
+        {
+          "MetadataMs": 0.1484,
+          "Read4KiBMs": 0.1438
+        },
+        {
+          "MetadataMs": 0.283,
+          "Read4KiBMs": 0.2687
+        },
+        {
+          "MetadataMs": 0.3185,
+          "Read4KiBMs": 0.2748
+        },
+        {
+          "MetadataMs": 0.2912,
+          "Read4KiBMs": 0.2455
+        },
+        {
+          "MetadataMs": 0.3084,
+          "Read4KiBMs": 0.2681
+        },
+        {
+          "MetadataMs": 0.3241,
+          "Read4KiBMs": 0.2944
+        },
+        {
+          "MetadataMs": 0.283,
+          "Read4KiBMs": 0.26
+        },
+        {
+          "MetadataMs": 0.1497,
+          "Read4KiBMs": 0.1391
+        },
+        {
+          "MetadataMs": 0.3316,
+          "Read4KiBMs": 0.3134
+        },
+        {
+          "MetadataMs": 0.3889,
+          "Read4KiBMs": 0.3495
+        },
+        {
+          "MetadataMs": 0.5605,
+          "Read4KiBMs": 0.5572
+        },
+        {
+          "MetadataMs": 0.1631,
+          "Read4KiBMs": 0.1323
+        },
+        {
+          "MetadataMs": 0.2897,
+          "Read4KiBMs": 0.36
+        },
+        {
+          "MetadataMs": 0.315,
+          "Read4KiBMs": 0.3096
+        },
+        {
+          "MetadataMs": 0.301,
+          "Read4KiBMs": 0.2541
+        },
+        {
+          "MetadataMs": 0.3342,
+          "Read4KiBMs": 0.2749
+        },
+        {
+          "MetadataMs": 0.283,
+          "Read4KiBMs": 0.2874
+        },
+        {
+          "MetadataMs": 0.2809,
+          "Read4KiBMs": 0.2615
+        },
+        {
+          "MetadataMs": 0.2233,
+          "Read4KiBMs": 0.3602
+        },
+        {
+          "MetadataMs": 0.3633,
+          "Read4KiBMs": 0.2658
+        },
+        {
+          "MetadataMs": 0.2731,
+          "Read4KiBMs": 0.2505
+        },
+        {
+          "MetadataMs": 0.2996,
+          "Read4KiBMs": 0.268
+        },
+        {
+          "MetadataMs": 0.1563,
+          "Read4KiBMs": 0.1362
+        },
+        {
+          "MetadataMs": 0.2618,
+          "Read4KiBMs": 0.3049
+        },
+        {
+          "MetadataMs": 0.2131,
+          "Read4KiBMs": 0.2502
+        },
+        {
+          "MetadataMs": 0.3314,
+          "Read4KiBMs": 0.318
+        },
+        {
+          "MetadataMs": 0.1496,
+          "Read4KiBMs": 0.2773
+        },
+        {
+          "MetadataMs": 0.2875,
+          "Read4KiBMs": 0.2732
+        },
+        {
+          "MetadataMs": 0.1544,
+          "Read4KiBMs": 0.1367
+        },
+        {
+          "MetadataMs": 0.3044,
+          "Read4KiBMs": 0.2574
+        },
+        {
+          "MetadataMs": 0.3056,
+          "Read4KiBMs": 0.2714
+        },
+        {
+          "MetadataMs": 0.3224,
+          "Read4KiBMs": 0.2644
+        },
+        {
+          "MetadataMs": 0.33,
+          "Read4KiBMs": 0.3031
+        },
+        {
+          "MetadataMs": 0.1745,
+          "Read4KiBMs": 0.14
+        },
+        {
+          "MetadataMs": 0.193,
+          "Read4KiBMs": 0.1668
+        },
+        {
+          "MetadataMs": 0.3292,
+          "Read4KiBMs": 0.272
+        },
+        {
+          "MetadataMs": 0.2936,
+          "Read4KiBMs": 0.2655
+        },
+        {
+          "MetadataMs": 0.2776,
+          "Read4KiBMs": 0.2709
+        },
+        {
+          "MetadataMs": 0.3052,
+          "Read4KiBMs": 0.325
+        },
+        {
+          "MetadataMs": 0.1541,
+          "Read4KiBMs": 0.1515
+        },
+        {
+          "MetadataMs": 0.1872,
+          "Read4KiBMs": 0.1811
+        },
+        {
+          "MetadataMs": 0.3212,
+          "Read4KiBMs": 0.2557
+        },
+        {
+          "MetadataMs": 0.2967,
+          "Read4KiBMs": 0.2568
+        },
+        {
+          "MetadataMs": 0.2873,
+          "Read4KiBMs": 0.2648
+        },
+        {
+          "MetadataMs": 0.3176,
+          "Read4KiBMs": 0.2588
+        },
+        {
+          "MetadataMs": 0.1566,
+          "Read4KiBMs": 0.1589
+        },
+        {
+          "MetadataMs": 0.3029,
+          "Read4KiBMs": 0.2559
+        },
+        {
+          "MetadataMs": 0.1384,
+          "Read4KiBMs": 0.1666
+        },
+        {
+          "MetadataMs": 0.3054,
+          "Read4KiBMs": 0.2084
+        },
+        {
+          "MetadataMs": 0.3208,
+          "Read4KiBMs": 0.3163
+        },
+        {
+          "MetadataMs": 0.1579,
+          "Read4KiBMs": 0.133
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.2929
+        },
+        {
+          "MetadataMs": 0.3204,
+          "Read4KiBMs": 0.2065
+        },
+        {
+          "MetadataMs": 0.2923,
+          "Read4KiBMs": 0.2028
+        },
+        {
+          "MetadataMs": 0.2854,
+          "Read4KiBMs": 0.2015
+        },
+        {
+          "MetadataMs": 0.2854,
+          "Read4KiBMs": 0.2092
+        },
+        {
+          "MetadataMs": 0.2862,
+          "Read4KiBMs": 0.2172
+        },
+        {
+          "MetadataMs": 0.1824,
+          "Read4KiBMs": 0.1956
+        },
+        {
+          "MetadataMs": 0.1906,
+          "Read4KiBMs": 0.1936
+        },
+        {
+          "MetadataMs": 0.152,
+          "Read4KiBMs": 0.1521
+        },
+        {
+          "MetadataMs": 0.1512,
+          "Read4KiBMs": 0.1675
+        },
+        {
+          "MetadataMs": 0.33,
+          "Read4KiBMs": 0.2407
+        },
+        {
+          "MetadataMs": 0.2479,
+          "Read4KiBMs": 0.2166
+        },
+        {
+          "MetadataMs": 0.2967,
+          "Read4KiBMs": 0.2086
+        },
+        {
+          "MetadataMs": 0.2105,
+          "Read4KiBMs": 0.1515
+        },
+        {
+          "MetadataMs": 0.1606,
+          "Read4KiBMs": 0.1719
+        },
+        {
+          "MetadataMs": 0.3207,
+          "Read4KiBMs": 0.1974
+        },
+        {
+          "MetadataMs": 0.3224,
+          "Read4KiBMs": 0.1911
+        },
+        {
+          "MetadataMs": 0.321,
+          "Read4KiBMs": 0.2152
+        },
+        {
+          "MetadataMs": 0.2743,
+          "Read4KiBMs": 0.2527
+        },
+        {
+          "MetadataMs": 0.1919,
+          "Read4KiBMs": 0.1544
+        },
+        {
+          "MetadataMs": 0.159,
+          "Read4KiBMs": 0.134
+        },
+        {
+          "MetadataMs": 0.1683,
+          "Read4KiBMs": 0.1626
+        },
+        {
+          "MetadataMs": 0.2842,
+          "Read4KiBMs": 0.2546
+        },
+        {
+          "MetadataMs": 0.3294,
+          "Read4KiBMs": 0.3224
+        },
+        {
+          "MetadataMs": 0.2895,
+          "Read4KiBMs": 0.2943
+        },
+        {
+          "MetadataMs": 0.2846,
+          "Read4KiBMs": 0.2596
+        },
+        {
+          "MetadataMs": 0.2694,
+          "Read4KiBMs": 0.2736
+        },
+        {
+          "MetadataMs": 0.3167,
+          "Read4KiBMs": 0.2612
+        },
+        {
+          "MetadataMs": 0.3228,
+          "Read4KiBMs": 0.2695
+        },
+        {
+          "MetadataMs": 0.3307,
+          "Read4KiBMs": 0.2872
+        },
+        {
+          "MetadataMs": 0.2761,
+          "Read4KiBMs": 0.263
+        },
+        {
+          "MetadataMs": 0.3293,
+          "Read4KiBMs": 0.2883
+        },
+        {
+          "MetadataMs": 0.3083,
+          "Read4KiBMs": 0.3163
+        },
+        {
+          "MetadataMs": 0.3072,
+          "Read4KiBMs": 0.2741
+        },
+        {
+          "MetadataMs": 0.1706,
+          "Read4KiBMs": 0.1504
+        },
+        {
+          "MetadataMs": 0.1556,
+          "Read4KiBMs": 0.1459
+        },
+        {
+          "MetadataMs": 0.2908,
+          "Read4KiBMs": 0.2932
+        },
+        {
+          "MetadataMs": 0.3115,
+          "Read4KiBMs": 0.2606
+        },
+        {
+          "MetadataMs": 0.3007,
+          "Read4KiBMs": 0.3046
+        },
+        {
+          "MetadataMs": 0.1358,
+          "Read4KiBMs": 0.1499
+        },
+        {
+          "MetadataMs": 0.1433,
+          "Read4KiBMs": 0.184
+        },
+        {
+          "MetadataMs": 0.3472,
+          "Read4KiBMs": 0.3973
+        },
+        {
+          "MetadataMs": 0.1836,
+          "Read4KiBMs": 0.1428
+        },
+        {
+          "MetadataMs": 0.3039,
+          "Read4KiBMs": 0.2799
+        },
+        {
+          "MetadataMs": 0.1763,
+          "Read4KiBMs": 0.165
+        },
+        {
+          "MetadataMs": 0.4955,
+          "Read4KiBMs": 0.4052
+        },
+        {
+          "MetadataMs": 0.2013,
+          "Read4KiBMs": 0.1518
+        },
+        {
+          "MetadataMs": 0.1729,
+          "Read4KiBMs": 0.1407
+        },
+        {
+          "MetadataMs": 0.3242,
+          "Read4KiBMs": 0.2379
+        },
+        {
+          "MetadataMs": 0.1758,
+          "Read4KiBMs": 0.2001
+        },
+        {
+          "MetadataMs": 0.2639,
+          "Read4KiBMs": 0.2511
+        },
+        {
+          "MetadataMs": 0.1455,
+          "Read4KiBMs": 0.1444
+        },
+        {
+          "MetadataMs": 0.1575,
+          "Read4KiBMs": 0.1473
+        },
+        {
+          "MetadataMs": 0.289,
+          "Read4KiBMs": 0.2546
+        },
+        {
+          "MetadataMs": 0.193,
+          "Read4KiBMs": 0.1795
+        },
+        {
+          "MetadataMs": 0.1799,
+          "Read4KiBMs": 0.184
+        },
+        {
+          "MetadataMs": 0.3011,
+          "Read4KiBMs": 0.2619
+        },
+        {
+          "MetadataMs": 0.1549,
+          "Read4KiBMs": 0.1779
+        },
+        {
+          "MetadataMs": 0.3293,
+          "Read4KiBMs": 0.2777
+        },
+        {
+          "MetadataMs": 0.1428,
+          "Read4KiBMs": 0.1338
+        },
+        {
+          "MetadataMs": 0.288,
+          "Read4KiBMs": 0.261
+        },
+        {
+          "MetadataMs": 0.2434,
+          "Read4KiBMs": 0.3792
+        },
+        {
+          "MetadataMs": 0.1859,
+          "Read4KiBMs": 0.1508
+        },
+        {
+          "MetadataMs": 0.2214,
+          "Read4KiBMs": 0.2239
+        },
+        {
+          "MetadataMs": 0.167,
+          "Read4KiBMs": 0.1717
+        },
+        {
+          "MetadataMs": 0.1778,
+          "Read4KiBMs": 0.1628
+        },
+        {
+          "MetadataMs": 0.1721,
+          "Read4KiBMs": 0.1612
+        },
+        {
+          "MetadataMs": 0.1524,
+          "Read4KiBMs": 0.1482
+        },
+        {
+          "MetadataMs": 0.2827,
+          "Read4KiBMs": 0.2491
+        },
+        {
+          "MetadataMs": 0.3399,
+          "Read4KiBMs": 0.2912
+        },
+        {
+          "MetadataMs": 0.1593,
+          "Read4KiBMs": 0.1572
+        },
+        {
+          "MetadataMs": 0.3016,
+          "Read4KiBMs": 0.2482
+        },
+        {
+          "MetadataMs": 0.2989,
+          "Read4KiBMs": 0.2713
+        },
+        {
+          "MetadataMs": 0.2987,
+          "Read4KiBMs": 0.2623
+        },
+        {
+          "MetadataMs": 0.2942,
+          "Read4KiBMs": 0.3414
+        },
+        {
+          "MetadataMs": 0.2816,
+          "Read4KiBMs": 0.2653
+        },
+        {
+          "MetadataMs": 0.3188,
+          "Read4KiBMs": 0.299
+        },
+        {
+          "MetadataMs": 0.3631,
+          "Read4KiBMs": 0.3318
+        },
+        {
+          "MetadataMs": 0.2984,
+          "Read4KiBMs": 0.2886
+        },
+        {
+          "MetadataMs": 0.1679,
+          "Read4KiBMs": 0.1623
+        },
+        {
+          "MetadataMs": 0.3197,
+          "Read4KiBMs": 0.2936
+        },
+        {
+          "MetadataMs": 0.1236,
+          "Read4KiBMs": 0.1494
+        },
+        {
+          "MetadataMs": 0.2867,
+          "Read4KiBMs": 0.3592
+        },
+        {
+          "MetadataMs": 0.3112,
+          "Read4KiBMs": 0.2851
+        },
+        {
+          "MetadataMs": 0.1497,
+          "Read4KiBMs": 0.1301
+        },
+        {
+          "MetadataMs": 0.3058,
+          "Read4KiBMs": 0.3516
+        },
+        {
+          "MetadataMs": 0.3429,
+          "Read4KiBMs": 0.2623
+        },
+        {
+          "MetadataMs": 0.1719,
+          "Read4KiBMs": 0.161
+        },
+        {
+          "MetadataMs": 0.1664,
+          "Read4KiBMs": 0.1341
+        },
+        {
+          "MetadataMs": 0.3134,
+          "Read4KiBMs": 0.261
+        },
+        {
+          "MetadataMs": 0.1583,
+          "Read4KiBMs": 0.161
+        },
+        {
+          "MetadataMs": 0.1618,
+          "Read4KiBMs": 0.1535
+        },
+        {
+          "MetadataMs": 0.2936,
+          "Read4KiBMs": 0.2811
+        },
+        {
+          "MetadataMs": 0.367,
+          "Read4KiBMs": 0.3666
+        },
+        {
+          "MetadataMs": 0.1608,
+          "Read4KiBMs": 0.1642
+        },
+        {
+          "MetadataMs": 0.3218,
+          "Read4KiBMs": 0.2489
+        },
+        {
+          "MetadataMs": 0.2904,
+          "Read4KiBMs": 0.2679
+        },
+        {
+          "MetadataMs": 0.2008,
+          "Read4KiBMs": 0.3918
+        },
+        {
+          "MetadataMs": 0.3448,
+          "Read4KiBMs": 0.3286
+        },
+        {
+          "MetadataMs": 0.2679,
+          "Read4KiBMs": 0.2798
+        },
+        {
+          "MetadataMs": 0.1864,
+          "Read4KiBMs": 0.1416
+        },
+        {
+          "MetadataMs": 0.3247,
+          "Read4KiBMs": 0.2918
+        },
+        {
+          "MetadataMs": 0.2801,
+          "Read4KiBMs": 0.2828
+        },
+        {
+          "MetadataMs": 0.3311,
+          "Read4KiBMs": 0.3101
+        },
+        {
+          "MetadataMs": 0.1688,
+          "Read4KiBMs": 0.1616
+        },
+        {
+          "MetadataMs": 0.336,
+          "Read4KiBMs": 0.1886
+        },
+        {
+          "MetadataMs": 0.3287,
+          "Read4KiBMs": 0.3012
+        },
+        {
+          "MetadataMs": 0.3228,
+          "Read4KiBMs": 0.3229
+        },
+        {
+          "MetadataMs": 0.1415,
+          "Read4KiBMs": 0.1428
+        },
+        {
+          "MetadataMs": 0.3391,
+          "Read4KiBMs": 0.258
+        },
+        {
+          "MetadataMs": 0.2298,
+          "Read4KiBMs": 0.1263
+        },
+        {
+          "MetadataMs": 0.2279,
+          "Read4KiBMs": 0.255
+        },
+        {
+          "MetadataMs": 0.3899,
+          "Read4KiBMs": 0.4414
+        },
+        {
+          "MetadataMs": 0.225,
+          "Read4KiBMs": 0.2182
+        },
+        {
+          "MetadataMs": 0.1706,
+          "Read4KiBMs": 0.1623
+        },
+        {
+          "MetadataMs": 0.155,
+          "Read4KiBMs": 0.1698
+        },
+        {
+          "MetadataMs": 0.2781,
+          "Read4KiBMs": 0.2618
+        },
+        {
+          "MetadataMs": 0.2394,
+          "Read4KiBMs": 0.1424
+        },
+        {
+          "MetadataMs": 0.1649,
+          "Read4KiBMs": 0.1466
+        },
+        {
+          "MetadataMs": 0.1596,
+          "Read4KiBMs": 0.1619
+        },
+        {
+          "MetadataMs": 0.2831,
+          "Read4KiBMs": 0.2617
+        },
+        {
+          "MetadataMs": 0.3056,
+          "Read4KiBMs": 0.256
+        },
+        {
+          "MetadataMs": 0.2817,
+          "Read4KiBMs": 0.267
+        },
+        {
+          "MetadataMs": 0.2807,
+          "Read4KiBMs": 0.2615
+        },
+        {
+          "MetadataMs": 0.1675,
+          "Read4KiBMs": 0.161
+        }
+      ],
+      "dispatcherLagSamplesMs": [
+        14.176400000000001,
+        12.814099999999982,
+        12.948800000000006,
+        13.054300000000012,
+        13.01709999999997,
+        14.08420000000001,
+        13.513100000000009,
+        12.251300000000015,
+        13.179200000000037,
+        11.818599999999947,
+        11.885700000000043,
+        13.246899999999982,
+        14.047799999999938,
+        14.03830000000005,
+        14.009400000000028,
+        12.350499999999897,
+        14.157000000000153,
+        11.842699999999923,
+        14.089400000000069,
+        0,
+        14.051300000000083,
+        13.266900000000078,
+        15.4541999999999,
+        10.897200000000112,
+        14.12649999999985,
+        13.930499999999938,
+        13.098200000000134,
+        13.892599999999902,
+        13.948000000000093,
+        13.915700000000015,
+        14.230099999999993,
+        13.8599999999999,
+        0,
+        13.061599999999999,
+        13.845699999999852,
+        14.025500000000193,
+        12.93369999999959,
+        13.963799999999992,
+        12.998400000000402,
+        13.709799999999632,
+        14.069700000000012,
+        12.886899999999969,
+        13.655300000000352,
+        13.535199999999804,
+        3.5228000000001884,
+        24.434499999999844,
+        12.986100000000079,
+        0,
+        13.741599999999835,
+        12.807300000000396,
+        13.054999999999836,
+        12.868800000000192,
+        11.034999999999854,
+        13.04509999999982,
+        11.15480000000025,
+        12.186599999999999,
+        13.87729999999965,
+        14.007400000000416,
+        13.039899999999761,
+        13.880200000000059,
+        14.114900000000034,
+        11.871200000000044,
+        10.201599999999871,
+        9.87980000000016,
+        25.109599999999773,
+        11.845000000000255,
+        13.036699999999655,
+        11.006199999999808,
+        14.018700000000536,
+        13.949499999999716,
+        12.706900000000132,
+        0,
+        13.109599999999773,
+        13.837800000000243,
+        12.657399999999143,
+        13.384000000000015,
+        14.124300000000403,
+        12.998499999999694,
+        12.94590000000062,
+        13.914999999999964,
+        14.522799999999734,
+        13.66399999999976,
+        12.89680000000044,
+        14.223399999999856,
+        12.842099999999846,
+        13.949099999999817,
+        13.161000000000058,
+        0,
+        26.19260000000031,
+        12.809100000000399,
+        14.298099999999977,
+        13.660399999999754,
+        12.983999999999469
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "paused_baseline",
+      "sampleCount": 300,
+      "externalProcessPriority": "Normal",
+      "elapsedMs": 5865.5649,
+      "metadataP50Ms": 0.2889,
+      "metadataP95Ms": 0.3385,
+      "metadataMaxMs": 0.4755,
+      "read4KiBP50Ms": 0.2285,
+      "read4KiBP95Ms": 0.3148,
+      "read4KiBMaxMs": 0.3746,
+      "appCpuMs": 31.25,
+      "appCpuPercentAllProcessors": 0.033298156840784424,
+      "externalProbeCpuMs": 1281.25,
+      "privateBeforeBytes": 114176000,
+      "privateAfterBytes": 107769856,
+      "dispatcherLagP95Ms": 14.152300000000025,
+      "dispatcherLagMaxMs": 14.471700000000055,
+      "dispatcherSamples": 92,
+      "progressNotifications": 0,
+      "cumulativeCompletedVisitedBefore": 0,
+      "cumulativeCompletedVisitedAfter": 0,
+      "completedScansDuringProbe": 0,
+      "completedScansSinceStressStart": 0,
+      "stressLoopStartedBeforeGo": null,
+      "stressLoopRunningAtProbeEnd": null,
+      "stressElapsedMsAtProbeEnd": 0,
+      "msSinceLatestCompletedScan": 0,
+      "latestScanState": "Queued",
+      "samples": [
+        {
+          "MetadataMs": 0.2822,
+          "Read4KiBMs": 0.2545
+        },
+        {
+          "MetadataMs": 0.1588,
+          "Read4KiBMs": 0.2078
+        },
+        {
+          "MetadataMs": 0.3163,
+          "Read4KiBMs": 0.2682
+        },
+        {
+          "MetadataMs": 0.3257,
+          "Read4KiBMs": 0.2732
+        },
+        {
+          "MetadataMs": 0.1536,
+          "Read4KiBMs": 0.1456
+        },
+        {
+          "MetadataMs": 0.3248,
+          "Read4KiBMs": 0.1935
+        },
+        {
+          "MetadataMs": 0.1826,
+          "Read4KiBMs": 0.1834
+        },
+        {
+          "MetadataMs": 0.3003,
+          "Read4KiBMs": 0.2171
+        },
+        {
+          "MetadataMs": 0.3472,
+          "Read4KiBMs": 0.2188
+        },
+        {
+          "MetadataMs": 0.2857,
+          "Read4KiBMs": 0.1759
+        },
+        {
+          "MetadataMs": 0.3359,
+          "Read4KiBMs": 0.1807
+        },
+        {
+          "MetadataMs": 0.1718,
+          "Read4KiBMs": 0.1616
+        },
+        {
+          "MetadataMs": 0.3347,
+          "Read4KiBMs": 0.2306
+        },
+        {
+          "MetadataMs": 0.1801,
+          "Read4KiBMs": 0.1722
+        },
+        {
+          "MetadataMs": 0.2906,
+          "Read4KiBMs": 0.2329
+        },
+        {
+          "MetadataMs": 0.3075,
+          "Read4KiBMs": 0.2274
+        },
+        {
+          "MetadataMs": 0.1539,
+          "Read4KiBMs": 0.1514
+        },
+        {
+          "MetadataMs": 0.3166,
+          "Read4KiBMs": 0.2321
+        },
+        {
+          "MetadataMs": 0.3184,
+          "Read4KiBMs": 0.2211
+        },
+        {
+          "MetadataMs": 0.365,
+          "Read4KiBMs": 0.2508
+        },
+        {
+          "MetadataMs": 0.3439,
+          "Read4KiBMs": 0.2822
+        },
+        {
+          "MetadataMs": 0.2905,
+          "Read4KiBMs": 0.194
+        },
+        {
+          "MetadataMs": 0.3137,
+          "Read4KiBMs": 0.215
+        },
+        {
+          "MetadataMs": 0.2954,
+          "Read4KiBMs": 0.1833
+        },
+        {
+          "MetadataMs": 0.3358,
+          "Read4KiBMs": 0.1663
+        },
+        {
+          "MetadataMs": 0.1578,
+          "Read4KiBMs": 0.1576
+        },
+        {
+          "MetadataMs": 0.3164,
+          "Read4KiBMs": 0.2115
+        },
+        {
+          "MetadataMs": 0.3047,
+          "Read4KiBMs": 0.1869
+        },
+        {
+          "MetadataMs": 0.1684,
+          "Read4KiBMs": 0.1856
+        },
+        {
+          "MetadataMs": 0.2939,
+          "Read4KiBMs": 0.145
+        },
+        {
+          "MetadataMs": 0.1586,
+          "Read4KiBMs": 0.1436
+        },
+        {
+          "MetadataMs": 0.3115,
+          "Read4KiBMs": 0.2469
+        },
+        {
+          "MetadataMs": 0.1549,
+          "Read4KiBMs": 0.1411
+        },
+        {
+          "MetadataMs": 0.1535,
+          "Read4KiBMs": 0.1469
+        },
+        {
+          "MetadataMs": 0.3413,
+          "Read4KiBMs": 0.1669
+        },
+        {
+          "MetadataMs": 0.2673,
+          "Read4KiBMs": 0.1933
+        },
+        {
+          "MetadataMs": 0.1597,
+          "Read4KiBMs": 0.1436
+        },
+        {
+          "MetadataMs": 0.3239,
+          "Read4KiBMs": 0.1646
+        },
+        {
+          "MetadataMs": 0.186,
+          "Read4KiBMs": 0.1719
+        },
+        {
+          "MetadataMs": 0.2945,
+          "Read4KiBMs": 0.1736
+        },
+        {
+          "MetadataMs": 0.3249,
+          "Read4KiBMs": 0.1753
+        },
+        {
+          "MetadataMs": 0.3311,
+          "Read4KiBMs": 0.2221
+        },
+        {
+          "MetadataMs": 0.2955,
+          "Read4KiBMs": 0.1947
+        },
+        {
+          "MetadataMs": 0.4755,
+          "Read4KiBMs": 0.1933
+        },
+        {
+          "MetadataMs": 0.1623,
+          "Read4KiBMs": 0.1523
+        },
+        {
+          "MetadataMs": 0.2825,
+          "Read4KiBMs": 0.173
+        },
+        {
+          "MetadataMs": 0.2995,
+          "Read4KiBMs": 0.1757
+        },
+        {
+          "MetadataMs": 0.2904,
+          "Read4KiBMs": 0.1814
+        },
+        {
+          "MetadataMs": 0.2881,
+          "Read4KiBMs": 0.1833
+        },
+        {
+          "MetadataMs": 0.3003,
+          "Read4KiBMs": 0.1806
+        },
+        {
+          "MetadataMs": 0.3173,
+          "Read4KiBMs": 0.1651
+        },
+        {
+          "MetadataMs": 0.3309,
+          "Read4KiBMs": 0.1787
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.2847
+        },
+        {
+          "MetadataMs": 0.1658,
+          "Read4KiBMs": 0.2022
+        },
+        {
+          "MetadataMs": 0.2992,
+          "Read4KiBMs": 0.2622
+        },
+        {
+          "MetadataMs": 0.1545,
+          "Read4KiBMs": 0.1532
+        },
+        {
+          "MetadataMs": 0.3061,
+          "Read4KiBMs": 0.2624
+        },
+        {
+          "MetadataMs": 0.3115,
+          "Read4KiBMs": 0.2585
+        },
+        {
+          "MetadataMs": 0.3052,
+          "Read4KiBMs": 0.2651
+        },
+        {
+          "MetadataMs": 0.16,
+          "Read4KiBMs": 0.1604
+        },
+        {
+          "MetadataMs": 0.1587,
+          "Read4KiBMs": 0.1402
+        },
+        {
+          "MetadataMs": 0.323,
+          "Read4KiBMs": 0.265
+        },
+        {
+          "MetadataMs": 0.1614,
+          "Read4KiBMs": 0.177
+        },
+        {
+          "MetadataMs": 0.3613,
+          "Read4KiBMs": 0.3469
+        },
+        {
+          "MetadataMs": 0.2812,
+          "Read4KiBMs": 0.2637
+        },
+        {
+          "MetadataMs": 0.3236,
+          "Read4KiBMs": 0.2748
+        },
+        {
+          "MetadataMs": 0.3054,
+          "Read4KiBMs": 0.281
+        },
+        {
+          "MetadataMs": 0.1582,
+          "Read4KiBMs": 0.2381
+        },
+        {
+          "MetadataMs": 0.3159,
+          "Read4KiBMs": 0.2756
+        },
+        {
+          "MetadataMs": 0.186,
+          "Read4KiBMs": 0.1482
+        },
+        {
+          "MetadataMs": 0.1652,
+          "Read4KiBMs": 0.1389
+        },
+        {
+          "MetadataMs": 0.1733,
+          "Read4KiBMs": 0.1487
+        },
+        {
+          "MetadataMs": 0.1789,
+          "Read4KiBMs": 0.1433
+        },
+        {
+          "MetadataMs": 0.2123,
+          "Read4KiBMs": 0.3166
+        },
+        {
+          "MetadataMs": 0.323,
+          "Read4KiBMs": 0.268
+        },
+        {
+          "MetadataMs": 0.3011,
+          "Read4KiBMs": 0.2526
+        },
+        {
+          "MetadataMs": 0.1634,
+          "Read4KiBMs": 0.1456
+        },
+        {
+          "MetadataMs": 0.3206,
+          "Read4KiBMs": 0.2854
+        },
+        {
+          "MetadataMs": 0.2629,
+          "Read4KiBMs": 0.2574
+        },
+        {
+          "MetadataMs": 0.2897,
+          "Read4KiBMs": 0.2885
+        },
+        {
+          "MetadataMs": 0.1658,
+          "Read4KiBMs": 0.1398
+        },
+        {
+          "MetadataMs": 0.2875,
+          "Read4KiBMs": 0.2526
+        },
+        {
+          "MetadataMs": 0.3278,
+          "Read4KiBMs": 0.2462
+        },
+        {
+          "MetadataMs": 0.2917,
+          "Read4KiBMs": 0.2458
+        },
+        {
+          "MetadataMs": 0.1526,
+          "Read4KiBMs": 0.1347
+        },
+        {
+          "MetadataMs": 0.3027,
+          "Read4KiBMs": 0.2447
+        },
+        {
+          "MetadataMs": 0.1463,
+          "Read4KiBMs": 0.141
+        },
+        {
+          "MetadataMs": 0.3163,
+          "Read4KiBMs": 0.2383
+        },
+        {
+          "MetadataMs": 0.3227,
+          "Read4KiBMs": 0.2432
+        },
+        {
+          "MetadataMs": 0.3361,
+          "Read4KiBMs": 0.2285
+        },
+        {
+          "MetadataMs": 0.2904,
+          "Read4KiBMs": 0.2602
+        },
+        {
+          "MetadataMs": 0.3272,
+          "Read4KiBMs": 0.2478
+        },
+        {
+          "MetadataMs": 0.1628,
+          "Read4KiBMs": 0.1475
+        },
+        {
+          "MetadataMs": 0.1694,
+          "Read4KiBMs": 0.1593
+        },
+        {
+          "MetadataMs": 0.3265,
+          "Read4KiBMs": 0.2887
+        },
+        {
+          "MetadataMs": 0.293,
+          "Read4KiBMs": 0.2583
+        },
+        {
+          "MetadataMs": 0.1471,
+          "Read4KiBMs": 0.1387
+        },
+        {
+          "MetadataMs": 0.155,
+          "Read4KiBMs": 0.165
+        },
+        {
+          "MetadataMs": 0.2889,
+          "Read4KiBMs": 0.2482
+        },
+        {
+          "MetadataMs": 0.3028,
+          "Read4KiBMs": 0.2661
+        },
+        {
+          "MetadataMs": 0.2708,
+          "Read4KiBMs": 0.2804
+        },
+        {
+          "MetadataMs": 0.315,
+          "Read4KiBMs": 0.2546
+        },
+        {
+          "MetadataMs": 0.1536,
+          "Read4KiBMs": 0.1358
+        },
+        {
+          "MetadataMs": 0.2959,
+          "Read4KiBMs": 0.2496
+        },
+        {
+          "MetadataMs": 0.1639,
+          "Read4KiBMs": 0.1323
+        },
+        {
+          "MetadataMs": 0.32,
+          "Read4KiBMs": 0.3303
+        },
+        {
+          "MetadataMs": 0.301,
+          "Read4KiBMs": 0.3582
+        },
+        {
+          "MetadataMs": 0.2953,
+          "Read4KiBMs": 0.2722
+        },
+        {
+          "MetadataMs": 0.3119,
+          "Read4KiBMs": 0.2597
+        },
+        {
+          "MetadataMs": 0.3058,
+          "Read4KiBMs": 0.2432
+        },
+        {
+          "MetadataMs": 0.1697,
+          "Read4KiBMs": 0.1498
+        },
+        {
+          "MetadataMs": 0.175,
+          "Read4KiBMs": 0.1403
+        },
+        {
+          "MetadataMs": 0.284,
+          "Read4KiBMs": 0.2598
+        },
+        {
+          "MetadataMs": 0.2903,
+          "Read4KiBMs": 0.2693
+        },
+        {
+          "MetadataMs": 0.3185,
+          "Read4KiBMs": 0.2415
+        },
+        {
+          "MetadataMs": 0.2721,
+          "Read4KiBMs": 0.2571
+        },
+        {
+          "MetadataMs": 0.1895,
+          "Read4KiBMs": 0.1887
+        },
+        {
+          "MetadataMs": 0.3139,
+          "Read4KiBMs": 0.2646
+        },
+        {
+          "MetadataMs": 0.3444,
+          "Read4KiBMs": 0.2689
+        },
+        {
+          "MetadataMs": 0.3315,
+          "Read4KiBMs": 0.2827
+        },
+        {
+          "MetadataMs": 0.2765,
+          "Read4KiBMs": 0.2684
+        },
+        {
+          "MetadataMs": 0.301,
+          "Read4KiBMs": 0.2592
+        },
+        {
+          "MetadataMs": 0.3179,
+          "Read4KiBMs": 0.256
+        },
+        {
+          "MetadataMs": 0.1776,
+          "Read4KiBMs": 0.1604
+        },
+        {
+          "MetadataMs": 0.2762,
+          "Read4KiBMs": 0.2506
+        },
+        {
+          "MetadataMs": 0.2734,
+          "Read4KiBMs": 0.2539
+        },
+        {
+          "MetadataMs": 0.1548,
+          "Read4KiBMs": 0.1656
+        },
+        {
+          "MetadataMs": 0.3144,
+          "Read4KiBMs": 0.2706
+        },
+        {
+          "MetadataMs": 0.3018,
+          "Read4KiBMs": 0.2849
+        },
+        {
+          "MetadataMs": 0.2835,
+          "Read4KiBMs": 0.2562
+        },
+        {
+          "MetadataMs": 0.2716,
+          "Read4KiBMs": 0.2498
+        },
+        {
+          "MetadataMs": 0.1603,
+          "Read4KiBMs": 0.1324
+        },
+        {
+          "MetadataMs": 0.3083,
+          "Read4KiBMs": 0.3299
+        },
+        {
+          "MetadataMs": 0.1744,
+          "Read4KiBMs": 0.1567
+        },
+        {
+          "MetadataMs": 0.1769,
+          "Read4KiBMs": 0.1873
+        },
+        {
+          "MetadataMs": 0.3138,
+          "Read4KiBMs": 0.3222
+        },
+        {
+          "MetadataMs": 0.3311,
+          "Read4KiBMs": 0.3458
+        },
+        {
+          "MetadataMs": 0.2279,
+          "Read4KiBMs": 0.3017
+        },
+        {
+          "MetadataMs": 0.3124,
+          "Read4KiBMs": 0.2765
+        },
+        {
+          "MetadataMs": 0.3037,
+          "Read4KiBMs": 0.2619
+        },
+        {
+          "MetadataMs": 0.2729,
+          "Read4KiBMs": 0.2578
+        },
+        {
+          "MetadataMs": 0.1951,
+          "Read4KiBMs": 0.1896
+        },
+        {
+          "MetadataMs": 0.3064,
+          "Read4KiBMs": 0.2729
+        },
+        {
+          "MetadataMs": 0.3273,
+          "Read4KiBMs": 0.2818
+        },
+        {
+          "MetadataMs": 0.1556,
+          "Read4KiBMs": 0.1522
+        },
+        {
+          "MetadataMs": 0.2876,
+          "Read4KiBMs": 0.2561
+        },
+        {
+          "MetadataMs": 0.1727,
+          "Read4KiBMs": 0.1373
+        },
+        {
+          "MetadataMs": 0.16,
+          "Read4KiBMs": 0.1312
+        },
+        {
+          "MetadataMs": 0.3318,
+          "Read4KiBMs": 0.2547
+        },
+        {
+          "MetadataMs": 0.2811,
+          "Read4KiBMs": 0.2496
+        },
+        {
+          "MetadataMs": 0.157,
+          "Read4KiBMs": 0.1489
+        },
+        {
+          "MetadataMs": 0.1876,
+          "Read4KiBMs": 0.3367
+        },
+        {
+          "MetadataMs": 0.3452,
+          "Read4KiBMs": 0.322
+        },
+        {
+          "MetadataMs": 0.2758,
+          "Read4KiBMs": 0.2599
+        },
+        {
+          "MetadataMs": 0.2768,
+          "Read4KiBMs": 0.2587
+        },
+        {
+          "MetadataMs": 0.2953,
+          "Read4KiBMs": 0.2682
+        },
+        {
+          "MetadataMs": 0.1631,
+          "Read4KiBMs": 0.1406
+        },
+        {
+          "MetadataMs": 0.277,
+          "Read4KiBMs": 0.2681
+        },
+        {
+          "MetadataMs": 0.2725,
+          "Read4KiBMs": 0.2503
+        },
+        {
+          "MetadataMs": 0.3554,
+          "Read4KiBMs": 0.3347
+        },
+        {
+          "MetadataMs": 0.1792,
+          "Read4KiBMs": 0.1441
+        },
+        {
+          "MetadataMs": 0.2828,
+          "Read4KiBMs": 0.1584
+        },
+        {
+          "MetadataMs": 0.2668,
+          "Read4KiBMs": 0.1463
+        },
+        {
+          "MetadataMs": 0.2892,
+          "Read4KiBMs": 0.1639
+        },
+        {
+          "MetadataMs": 0.1505,
+          "Read4KiBMs": 0.1352
+        },
+        {
+          "MetadataMs": 0.3314,
+          "Read4KiBMs": 0.1486
+        },
+        {
+          "MetadataMs": 0.1591,
+          "Read4KiBMs": 0.147
+        },
+        {
+          "MetadataMs": 0.279,
+          "Read4KiBMs": 0.165
+        },
+        {
+          "MetadataMs": 0.3209,
+          "Read4KiBMs": 0.1606
+        },
+        {
+          "MetadataMs": 0.2714,
+          "Read4KiBMs": 0.1686
+        },
+        {
+          "MetadataMs": 0.3188,
+          "Read4KiBMs": 0.1517
+        },
+        {
+          "MetadataMs": 0.2832,
+          "Read4KiBMs": 0.1509
+        },
+        {
+          "MetadataMs": 0.2544,
+          "Read4KiBMs": 0.1752
+        },
+        {
+          "MetadataMs": 0.1778,
+          "Read4KiBMs": 0.1613
+        },
+        {
+          "MetadataMs": 0.2739,
+          "Read4KiBMs": 0.1579
+        },
+        {
+          "MetadataMs": 0.1377,
+          "Read4KiBMs": 0.1265
+        },
+        {
+          "MetadataMs": 0.1523,
+          "Read4KiBMs": 0.1441
+        },
+        {
+          "MetadataMs": 0.2881,
+          "Read4KiBMs": 0.1647
+        },
+        {
+          "MetadataMs": 0.2887,
+          "Read4KiBMs": 0.1642
+        },
+        {
+          "MetadataMs": 0.3102,
+          "Read4KiBMs": 0.1593
+        },
+        {
+          "MetadataMs": 0.3354,
+          "Read4KiBMs": 0.1961
+        },
+        {
+          "MetadataMs": 0.1913,
+          "Read4KiBMs": 0.1722
+        },
+        {
+          "MetadataMs": 0.2811,
+          "Read4KiBMs": 0.1802
+        },
+        {
+          "MetadataMs": 0.2921,
+          "Read4KiBMs": 0.2385
+        },
+        {
+          "MetadataMs": 0.2441,
+          "Read4KiBMs": 0.292
+        },
+        {
+          "MetadataMs": 0.2924,
+          "Read4KiBMs": 0.1674
+        },
+        {
+          "MetadataMs": 0.2728,
+          "Read4KiBMs": 0.2316
+        },
+        {
+          "MetadataMs": 0.3083,
+          "Read4KiBMs": 0.1648
+        },
+        {
+          "MetadataMs": 0.2793,
+          "Read4KiBMs": 0.1747
+        },
+        {
+          "MetadataMs": 0.1728,
+          "Read4KiBMs": 0.1335
+        },
+        {
+          "MetadataMs": 0.3003,
+          "Read4KiBMs": 0.1627
+        },
+        {
+          "MetadataMs": 0.1665,
+          "Read4KiBMs": 0.1383
+        },
+        {
+          "MetadataMs": 0.2826,
+          "Read4KiBMs": 0.1777
+        },
+        {
+          "MetadataMs": 0.2746,
+          "Read4KiBMs": 0.1621
+        },
+        {
+          "MetadataMs": 0.326,
+          "Read4KiBMs": 0.2639
+        },
+        {
+          "MetadataMs": 0.2939,
+          "Read4KiBMs": 0.2812
+        },
+        {
+          "MetadataMs": 0.3295,
+          "Read4KiBMs": 0.2775
+        },
+        {
+          "MetadataMs": 0.2943,
+          "Read4KiBMs": 0.2656
+        },
+        {
+          "MetadataMs": 0.3456,
+          "Read4KiBMs": 0.3284
+        },
+        {
+          "MetadataMs": 0.3169,
+          "Read4KiBMs": 0.2609
+        },
+        {
+          "MetadataMs": 0.3403,
+          "Read4KiBMs": 0.2866
+        },
+        {
+          "MetadataMs": 0.3066,
+          "Read4KiBMs": 0.2629
+        },
+        {
+          "MetadataMs": 0.1552,
+          "Read4KiBMs": 0.16
+        },
+        {
+          "MetadataMs": 0.3327,
+          "Read4KiBMs": 0.2719
+        },
+        {
+          "MetadataMs": 0.2899,
+          "Read4KiBMs": 0.3423
+        },
+        {
+          "MetadataMs": 0.2819,
+          "Read4KiBMs": 0.257
+        },
+        {
+          "MetadataMs": 0.3229,
+          "Read4KiBMs": 0.3071
+        },
+        {
+          "MetadataMs": 0.3235,
+          "Read4KiBMs": 0.252
+        },
+        {
+          "MetadataMs": 0.2881,
+          "Read4KiBMs": 0.2521
+        },
+        {
+          "MetadataMs": 0.2877,
+          "Read4KiBMs": 0.2598
+        },
+        {
+          "MetadataMs": 0.3255,
+          "Read4KiBMs": 0.2853
+        },
+        {
+          "MetadataMs": 0.3172,
+          "Read4KiBMs": 0.256
+        },
+        {
+          "MetadataMs": 0.2814,
+          "Read4KiBMs": 0.2643
+        },
+        {
+          "MetadataMs": 0.2831,
+          "Read4KiBMs": 0.2608
+        },
+        {
+          "MetadataMs": 0.3211,
+          "Read4KiBMs": 0.2776
+        },
+        {
+          "MetadataMs": 0.3159,
+          "Read4KiBMs": 0.2653
+        },
+        {
+          "MetadataMs": 0.148,
+          "Read4KiBMs": 0.1596
+        },
+        {
+          "MetadataMs": 0.1492,
+          "Read4KiBMs": 0.1548
+        },
+        {
+          "MetadataMs": 0.1581,
+          "Read4KiBMs": 0.1571
+        },
+        {
+          "MetadataMs": 0.1635,
+          "Read4KiBMs": 0.1626
+        },
+        {
+          "MetadataMs": 0.1492,
+          "Read4KiBMs": 0.1352
+        },
+        {
+          "MetadataMs": 0.2815,
+          "Read4KiBMs": 0.2721
+        },
+        {
+          "MetadataMs": 0.3029,
+          "Read4KiBMs": 0.2441
+        },
+        {
+          "MetadataMs": 0.1762,
+          "Read4KiBMs": 0.1569
+        },
+        {
+          "MetadataMs": 0.1515,
+          "Read4KiBMs": 0.1851
+        },
+        {
+          "MetadataMs": 0.2894,
+          "Read4KiBMs": 0.3746
+        },
+        {
+          "MetadataMs": 0.277,
+          "Read4KiBMs": 0.254
+        },
+        {
+          "MetadataMs": 0.2842,
+          "Read4KiBMs": 0.3596
+        },
+        {
+          "MetadataMs": 0.2873,
+          "Read4KiBMs": 0.263
+        },
+        {
+          "MetadataMs": 0.2792,
+          "Read4KiBMs": 0.2519
+        },
+        {
+          "MetadataMs": 0.1609,
+          "Read4KiBMs": 0.136
+        },
+        {
+          "MetadataMs": 0.1716,
+          "Read4KiBMs": 0.1698
+        },
+        {
+          "MetadataMs": 0.2887,
+          "Read4KiBMs": 0.2527
+        },
+        {
+          "MetadataMs": 0.1611,
+          "Read4KiBMs": 0.1367
+        },
+        {
+          "MetadataMs": 0.3165,
+          "Read4KiBMs": 0.2861
+        },
+        {
+          "MetadataMs": 0.2768,
+          "Read4KiBMs": 0.2531
+        },
+        {
+          "MetadataMs": 0.1621,
+          "Read4KiBMs": 0.1551
+        },
+        {
+          "MetadataMs": 0.1366,
+          "Read4KiBMs": 0.1324
+        },
+        {
+          "MetadataMs": 0.2976,
+          "Read4KiBMs": 0.2619
+        },
+        {
+          "MetadataMs": 0.245,
+          "Read4KiBMs": 0.154
+        },
+        {
+          "MetadataMs": 0.2935,
+          "Read4KiBMs": 0.259
+        },
+        {
+          "MetadataMs": 0.3109,
+          "Read4KiBMs": 0.3006
+        },
+        {
+          "MetadataMs": 0.1507,
+          "Read4KiBMs": 0.1482
+        },
+        {
+          "MetadataMs": 0.1623,
+          "Read4KiBMs": 0.2494
+        },
+        {
+          "MetadataMs": 0.3918,
+          "Read4KiBMs": 0.2612
+        },
+        {
+          "MetadataMs": 0.3176,
+          "Read4KiBMs": 0.1375
+        },
+        {
+          "MetadataMs": 0.1731,
+          "Read4KiBMs": 0.1419
+        },
+        {
+          "MetadataMs": 0.3445,
+          "Read4KiBMs": 0.1584
+        },
+        {
+          "MetadataMs": 0.1515,
+          "Read4KiBMs": 0.1469
+        },
+        {
+          "MetadataMs": 0.2889,
+          "Read4KiBMs": 0.1608
+        },
+        {
+          "MetadataMs": 0.2763,
+          "Read4KiBMs": 0.1715
+        },
+        {
+          "MetadataMs": 0.3221,
+          "Read4KiBMs": 0.2435
+        },
+        {
+          "MetadataMs": 0.3135,
+          "Read4KiBMs": 0.1513
+        },
+        {
+          "MetadataMs": 0.3085,
+          "Read4KiBMs": 0.1806
+        },
+        {
+          "MetadataMs": 0.3363,
+          "Read4KiBMs": 0.1603
+        },
+        {
+          "MetadataMs": 0.3082,
+          "Read4KiBMs": 0.2043
+        },
+        {
+          "MetadataMs": 0.1546,
+          "Read4KiBMs": 0.1358
+        },
+        {
+          "MetadataMs": 0.337,
+          "Read4KiBMs": 0.2782
+        },
+        {
+          "MetadataMs": 0.3015,
+          "Read4KiBMs": 0.2938
+        },
+        {
+          "MetadataMs": 0.2992,
+          "Read4KiBMs": 0.2733
+        },
+        {
+          "MetadataMs": 0.1726,
+          "Read4KiBMs": 0.1917
+        },
+        {
+          "MetadataMs": 0.3249,
+          "Read4KiBMs": 0.2739
+        },
+        {
+          "MetadataMs": 0.3385,
+          "Read4KiBMs": 0.2952
+        },
+        {
+          "MetadataMs": 0.2866,
+          "Read4KiBMs": 0.2619
+        },
+        {
+          "MetadataMs": 0.3006,
+          "Read4KiBMs": 0.2889
+        },
+        {
+          "MetadataMs": 0.1416,
+          "Read4KiBMs": 0.1397
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.2556
+        },
+        {
+          "MetadataMs": 0.339,
+          "Read4KiBMs": 0.2397
+        },
+        {
+          "MetadataMs": 0.3051,
+          "Read4KiBMs": 0.2724
+        },
+        {
+          "MetadataMs": 0.3389,
+          "Read4KiBMs": 0.2791
+        },
+        {
+          "MetadataMs": 0.1587,
+          "Read4KiBMs": 0.1329
+        },
+        {
+          "MetadataMs": 0.1411,
+          "Read4KiBMs": 0.1412
+        },
+        {
+          "MetadataMs": 0.336,
+          "Read4KiBMs": 0.3056
+        },
+        {
+          "MetadataMs": 0.2956,
+          "Read4KiBMs": 0.3148
+        },
+        {
+          "MetadataMs": 0.3163,
+          "Read4KiBMs": 0.2861
+        },
+        {
+          "MetadataMs": 0.1766,
+          "Read4KiBMs": 0.1498
+        },
+        {
+          "MetadataMs": 0.2798,
+          "Read4KiBMs": 0.2746
+        },
+        {
+          "MetadataMs": 0.1468,
+          "Read4KiBMs": 0.1332
+        },
+        {
+          "MetadataMs": 0.1629,
+          "Read4KiBMs": 0.1489
+        },
+        {
+          "MetadataMs": 0.2577,
+          "Read4KiBMs": 0.2721
+        },
+        {
+          "MetadataMs": 0.3225,
+          "Read4KiBMs": 0.2954
+        },
+        {
+          "MetadataMs": 0.3271,
+          "Read4KiBMs": 0.3278
+        },
+        {
+          "MetadataMs": 0.3379,
+          "Read4KiBMs": 0.2802
+        },
+        {
+          "MetadataMs": 0.1421,
+          "Read4KiBMs": 0.1333
+        },
+        {
+          "MetadataMs": 0.1572,
+          "Read4KiBMs": 0.1487
+        },
+        {
+          "MetadataMs": 0.149,
+          "Read4KiBMs": 0.1342
+        },
+        {
+          "MetadataMs": 0.3112,
+          "Read4KiBMs": 0.2673
+        },
+        {
+          "MetadataMs": 0.2903,
+          "Read4KiBMs": 0.2697
+        },
+        {
+          "MetadataMs": 0.1668,
+          "Read4KiBMs": 0.1397
+        },
+        {
+          "MetadataMs": 0.2892,
+          "Read4KiBMs": 0.2211
+        },
+        {
+          "MetadataMs": 0.3259,
+          "Read4KiBMs": 0.2387
+        },
+        {
+          "MetadataMs": 0.3352,
+          "Read4KiBMs": 0.194
+        },
+        {
+          "MetadataMs": 0.1931,
+          "Read4KiBMs": 0.171
+        },
+        {
+          "MetadataMs": 0.2979,
+          "Read4KiBMs": 0.2699
+        },
+        {
+          "MetadataMs": 0.2907,
+          "Read4KiBMs": 0.2727
+        },
+        {
+          "MetadataMs": 0.2727,
+          "Read4KiBMs": 0.2357
+        },
+        {
+          "MetadataMs": 0.1649,
+          "Read4KiBMs": 0.1548
+        },
+        {
+          "MetadataMs": 0.3167,
+          "Read4KiBMs": 0.2822
+        },
+        {
+          "MetadataMs": 0.2863,
+          "Read4KiBMs": 0.2328
+        },
+        {
+          "MetadataMs": 0.1484,
+          "Read4KiBMs": 0.1377
+        }
+      ],
+      "dispatcherLagSamplesMs": [
+        0,
+        14.152300000000025,
+        13.765800000000013,
+        13.61869999999999,
+        13.547399999999982,
+        14.088000000000022,
+        13.86439999999999,
+        11.061900000000037,
+        13.017299999999977,
+        14.03329999999994,
+        13.98840000000007,
+        13.649900000000002,
+        12.962099999999964,
+        13.935200000000009,
+        14.02170000000001,
+        0,
+        13.050600000000031,
+        11.797700000000077,
+        13.927199999999857,
+        13.99850000000015,
+        14.042699999999968,
+        12.948300000000017,
+        13.526799999999866,
+        12.936699999999973,
+        14.236200000000053,
+        13.819600000000037,
+        13.388899999999921,
+        13.039800000000014,
+        13.950900000000047,
+        13.958699999999908,
+        13.003600000000006,
+        0,
+        13.409599999999955,
+        14.063700000000154,
+        13.039099999999962,
+        13.449799999999868,
+        13.563000000000102,
+        14.185199999999895,
+        13.844300000000203,
+        13.516899999999623,
+        14.02370000000019,
+        14.076900000000023,
+        13.003400000000056,
+        12.855299999999716,
+        14.125800000000254,
+        12.873999999999796,
+        14.084200000000237,
+        13.603700000000117,
+        12.971299999999701,
+        13.04379999999992,
+        14.013699999999972,
+        14.369700000000194,
+        13.68100000000004,
+        13.383299999999963,
+        13.990200000000186,
+        14.065699999999651,
+        13.94990000000007,
+        14.083900000000085,
+        0,
+        14.145799999999781,
+        13.86850000000004,
+        13.017700000000332,
+        12.914099999999962,
+        13.360400000000027,
+        12.433899999999994,
+        10.985200000000077,
+        13.003200000000106,
+        12.887499999999818,
+        13.653599999999642,
+        13.952900000000227,
+        12.076100000000224,
+        13.555899999999383,
+        14.067399999999907,
+        14.008200000000215,
+        13.94459999999981,
+        13.990600000000086,
+        12.944900000000416,
+        0,
+        13.073600000000624,
+        12.361699999999473,
+        13.15440000000035,
+        12.947400000000016,
+        13.710799999999836,
+        14.471700000000055,
+        12.521899999999732,
+        12.51379999999972,
+        13.480800000000272,
+        14.027000000000044,
+        13.034200000000055,
+        13.04700000000048,
+        11.019599999999627,
+        12.543399999999565
+      ]
+    },
+    {
+      "trial": 1,
+      "mode": "repeated_full_project_stress",
+      "sampleCount": 300,
+      "externalProcessPriority": "Normal",
+      "elapsedMs": 5915.8387,
+      "metadataP50Ms": 0.3094,
+      "metadataP95Ms": 0.3745,
+      "metadataMaxMs": 0.5561,
+      "read4KiBP50Ms": 0.2674,
+      "read4KiBP95Ms": 0.3654,
+      "read4KiBMaxMs": 0.4746,
+      "appCpuMs": 1031.25,
+      "appCpuPercentAllProcessors": 1.0895010541785055,
+      "externalProbeCpuMs": 1343.75,
+      "privateBeforeBytes": 111063040,
+      "privateAfterBytes": 111063040,
+      "dispatcherLagP95Ms": 14.26150000000007,
+      "dispatcherLagMaxMs": 26.996299999999792,
+      "dispatcherSamples": 93,
+      "progressNotifications": 12,
+      "cumulativeCompletedVisitedBefore": 6002,
+      "cumulativeCompletedVisitedAfter": 42014,
+      "completedScansDuringProbe": 6,
+      "completedScansSinceStressStart": 7,
+      "stressLoopStartedBeforeGo": true,
+      "stressLoopRunningAtProbeEnd": true,
+      "stressElapsedMsAtProbeEnd": 6808.9686,
+      "msSinceLatestCompletedScan": 195.1671,
+      "latestScanState": "Complete",
+      "samples": [
+        {
+          "MetadataMs": 0.1516,
+          "Read4KiBMs": 0.1779
+        },
+        {
+          "MetadataMs": 0.2013,
+          "Read4KiBMs": 0.2283
+        },
+        {
+          "MetadataMs": 0.1625,
+          "Read4KiBMs": 0.1991
+        },
+        {
+          "MetadataMs": 0.1818,
+          "Read4KiBMs": 0.1585
+        },
+        {
+          "MetadataMs": 0.3055,
+          "Read4KiBMs": 0.2715
+        },
+        {
+          "MetadataMs": 0.3341,
+          "Read4KiBMs": 0.3643
+        },
+        {
+          "MetadataMs": 0.1861,
+          "Read4KiBMs": 0.1643
+        },
+        {
+          "MetadataMs": 0.3263,
+          "Read4KiBMs": 0.3002
+        },
+        {
+          "MetadataMs": 0.2847,
+          "Read4KiBMs": 0.2649
+        },
+        {
+          "MetadataMs": 0.3081,
+          "Read4KiBMs": 0.27
+        },
+        {
+          "MetadataMs": 0.286,
+          "Read4KiBMs": 0.2737
+        },
+        {
+          "MetadataMs": 0.3393,
+          "Read4KiBMs": 0.3037
+        },
+        {
+          "MetadataMs": 0.3302,
+          "Read4KiBMs": 0.2978
+        },
+        {
+          "MetadataMs": 0.3516,
+          "Read4KiBMs": 0.2791
+        },
+        {
+          "MetadataMs": 0.3357,
+          "Read4KiBMs": 0.2948
+        },
+        {
+          "MetadataMs": 0.2768,
+          "Read4KiBMs": 0.2709
+        },
+        {
+          "MetadataMs": 0.3011,
+          "Read4KiBMs": 0.2798
+        },
+        {
+          "MetadataMs": 0.3274,
+          "Read4KiBMs": 0.2849
+        },
+        {
+          "MetadataMs": 0.3021,
+          "Read4KiBMs": 0.2643
+        },
+        {
+          "MetadataMs": 0.3053,
+          "Read4KiBMs": 0.2721
+        },
+        {
+          "MetadataMs": 0.2956,
+          "Read4KiBMs": 0.2625
+        },
+        {
+          "MetadataMs": 0.3583,
+          "Read4KiBMs": 0.319
+        },
+        {
+          "MetadataMs": 0.1838,
+          "Read4KiBMs": 0.1787
+        },
+        {
+          "MetadataMs": 0.2992,
+          "Read4KiBMs": 0.2942
+        },
+        {
+          "MetadataMs": 0.3561,
+          "Read4KiBMs": 0.2696
+        },
+        {
+          "MetadataMs": 0.1865,
+          "Read4KiBMs": 0.2212
+        },
+        {
+          "MetadataMs": 0.332,
+          "Read4KiBMs": 0.2908
+        },
+        {
+          "MetadataMs": 0.329,
+          "Read4KiBMs": 0.272
+        },
+        {
+          "MetadataMs": 0.3111,
+          "Read4KiBMs": 0.2665
+        },
+        {
+          "MetadataMs": 0.348,
+          "Read4KiBMs": 0.2631
+        },
+        {
+          "MetadataMs": 0.5561,
+          "Read4KiBMs": 0.3244
+        },
+        {
+          "MetadataMs": 0.3023,
+          "Read4KiBMs": 0.2548
+        },
+        {
+          "MetadataMs": 0.2832,
+          "Read4KiBMs": 0.2592
+        },
+        {
+          "MetadataMs": 0.3308,
+          "Read4KiBMs": 0.3654
+        },
+        {
+          "MetadataMs": 0.1924,
+          "Read4KiBMs": 0.1422
+        },
+        {
+          "MetadataMs": 0.1751,
+          "Read4KiBMs": 0.2019
+        },
+        {
+          "MetadataMs": 0.2963,
+          "Read4KiBMs": 0.2653
+        },
+        {
+          "MetadataMs": 0.2968,
+          "Read4KiBMs": 0.2751
+        },
+        {
+          "MetadataMs": 0.3138,
+          "Read4KiBMs": 0.301
+        },
+        {
+          "MetadataMs": 0.3174,
+          "Read4KiBMs": 0.1759
+        },
+        {
+          "MetadataMs": 0.1824,
+          "Read4KiBMs": 0.1729
+        },
+        {
+          "MetadataMs": 0.1886,
+          "Read4KiBMs": 0.1935
+        },
+        {
+          "MetadataMs": 0.1824,
+          "Read4KiBMs": 0.1751
+        },
+        {
+          "MetadataMs": 0.2108,
+          "Read4KiBMs": 0.1599
+        },
+        {
+          "MetadataMs": 0.1509,
+          "Read4KiBMs": 0.1458
+        },
+        {
+          "MetadataMs": 0.2951,
+          "Read4KiBMs": 0.1896
+        },
+        {
+          "MetadataMs": 0.4662,
+          "Read4KiBMs": 0.2905
+        },
+        {
+          "MetadataMs": 0.328,
+          "Read4KiBMs": 0.1988
+        },
+        {
+          "MetadataMs": 0.2784,
+          "Read4KiBMs": 0.1629
+        },
+        {
+          "MetadataMs": 0.1605,
+          "Read4KiBMs": 0.1423
+        },
+        {
+          "MetadataMs": 0.3199,
+          "Read4KiBMs": 0.2195
+        },
+        {
+          "MetadataMs": 0.2795,
+          "Read4KiBMs": 0.2058
+        },
+        {
+          "MetadataMs": 0.19,
+          "Read4KiBMs": 0.1658
+        },
+        {
+          "MetadataMs": 0.2077,
+          "Read4KiBMs": 0.1734
+        },
+        {
+          "MetadataMs": 0.1199,
+          "Read4KiBMs": 0.1701
+        },
+        {
+          "MetadataMs": 0.3492,
+          "Read4KiBMs": 0.2771
+        },
+        {
+          "MetadataMs": 0.1599,
+          "Read4KiBMs": 0.1767
+        },
+        {
+          "MetadataMs": 0.1849,
+          "Read4KiBMs": 0.1556
+        },
+        {
+          "MetadataMs": 0.1802,
+          "Read4KiBMs": 0.1916
+        },
+        {
+          "MetadataMs": 0.1823,
+          "Read4KiBMs": 0.1478
+        },
+        {
+          "MetadataMs": 0.1822,
+          "Read4KiBMs": 0.3608
+        },
+        {
+          "MetadataMs": 0.3064,
+          "Read4KiBMs": 0.1783
+        },
+        {
+          "MetadataMs": 0.16,
+          "Read4KiBMs": 0.1392
+        },
+        {
+          "MetadataMs": 0.1825,
+          "Read4KiBMs": 0.3348
+        },
+        {
+          "MetadataMs": 0.1872,
+          "Read4KiBMs": 0.1879
+        },
+        {
+          "MetadataMs": 0.3047,
+          "Read4KiBMs": 0.2952
+        },
+        {
+          "MetadataMs": 0.2972,
+          "Read4KiBMs": 0.2814
+        },
+        {
+          "MetadataMs": 0.285,
+          "Read4KiBMs": 0.2927
+        },
+        {
+          "MetadataMs": 0.1695,
+          "Read4KiBMs": 0.1648
+        },
+        {
+          "MetadataMs": 0.2674,
+          "Read4KiBMs": 0.261
+        },
+        {
+          "MetadataMs": 0.1717,
+          "Read4KiBMs": 0.1376
+        },
+        {
+          "MetadataMs": 0.3043,
+          "Read4KiBMs": 0.1682
+        },
+        {
+          "MetadataMs": 0.3217,
+          "Read4KiBMs": 0.3319
+        },
+        {
+          "MetadataMs": 0.3118,
+          "Read4KiBMs": 0.2661
+        },
+        {
+          "MetadataMs": 0.3512,
+          "Read4KiBMs": 0.3286
+        },
+        {
+          "MetadataMs": 0.3118,
+          "Read4KiBMs": 0.2667
+        },
+        {
+          "MetadataMs": 0.3536,
+          "Read4KiBMs": 0.2882
+        },
+        {
+          "MetadataMs": 0.3247,
+          "Read4KiBMs": 0.2773
+        },
+        {
+          "MetadataMs": 0.2742,
+          "Read4KiBMs": 0.2619
+        },
+        {
+          "MetadataMs": 0.2969,
+          "Read4KiBMs": 0.2706
+        },
+        {
+          "MetadataMs": 0.3431,
+          "Read4KiBMs": 0.2631
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.3048
+        },
+        {
+          "MetadataMs": 0.4179,
+          "Read4KiBMs": 0.3045
+        },
+        {
+          "MetadataMs": 0.3513,
+          "Read4KiBMs": 0.3833
+        },
+        {
+          "MetadataMs": 0.1887,
+          "Read4KiBMs": 0.2999
+        },
+        {
+          "MetadataMs": 0.3097,
+          "Read4KiBMs": 0.2604
+        },
+        {
+          "MetadataMs": 0.2664,
+          "Read4KiBMs": 0.2523
+        },
+        {
+          "MetadataMs": 0.2773,
+          "Read4KiBMs": 0.2639
+        },
+        {
+          "MetadataMs": 0.2673,
+          "Read4KiBMs": 0.2608
+        },
+        {
+          "MetadataMs": 0.3463,
+          "Read4KiBMs": 0.2795
+        },
+        {
+          "MetadataMs": 0.3294,
+          "Read4KiBMs": 0.3216
+        },
+        {
+          "MetadataMs": 0.1746,
+          "Read4KiBMs": 0.1709
+        },
+        {
+          "MetadataMs": 0.1659,
+          "Read4KiBMs": 0.1452
+        },
+        {
+          "MetadataMs": 0.1744,
+          "Read4KiBMs": 0.1461
+        },
+        {
+          "MetadataMs": 0.1734,
+          "Read4KiBMs": 0.1725
+        },
+        {
+          "MetadataMs": 0.2821,
+          "Read4KiBMs": 0.2595
+        },
+        {
+          "MetadataMs": 0.3171,
+          "Read4KiBMs": 0.2756
+        },
+        {
+          "MetadataMs": 0.1824,
+          "Read4KiBMs": 0.2011
+        },
+        {
+          "MetadataMs": 0.1972,
+          "Read4KiBMs": 0.1854
+        },
+        {
+          "MetadataMs": 0.2996,
+          "Read4KiBMs": 0.2755
+        },
+        {
+          "MetadataMs": 0.3067,
+          "Read4KiBMs": 0.1322
+        },
+        {
+          "MetadataMs": 0.1576,
+          "Read4KiBMs": 0.2506
+        },
+        {
+          "MetadataMs": 0.3185,
+          "Read4KiBMs": 0.2835
+        },
+        {
+          "MetadataMs": 0.3363,
+          "Read4KiBMs": 0.3744
+        },
+        {
+          "MetadataMs": 0.1617,
+          "Read4KiBMs": 0.1656
+        },
+        {
+          "MetadataMs": 0.2632,
+          "Read4KiBMs": 0.176
+        },
+        {
+          "MetadataMs": 0.2735,
+          "Read4KiBMs": 0.1445
+        },
+        {
+          "MetadataMs": 0.2776,
+          "Read4KiBMs": 0.286
+        },
+        {
+          "MetadataMs": 0.2732,
+          "Read4KiBMs": 0.2523
+        },
+        {
+          "MetadataMs": 0.1577,
+          "Read4KiBMs": 0.1331
+        },
+        {
+          "MetadataMs": 0.2787,
+          "Read4KiBMs": 0.2702
+        },
+        {
+          "MetadataMs": 0.326,
+          "Read4KiBMs": 0.3094
+        },
+        {
+          "MetadataMs": 0.2729,
+          "Read4KiBMs": 0.2595
+        },
+        {
+          "MetadataMs": 0.3099,
+          "Read4KiBMs": 0.3156
+        },
+        {
+          "MetadataMs": 0.3322,
+          "Read4KiBMs": 0.3141
+        },
+        {
+          "MetadataMs": 0.3007,
+          "Read4KiBMs": 0.2561
+        },
+        {
+          "MetadataMs": 0.3244,
+          "Read4KiBMs": 0.2786
+        },
+        {
+          "MetadataMs": 0.3223,
+          "Read4KiBMs": 0.2819
+        },
+        {
+          "MetadataMs": 0.2824,
+          "Read4KiBMs": 0.2542
+        },
+        {
+          "MetadataMs": 0.2881,
+          "Read4KiBMs": 0.2596
+        },
+        {
+          "MetadataMs": 0.3231,
+          "Read4KiBMs": 0.3228
+        },
+        {
+          "MetadataMs": 0.2804,
+          "Read4KiBMs": 0.2559
+        },
+        {
+          "MetadataMs": 0.1668,
+          "Read4KiBMs": 0.1465
+        },
+        {
+          "MetadataMs": 0.161,
+          "Read4KiBMs": 0.1591
+        },
+        {
+          "MetadataMs": 0.1755,
+          "Read4KiBMs": 0.1761
+        },
+        {
+          "MetadataMs": 0.1871,
+          "Read4KiBMs": 0.2095
+        },
+        {
+          "MetadataMs": 0.325,
+          "Read4KiBMs": 0.2893
+        },
+        {
+          "MetadataMs": 0.1873,
+          "Read4KiBMs": 0.1742
+        },
+        {
+          "MetadataMs": 0.3002,
+          "Read4KiBMs": 0.2788
+        },
+        {
+          "MetadataMs": 0.3255,
+          "Read4KiBMs": 0.2649
+        },
+        {
+          "MetadataMs": 0.359,
+          "Read4KiBMs": 0.2977
+        },
+        {
+          "MetadataMs": 0.346,
+          "Read4KiBMs": 0.2787
+        },
+        {
+          "MetadataMs": 0.514,
+          "Read4KiBMs": 0.4681
+        },
+        {
+          "MetadataMs": 0.3514,
+          "Read4KiBMs": 0.3424
+        },
+        {
+          "MetadataMs": 0.1627,
+          "Read4KiBMs": 0.2685
+        },
+        {
+          "MetadataMs": 0.2876,
+          "Read4KiBMs": 0.2893
+        },
+        {
+          "MetadataMs": 0.1702,
+          "Read4KiBMs": 0.1762
+        },
+        {
+          "MetadataMs": 0.1853,
+          "Read4KiBMs": 0.2607
+        },
+        {
+          "MetadataMs": 0.334,
+          "Read4KiBMs": 0.3805
+        },
+        {
+          "MetadataMs": 0.3318,
+          "Read4KiBMs": 0.2789
+        },
+        {
+          "MetadataMs": 0.3132,
+          "Read4KiBMs": 0.4715
+        },
+        {
+          "MetadataMs": 0.3203,
+          "Read4KiBMs": 0.2635
+        },
+        {
+          "MetadataMs": 0.1588,
+          "Read4KiBMs": 0.1452
+        },
+        {
+          "MetadataMs": 0.2909,
+          "Read4KiBMs": 0.3791
+        },
+        {
+          "MetadataMs": 0.1756,
+          "Read4KiBMs": 0.247
+        },
+        {
+          "MetadataMs": 0.3019,
+          "Read4KiBMs": 0.2617
+        },
+        {
+          "MetadataMs": 0.2961,
+          "Read4KiBMs": 0.2482
+        },
+        {
+          "MetadataMs": 0.1639,
+          "Read4KiBMs": 0.1759
+        },
+        {
+          "MetadataMs": 0.2825,
+          "Read4KiBMs": 0.2612
+        },
+        {
+          "MetadataMs": 0.2803,
+          "Read4KiBMs": 0.2482
+        },
+        {
+          "MetadataMs": 0.3031,
+          "Read4KiBMs": 0.1546
+        },
+        {
+          "MetadataMs": 0.285,
+          "Read4KiBMs": 0.3482
+        },
+        {
+          "MetadataMs": 0.378,
+          "Read4KiBMs": 0.3391
+        },
+        {
+          "MetadataMs": 0.3006,
+          "Read4KiBMs": 0.2596
+        },
+        {
+          "MetadataMs": 0.338,
+          "Read4KiBMs": 0.2621
+        },
+        {
+          "MetadataMs": 0.2971,
+          "Read4KiBMs": 0.2674
+        },
+        {
+          "MetadataMs": 0.1492,
+          "Read4KiBMs": 0.1529
+        },
+        {
+          "MetadataMs": 0.152,
+          "Read4KiBMs": 0.1956
+        },
+        {
+          "MetadataMs": 0.3289,
+          "Read4KiBMs": 0.2765
+        },
+        {
+          "MetadataMs": 0.3341,
+          "Read4KiBMs": 0.277
+        },
+        {
+          "MetadataMs": 0.2739,
+          "Read4KiBMs": 0.2593
+        },
+        {
+          "MetadataMs": 0.3101,
+          "Read4KiBMs": 0.138
+        },
+        {
+          "MetadataMs": 0.286,
+          "Read4KiBMs": 0.3166
+        },
+        {
+          "MetadataMs": 0.164,
+          "Read4KiBMs": 0.1585
+        },
+        {
+          "MetadataMs": 0.345,
+          "Read4KiBMs": 0.2983
+        },
+        {
+          "MetadataMs": 0.3243,
+          "Read4KiBMs": 0.2765
+        },
+        {
+          "MetadataMs": 0.1901,
+          "Read4KiBMs": 0.1893
+        },
+        {
+          "MetadataMs": 0.3051,
+          "Read4KiBMs": 0.3202
+        },
+        {
+          "MetadataMs": 0.3332,
+          "Read4KiBMs": 0.2528
+        },
+        {
+          "MetadataMs": 0.3285,
+          "Read4KiBMs": 0.3296
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.2832
+        },
+        {
+          "MetadataMs": 0.1816,
+          "Read4KiBMs": 0.1818
+        },
+        {
+          "MetadataMs": 0.3028,
+          "Read4KiBMs": 0.2488
+        },
+        {
+          "MetadataMs": 0.3445,
+          "Read4KiBMs": 0.4209
+        },
+        {
+          "MetadataMs": 0.1618,
+          "Read4KiBMs": 0.1446
+        },
+        {
+          "MetadataMs": 0.3468,
+          "Read4KiBMs": 0.3902
+        },
+        {
+          "MetadataMs": 0.3427,
+          "Read4KiBMs": 0.2902
+        },
+        {
+          "MetadataMs": 0.1695,
+          "Read4KiBMs": 0.1594
+        },
+        {
+          "MetadataMs": 0.3297,
+          "Read4KiBMs": 0.28
+        },
+        {
+          "MetadataMs": 0.1703,
+          "Read4KiBMs": 0.1439
+        },
+        {
+          "MetadataMs": 0.1807,
+          "Read4KiBMs": 0.1807
+        },
+        {
+          "MetadataMs": 0.321,
+          "Read4KiBMs": 0.2579
+        },
+        {
+          "MetadataMs": 0.1618,
+          "Read4KiBMs": 0.1765
+        },
+        {
+          "MetadataMs": 0.3132,
+          "Read4KiBMs": 0.3443
+        },
+        {
+          "MetadataMs": 0.2837,
+          "Read4KiBMs": 0.2579
+        },
+        {
+          "MetadataMs": 0.3204,
+          "Read4KiBMs": 0.2498
+        },
+        {
+          "MetadataMs": 0.159,
+          "Read4KiBMs": 0.1591
+        },
+        {
+          "MetadataMs": 0.3468,
+          "Read4KiBMs": 0.3769
+        },
+        {
+          "MetadataMs": 0.3445,
+          "Read4KiBMs": 0.2538
+        },
+        {
+          "MetadataMs": 0.3014,
+          "Read4KiBMs": 0.2489
+        },
+        {
+          "MetadataMs": 0.2822,
+          "Read4KiBMs": 0.2515
+        },
+        {
+          "MetadataMs": 0.277,
+          "Read4KiBMs": 0.2487
+        },
+        {
+          "MetadataMs": 0.2962,
+          "Read4KiBMs": 0.2529
+        },
+        {
+          "MetadataMs": 0.2719,
+          "Read4KiBMs": 0.2513
+        },
+        {
+          "MetadataMs": 0.261,
+          "Read4KiBMs": 0.2104
+        },
+        {
+          "MetadataMs": 0.213,
+          "Read4KiBMs": 0.2347
+        },
+        {
+          "MetadataMs": 0.3377,
+          "Read4KiBMs": 0.2934
+        },
+        {
+          "MetadataMs": 0.3118,
+          "Read4KiBMs": 0.2645
+        },
+        {
+          "MetadataMs": 0.3255,
+          "Read4KiBMs": 0.2806
+        },
+        {
+          "MetadataMs": 0.3156,
+          "Read4KiBMs": 0.2589
+        },
+        {
+          "MetadataMs": 0.3308,
+          "Read4KiBMs": 0.2617
+        },
+        {
+          "MetadataMs": 0.168,
+          "Read4KiBMs": 0.1336
+        },
+        {
+          "MetadataMs": 0.3523,
+          "Read4KiBMs": 0.2868
+        },
+        {
+          "MetadataMs": 0.3031,
+          "Read4KiBMs": 0.2791
+        },
+        {
+          "MetadataMs": 0.3478,
+          "Read4KiBMs": 0.293
+        },
+        {
+          "MetadataMs": 0.3745,
+          "Read4KiBMs": 0.2987
+        },
+        {
+          "MetadataMs": 0.3856,
+          "Read4KiBMs": 0.3026
+        },
+        {
+          "MetadataMs": 0.1646,
+          "Read4KiBMs": 0.1537
+        },
+        {
+          "MetadataMs": 0.3384,
+          "Read4KiBMs": 0.3047
+        },
+        {
+          "MetadataMs": 0.3509,
+          "Read4KiBMs": 0.2931
+        },
+        {
+          "MetadataMs": 0.3323,
+          "Read4KiBMs": 0.3579
+        },
+        {
+          "MetadataMs": 0.3353,
+          "Read4KiBMs": 0.4746
+        },
+        {
+          "MetadataMs": 0.3336,
+          "Read4KiBMs": 0.2746
+        },
+        {
+          "MetadataMs": 0.352,
+          "Read4KiBMs": 0.2854
+        },
+        {
+          "MetadataMs": 0.3084,
+          "Read4KiBMs": 0.3622
+        },
+        {
+          "MetadataMs": 0.3288,
+          "Read4KiBMs": 0.3991
+        },
+        {
+          "MetadataMs": 0.3603,
+          "Read4KiBMs": 0.3138
+        },
+        {
+          "MetadataMs": 0.4172,
+          "Read4KiBMs": 0.3135
+        },
+        {
+          "MetadataMs": 0.3243,
+          "Read4KiBMs": 0.2873
+        },
+        {
+          "MetadataMs": 0.323,
+          "Read4KiBMs": 0.3112
+        },
+        {
+          "MetadataMs": 0.3297,
+          "Read4KiBMs": 0.3739
+        },
+        {
+          "MetadataMs": 0.3337,
+          "Read4KiBMs": 0.2944
+        },
+        {
+          "MetadataMs": 0.316,
+          "Read4KiBMs": 0.2858
+        },
+        {
+          "MetadataMs": 0.2022,
+          "Read4KiBMs": 0.1828
+        },
+        {
+          "MetadataMs": 0.3642,
+          "Read4KiBMs": 0.3013
+        },
+        {
+          "MetadataMs": 0.4172,
+          "Read4KiBMs": 0.3367
+        },
+        {
+          "MetadataMs": 0.3587,
+          "Read4KiBMs": 0.3309
+        },
+        {
+          "MetadataMs": 0.333,
+          "Read4KiBMs": 0.3708
+        },
+        {
+          "MetadataMs": 0.3487,
+          "Read4KiBMs": 0.2981
+        },
+        {
+          "MetadataMs": 0.3624,
+          "Read4KiBMs": 0.3003
+        },
+        {
+          "MetadataMs": 0.3527,
+          "Read4KiBMs": 0.2834
+        },
+        {
+          "MetadataMs": 0.3288,
+          "Read4KiBMs": 0.304
+        },
+        {
+          "MetadataMs": 0.393,
+          "Read4KiBMs": 0.299
+        },
+        {
+          "MetadataMs": 0.1905,
+          "Read4KiBMs": 0.1588
+        },
+        {
+          "MetadataMs": 0.1896,
+          "Read4KiBMs": 0.1732
+        },
+        {
+          "MetadataMs": 0.1613,
+          "Read4KiBMs": 0.1659
+        },
+        {
+          "MetadataMs": 0.3668,
+          "Read4KiBMs": 0.3601
+        },
+        {
+          "MetadataMs": 0.1748,
+          "Read4KiBMs": 0.1563
+        },
+        {
+          "MetadataMs": 0.369,
+          "Read4KiBMs": 0.2817
+        },
+        {
+          "MetadataMs": 0.3607,
+          "Read4KiBMs": 0.3087
+        },
+        {
+          "MetadataMs": 0.3619,
+          "Read4KiBMs": 0.3081
+        },
+        {
+          "MetadataMs": 0.4013,
+          "Read4KiBMs": 0.3723
+        },
+        {
+          "MetadataMs": 0.3896,
+          "Read4KiBMs": 0.3106
+        },
+        {
+          "MetadataMs": 0.3567,
+          "Read4KiBMs": 0.2699
+        },
+        {
+          "MetadataMs": 0.3166,
+          "Read4KiBMs": 0.2837
+        },
+        {
+          "MetadataMs": 0.3669,
+          "Read4KiBMs": 0.2693
+        },
+        {
+          "MetadataMs": 0.3238,
+          "Read4KiBMs": 0.2855
+        },
+        {
+          "MetadataMs": 0.3185,
+          "Read4KiBMs": 0.2818
+        },
+        {
+          "MetadataMs": 0.3126,
+          "Read4KiBMs": 0.3553
+        },
+        {
+          "MetadataMs": 0.3316,
+          "Read4KiBMs": 0.3474
+        },
+        {
+          "MetadataMs": 0.3748,
+          "Read4KiBMs": 0.2822
+        },
+        {
+          "MetadataMs": 0.3124,
+          "Read4KiBMs": 0.2949
+        },
+        {
+          "MetadataMs": 0.3285,
+          "Read4KiBMs": 0.289
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2786
+        },
+        {
+          "MetadataMs": 0.3394,
+          "Read4KiBMs": 0.2808
+        },
+        {
+          "MetadataMs": 0.1872,
+          "Read4KiBMs": 0.1447
+        },
+        {
+          "MetadataMs": 0.355,
+          "Read4KiBMs": 0.2733
+        },
+        {
+          "MetadataMs": 0.3365,
+          "Read4KiBMs": 0.31
+        },
+        {
+          "MetadataMs": 0.3663,
+          "Read4KiBMs": 0.2738
+        },
+        {
+          "MetadataMs": 0.3839,
+          "Read4KiBMs": 0.2603
+        },
+        {
+          "MetadataMs": 0.3362,
+          "Read4KiBMs": 0.2838
+        },
+        {
+          "MetadataMs": 0.3242,
+          "Read4KiBMs": 0.2867
+        },
+        {
+          "MetadataMs": 0.3795,
+          "Read4KiBMs": 0.2571
+        },
+        {
+          "MetadataMs": 0.335,
+          "Read4KiBMs": 0.2843
+        },
+        {
+          "MetadataMs": 0.3288,
+          "Read4KiBMs": 0.2877
+        },
+        {
+          "MetadataMs": 0.1802,
+          "Read4KiBMs": 0.1531
+        },
+        {
+          "MetadataMs": 0.3493,
+          "Read4KiBMs": 0.2766
+        },
+        {
+          "MetadataMs": 0.2961,
+          "Read4KiBMs": 0.2713
+        },
+        {
+          "MetadataMs": 0.3268,
+          "Read4KiBMs": 0.279
+        },
+        {
+          "MetadataMs": 0.3692,
+          "Read4KiBMs": 0.3177
+        },
+        {
+          "MetadataMs": 0.3281,
+          "Read4KiBMs": 0.3455
+        },
+        {
+          "MetadataMs": 0.3686,
+          "Read4KiBMs": 0.2863
+        },
+        {
+          "MetadataMs": 0.3137,
+          "Read4KiBMs": 0.2819
+        },
+        {
+          "MetadataMs": 0.3613,
+          "Read4KiBMs": 0.318
+        },
+        {
+          "MetadataMs": 0.1884,
+          "Read4KiBMs": 0.1943
+        },
+        {
+          "MetadataMs": 0.1957,
+          "Read4KiBMs": 0.154
+        },
+        {
+          "MetadataMs": 0.2212,
+          "Read4KiBMs": 0.1735
+        },
+        {
+          "MetadataMs": 0.3623,
+          "Read4KiBMs": 0.2603
+        },
+        {
+          "MetadataMs": 0.192,
+          "Read4KiBMs": 0.1552
+        },
+        {
+          "MetadataMs": 0.3255,
+          "Read4KiBMs": 0.2723
+        },
+        {
+          "MetadataMs": 0.3619,
+          "Read4KiBMs": 0.2638
+        },
+        {
+          "MetadataMs": 0.1981,
+          "Read4KiBMs": 0.1523
+        },
+        {
+          "MetadataMs": 0.317,
+          "Read4KiBMs": 0.2666
+        },
+        {
+          "MetadataMs": 0.1843,
+          "Read4KiBMs": 0.1819
+        },
+        {
+          "MetadataMs": 0.2071,
+          "Read4KiBMs": 0.1791
+        },
+        {
+          "MetadataMs": 0.3653,
+          "Read4KiBMs": 0.3663
+        },
+        {
+          "MetadataMs": 0.2022,
+          "Read4KiBMs": 0.1705
+        },
+        {
+          "MetadataMs": 0.1885,
+          "Read4KiBMs": 0.1689
+        },
+        {
+          "MetadataMs": 0.3273,
+          "Read4KiBMs": 0.285
+        },
+        {
+          "MetadataMs": 0.3663,
+          "Read4KiBMs": 0.262
+        },
+        {
+          "MetadataMs": 0.3649,
+          "Read4KiBMs": 0.278
+        },
+        {
+          "MetadataMs": 0.1682,
+          "Read4KiBMs": 0.1553
+        },
+        {
+          "MetadataMs": 0.2807,
+          "Read4KiBMs": 0.1899
+        },
+        {
+          "MetadataMs": 0.3883,
+          "Read4KiBMs": 0.3611
+        },
+        {
+          "MetadataMs": 0.3286,
+          "Read4KiBMs": 0.1866
+        },
+        {
+          "MetadataMs": 0.3094,
+          "Read4KiBMs": 0.1517
+        },
+        {
+          "MetadataMs": 0.3172,
+          "Read4KiBMs": 0.2896
+        },
+        {
+          "MetadataMs": 0.3421,
+          "Read4KiBMs": 0.1479
+        },
+        {
+          "MetadataMs": 0.2026,
+          "Read4KiBMs": 0.1648
+        },
+        {
+          "MetadataMs": 0.2443,
+          "Read4KiBMs": 0.1918
+        }
+      ],
+      "dispatcherLagSamplesMs": [
+        14.020899999999997,
+        13.057600000000008,
+        13.888499999999993,
+        0,
+        14.061900000000037,
+        10.73739999999998,
+        12.9846,
+        13.867000000000019,
+        12.551399999999944,
+        14.26150000000007,
+        10.824700000000007,
+        12.923599999999965,
+        14.098600000000033,
+        14.086299999999937,
+        13.866600000000062,
+        14.042300000000068,
+        13.078399999999874,
+        14.066499999999905,
+        13.966800000000148,
+        14.027299999999968,
+        13.019800000000032,
+        12.870200000000068,
+        0,
+        13.147500000000036,
+        12.912599999999884,
+        12.904700000000048,
+        13.961700000000064,
+        14.08809999999994,
+        14.426600000000008,
+        13.636899999999969,
+        12.97030000000018,
+        13.107699999999795,
+        13.838799999999992,
+        14.125700000000052,
+        13.871399999999994,
+        13.965999999999894,
+        0,
+        14.045799999999872,
+        15.622299999999996,
+        11.598500000000058,
+        13.2800000000002,
+        14.036999999999807,
+        13.945799999999963,
+        14.031199999999899,
+        14.089800000000196,
+        14.000999999999749,
+        14.061500000000251,
+        12.903099999999995,
+        13.098899999999958,
+        0,
+        14.283599999999751,
+        13.69970000000012,
+        13.278200000000197,
+        13.546899999999823,
+        13.325200000000223,
+        14.079399999999623,
+        12.857500000000073,
+        13.83680000000004,
+        11.94970000000012,
+        11.731800000000021,
+        13.491199999999935,
+        14.186999999999898,
+        13.748599999999897,
+        13.171000000000276,
+        12.927799999999934,
+        13.961299999999937,
+        0,
+        14.055699999999888,
+        13.760000000000218,
+        14.165100000000166,
+        12.886799999999312,
+        13.116899999999987,
+        13.220400000000154,
+        14.126400000000103,
+        12.990700000000288,
+        13.965099999999438,
+        14.003200000000106,
+        13.291900000000169,
+        13.001299999999901,
+        14.156399999999849,
+        12.615900000000693,
+        0,
+        12.934900000000198,
+        26.996299999999792,
+        10.98530000000028,
+        11.987100000000282,
+        11.114599999999882,
+        12.918299999999363,
+        12.951300000000629,
+        14.203800000000228,
+        12.826699999999619,
+        13.022699999999531,
+        13.112900000000081
+      ]
+    },
+    {
+      "trial": 2,
+      "mode": "paused_baseline",
+      "sampleCount": 300,
+      "externalProcessPriority": "Normal",
+      "elapsedMs": 5940.7081,
+      "metadataP50Ms": 0.3283,
+      "metadataP95Ms": 0.3973,
+      "metadataMaxMs": 0.5414,
+      "read4KiBP50Ms": 0.2844,
+      "read4KiBP95Ms": 0.3535,
+      "read4KiBMaxMs": 0.4494,
+      "appCpuMs": 31.25,
+      "appCpuPercentAllProcessors": 0.03287697303289485,
+      "externalProbeCpuMs": 1343.75,
+      "privateBeforeBytes": 111083520,
+      "privateAfterBytes": 110489600,
+      "dispatcherLagP95Ms": 14.272699999999986,
+      "dispatcherLagMaxMs": 19.454600000000028,
+      "dispatcherSamples": 93,
+      "progressNotifications": 0,
+      "cumulativeCompletedVisitedBefore": 0,
+      "cumulativeCompletedVisitedAfter": 0,
+      "completedScansDuringProbe": 0,
+      "completedScansSinceStressStart": 0,
+      "stressLoopStartedBeforeGo": null,
+      "stressLoopRunningAtProbeEnd": null,
+      "stressElapsedMsAtProbeEnd": 0,
+      "msSinceLatestCompletedScan": 0,
+      "latestScanState": "Queued",
+      "samples": [
+        {
+          "MetadataMs": 0.1638,
+          "Read4KiBMs": 0.149
+        },
+        {
+          "MetadataMs": 0.285,
+          "Read4KiBMs": 0.2748
+        },
+        {
+          "MetadataMs": 0.3133,
+          "Read4KiBMs": 0.3612
+        },
+        {
+          "MetadataMs": 0.3267,
+          "Read4KiBMs": 0.2645
+        },
+        {
+          "MetadataMs": 0.2856,
+          "Read4KiBMs": 0.2726
+        },
+        {
+          "MetadataMs": 0.3133,
+          "Read4KiBMs": 0.2874
+        },
+        {
+          "MetadataMs": 0.3289,
+          "Read4KiBMs": 0.2719
+        },
+        {
+          "MetadataMs": 0.3003,
+          "Read4KiBMs": 0.2724
+        },
+        {
+          "MetadataMs": 0.3235,
+          "Read4KiBMs": 0.2782
+        },
+        {
+          "MetadataMs": 0.2825,
+          "Read4KiBMs": 0.2995
+        },
+        {
+          "MetadataMs": 0.2965,
+          "Read4KiBMs": 0.2778
+        },
+        {
+          "MetadataMs": 0.3434,
+          "Read4KiBMs": 0.2584
+        },
+        {
+          "MetadataMs": 0.213,
+          "Read4KiBMs": 0.1691
+        },
+        {
+          "MetadataMs": 0.3128,
+          "Read4KiBMs": 0.2803
+        },
+        {
+          "MetadataMs": 0.319,
+          "Read4KiBMs": 0.2892
+        },
+        {
+          "MetadataMs": 0.285,
+          "Read4KiBMs": 0.3271
+        },
+        {
+          "MetadataMs": 0.3293,
+          "Read4KiBMs": 0.2963
+        },
+        {
+          "MetadataMs": 0.3574,
+          "Read4KiBMs": 0.274
+        },
+        {
+          "MetadataMs": 0.3348,
+          "Read4KiBMs": 0.301
+        },
+        {
+          "MetadataMs": 0.3219,
+          "Read4KiBMs": 0.3025
+        },
+        {
+          "MetadataMs": 0.3438,
+          "Read4KiBMs": 0.2916
+        },
+        {
+          "MetadataMs": 0.379,
+          "Read4KiBMs": 0.338
+        },
+        {
+          "MetadataMs": 0.4073,
+          "Read4KiBMs": 0.2964
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.3072
+        },
+        {
+          "MetadataMs": 0.3246,
+          "Read4KiBMs": 0.294
+        },
+        {
+          "MetadataMs": 0.3511,
+          "Read4KiBMs": 0.2916
+        },
+        {
+          "MetadataMs": 0.3886,
+          "Read4KiBMs": 0.3149
+        },
+        {
+          "MetadataMs": 0.3913,
+          "Read4KiBMs": 0.331
+        },
+        {
+          "MetadataMs": 0.3682,
+          "Read4KiBMs": 0.3368
+        },
+        {
+          "MetadataMs": 0.3395,
+          "Read4KiBMs": 0.3172
+        },
+        {
+          "MetadataMs": 0.3449,
+          "Read4KiBMs": 0.2969
+        },
+        {
+          "MetadataMs": 0.3577,
+          "Read4KiBMs": 0.3012
+        },
+        {
+          "MetadataMs": 0.3311,
+          "Read4KiBMs": 0.2985
+        },
+        {
+          "MetadataMs": 0.3189,
+          "Read4KiBMs": 0.3006
+        },
+        {
+          "MetadataMs": 0.4032,
+          "Read4KiBMs": 0.3317
+        },
+        {
+          "MetadataMs": 0.3186,
+          "Read4KiBMs": 0.3045
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2918
+        },
+        {
+          "MetadataMs": 0.3341,
+          "Read4KiBMs": 0.4188
+        },
+        {
+          "MetadataMs": 0.3379,
+          "Read4KiBMs": 0.288
+        },
+        {
+          "MetadataMs": 0.1877,
+          "Read4KiBMs": 0.1598
+        },
+        {
+          "MetadataMs": 0.1964,
+          "Read4KiBMs": 0.1728
+        },
+        {
+          "MetadataMs": 0.3621,
+          "Read4KiBMs": 0.2892
+        },
+        {
+          "MetadataMs": 0.3135,
+          "Read4KiBMs": 0.3295
+        },
+        {
+          "MetadataMs": 0.4015,
+          "Read4KiBMs": 0.322
+        },
+        {
+          "MetadataMs": 0.5414,
+          "Read4KiBMs": 0.1922
+        },
+        {
+          "MetadataMs": 0.1767,
+          "Read4KiBMs": 0.2906
+        },
+        {
+          "MetadataMs": 0.1902,
+          "Read4KiBMs": 0.1871
+        },
+        {
+          "MetadataMs": 0.3252,
+          "Read4KiBMs": 0.3
+        },
+        {
+          "MetadataMs": 0.4044,
+          "Read4KiBMs": 0.3171
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.3011
+        },
+        {
+          "MetadataMs": 0.3211,
+          "Read4KiBMs": 0.2892
+        },
+        {
+          "MetadataMs": 0.3574,
+          "Read4KiBMs": 0.308
+        },
+        {
+          "MetadataMs": 0.1962,
+          "Read4KiBMs": 0.1943
+        },
+        {
+          "MetadataMs": 0.3607,
+          "Read4KiBMs": 0.2119
+        },
+        {
+          "MetadataMs": 0.3735,
+          "Read4KiBMs": 0.3135
+        },
+        {
+          "MetadataMs": 0.3413,
+          "Read4KiBMs": 0.3575
+        },
+        {
+          "MetadataMs": 0.3252,
+          "Read4KiBMs": 0.3092
+        },
+        {
+          "MetadataMs": 0.3201,
+          "Read4KiBMs": 0.173
+        },
+        {
+          "MetadataMs": 0.3671,
+          "Read4KiBMs": 0.324
+        },
+        {
+          "MetadataMs": 0.3634,
+          "Read4KiBMs": 0.3086
+        },
+        {
+          "MetadataMs": 0.3257,
+          "Read4KiBMs": 0.2948
+        },
+        {
+          "MetadataMs": 0.3373,
+          "Read4KiBMs": 0.2947
+        },
+        {
+          "MetadataMs": 0.3973,
+          "Read4KiBMs": 0.3249
+        },
+        {
+          "MetadataMs": 0.3418,
+          "Read4KiBMs": 0.2848
+        },
+        {
+          "MetadataMs": 0.3346,
+          "Read4KiBMs": 0.2818
+        },
+        {
+          "MetadataMs": 0.3562,
+          "Read4KiBMs": 0.3032
+        },
+        {
+          "MetadataMs": 0.3877,
+          "Read4KiBMs": 0.3168
+        },
+        {
+          "MetadataMs": 0.3171,
+          "Read4KiBMs": 0.2989
+        },
+        {
+          "MetadataMs": 0.3778,
+          "Read4KiBMs": 0.3073
+        },
+        {
+          "MetadataMs": 0.1808,
+          "Read4KiBMs": 0.1619
+        },
+        {
+          "MetadataMs": 0.317,
+          "Read4KiBMs": 0.3033
+        },
+        {
+          "MetadataMs": 0.3596,
+          "Read4KiBMs": 0.2778
+        },
+        {
+          "MetadataMs": 0.1913,
+          "Read4KiBMs": 0.1718
+        },
+        {
+          "MetadataMs": 0.3162,
+          "Read4KiBMs": 0.1538
+        },
+        {
+          "MetadataMs": 0.3345,
+          "Read4KiBMs": 0.2839
+        },
+        {
+          "MetadataMs": 0.3436,
+          "Read4KiBMs": 0.3009
+        },
+        {
+          "MetadataMs": 0.3482,
+          "Read4KiBMs": 0.2846
+        },
+        {
+          "MetadataMs": 0.1702,
+          "Read4KiBMs": 0.2807
+        },
+        {
+          "MetadataMs": 0.3429,
+          "Read4KiBMs": 0.2263
+        },
+        {
+          "MetadataMs": 0.1869,
+          "Read4KiBMs": 0.1883
+        },
+        {
+          "MetadataMs": 0.3383,
+          "Read4KiBMs": 0.1482
+        },
+        {
+          "MetadataMs": 0.309,
+          "Read4KiBMs": 0.2508
+        },
+        {
+          "MetadataMs": 0.3269,
+          "Read4KiBMs": 0.1562
+        },
+        {
+          "MetadataMs": 0.3536,
+          "Read4KiBMs": 0.281
+        },
+        {
+          "MetadataMs": 0.3251,
+          "Read4KiBMs": 0.296
+        },
+        {
+          "MetadataMs": 0.3469,
+          "Read4KiBMs": 0.2869
+        },
+        {
+          "MetadataMs": 0.234,
+          "Read4KiBMs": 0.3659
+        },
+        {
+          "MetadataMs": 0.3139,
+          "Read4KiBMs": 0.2744
+        },
+        {
+          "MetadataMs": 0.2203,
+          "Read4KiBMs": 0.1695
+        },
+        {
+          "MetadataMs": 0.3229,
+          "Read4KiBMs": 0.287
+        },
+        {
+          "MetadataMs": 0.3915,
+          "Read4KiBMs": 0.2957
+        },
+        {
+          "MetadataMs": 0.3229,
+          "Read4KiBMs": 0.274
+        },
+        {
+          "MetadataMs": 0.1835,
+          "Read4KiBMs": 0.1502
+        },
+        {
+          "MetadataMs": 0.3193,
+          "Read4KiBMs": 0.2782
+        },
+        {
+          "MetadataMs": 0.402,
+          "Read4KiBMs": 0.2351
+        },
+        {
+          "MetadataMs": 0.353,
+          "Read4KiBMs": 0.2549
+        },
+        {
+          "MetadataMs": 0.3151,
+          "Read4KiBMs": 0.28
+        },
+        {
+          "MetadataMs": 0.364,
+          "Read4KiBMs": 0.2244
+        },
+        {
+          "MetadataMs": 0.3194,
+          "Read4KiBMs": 0.2697
+        },
+        {
+          "MetadataMs": 0.3622,
+          "Read4KiBMs": 0.246
+        },
+        {
+          "MetadataMs": 0.1722,
+          "Read4KiBMs": 0.2121
+        },
+        {
+          "MetadataMs": 0.3657,
+          "Read4KiBMs": 0.2655
+        },
+        {
+          "MetadataMs": 0.3083,
+          "Read4KiBMs": 0.2755
+        },
+        {
+          "MetadataMs": 0.3612,
+          "Read4KiBMs": 0.2765
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2761
+        },
+        {
+          "MetadataMs": 0.3134,
+          "Read4KiBMs": 0.2702
+        },
+        {
+          "MetadataMs": 0.345,
+          "Read4KiBMs": 0.3295
+        },
+        {
+          "MetadataMs": 0.3183,
+          "Read4KiBMs": 0.2707
+        },
+        {
+          "MetadataMs": 0.367,
+          "Read4KiBMs": 0.2684
+        },
+        {
+          "MetadataMs": 0.3681,
+          "Read4KiBMs": 0.2446
+        },
+        {
+          "MetadataMs": 0.3039,
+          "Read4KiBMs": 0.2754
+        },
+        {
+          "MetadataMs": 0.3388,
+          "Read4KiBMs": 0.2713
+        },
+        {
+          "MetadataMs": 0.2385,
+          "Read4KiBMs": 0.1756
+        },
+        {
+          "MetadataMs": 0.326,
+          "Read4KiBMs": 0.3014
+        },
+        {
+          "MetadataMs": 0.1953,
+          "Read4KiBMs": 0.1711
+        },
+        {
+          "MetadataMs": 0.3136,
+          "Read4KiBMs": 0.3091
+        },
+        {
+          "MetadataMs": 0.3399,
+          "Read4KiBMs": 0.2533
+        },
+        {
+          "MetadataMs": 0.326,
+          "Read4KiBMs": 0.3027
+        },
+        {
+          "MetadataMs": 0.2173,
+          "Read4KiBMs": 0.188
+        },
+        {
+          "MetadataMs": 0.3813,
+          "Read4KiBMs": 0.2515
+        },
+        {
+          "MetadataMs": 0.3123,
+          "Read4KiBMs": 0.2846
+        },
+        {
+          "MetadataMs": 0.3642,
+          "Read4KiBMs": 0.2598
+        },
+        {
+          "MetadataMs": 0.3039,
+          "Read4KiBMs": 0.2671
+        },
+        {
+          "MetadataMs": 0.3962,
+          "Read4KiBMs": 0.2431
+        },
+        {
+          "MetadataMs": 0.3691,
+          "Read4KiBMs": 0.272
+        },
+        {
+          "MetadataMs": 0.3615,
+          "Read4KiBMs": 0.2766
+        },
+        {
+          "MetadataMs": 0.3412,
+          "Read4KiBMs": 0.258
+        },
+        {
+          "MetadataMs": 0.324,
+          "Read4KiBMs": 0.2713
+        },
+        {
+          "MetadataMs": 0.3236,
+          "Read4KiBMs": 0.2844
+        },
+        {
+          "MetadataMs": 0.3621,
+          "Read4KiBMs": 0.2663
+        },
+        {
+          "MetadataMs": 0.316,
+          "Read4KiBMs": 0.2643
+        },
+        {
+          "MetadataMs": 0.3584,
+          "Read4KiBMs": 0.3219
+        },
+        {
+          "MetadataMs": 0.3424,
+          "Read4KiBMs": 0.2695
+        },
+        {
+          "MetadataMs": 0.3552,
+          "Read4KiBMs": 0.2508
+        },
+        {
+          "MetadataMs": 0.1731,
+          "Read4KiBMs": 0.2092
+        },
+        {
+          "MetadataMs": 0.2054,
+          "Read4KiBMs": 0.1891
+        },
+        {
+          "MetadataMs": 0.3828,
+          "Read4KiBMs": 0.2627
+        },
+        {
+          "MetadataMs": 0.3506,
+          "Read4KiBMs": 0.2455
+        },
+        {
+          "MetadataMs": 0.4005,
+          "Read4KiBMs": 0.2373
+        },
+        {
+          "MetadataMs": 0.3132,
+          "Read4KiBMs": 0.2108
+        },
+        {
+          "MetadataMs": 0.3084,
+          "Read4KiBMs": 0.2428
+        },
+        {
+          "MetadataMs": 0.3177,
+          "Read4KiBMs": 0.2389
+        },
+        {
+          "MetadataMs": 0.3434,
+          "Read4KiBMs": 0.2321
+        },
+        {
+          "MetadataMs": 0.3286,
+          "Read4KiBMs": 0.2865
+        },
+        {
+          "MetadataMs": 0.3114,
+          "Read4KiBMs": 0.2524
+        },
+        {
+          "MetadataMs": 0.3089,
+          "Read4KiBMs": 0.2533
+        },
+        {
+          "MetadataMs": 0.334,
+          "Read4KiBMs": 0.2967
+        },
+        {
+          "MetadataMs": 0.3314,
+          "Read4KiBMs": 0.2724
+        },
+        {
+          "MetadataMs": 0.3129,
+          "Read4KiBMs": 0.25
+        },
+        {
+          "MetadataMs": 0.1906,
+          "Read4KiBMs": 0.1624
+        },
+        {
+          "MetadataMs": 0.3837,
+          "Read4KiBMs": 0.242
+        },
+        {
+          "MetadataMs": 0.3281,
+          "Read4KiBMs": 0.2325
+        },
+        {
+          "MetadataMs": 0.3253,
+          "Read4KiBMs": 0.2444
+        },
+        {
+          "MetadataMs": 0.4397,
+          "Read4KiBMs": 0.3232
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2527
+        },
+        {
+          "MetadataMs": 0.3142,
+          "Read4KiBMs": 0.223
+        },
+        {
+          "MetadataMs": 0.3321,
+          "Read4KiBMs": 0.218
+        },
+        {
+          "MetadataMs": 0.3932,
+          "Read4KiBMs": 0.1923
+        },
+        {
+          "MetadataMs": 0.1678,
+          "Read4KiBMs": 0.1624
+        },
+        {
+          "MetadataMs": 0.1945,
+          "Read4KiBMs": 0.1521
+        },
+        {
+          "MetadataMs": 0.3737,
+          "Read4KiBMs": 0.3047
+        },
+        {
+          "MetadataMs": 0.3518,
+          "Read4KiBMs": 0.3298
+        },
+        {
+          "MetadataMs": 0.3065,
+          "Read4KiBMs": 0.2965
+        },
+        {
+          "MetadataMs": 0.3121,
+          "Read4KiBMs": 0.2902
+        },
+        {
+          "MetadataMs": 0.3823,
+          "Read4KiBMs": 0.3256
+        },
+        {
+          "MetadataMs": 0.3134,
+          "Read4KiBMs": 0.289
+        },
+        {
+          "MetadataMs": 0.3316,
+          "Read4KiBMs": 0.3158
+        },
+        {
+          "MetadataMs": 0.1878,
+          "Read4KiBMs": 0.1514
+        },
+        {
+          "MetadataMs": 0.3241,
+          "Read4KiBMs": 0.2866
+        },
+        {
+          "MetadataMs": 0.3107,
+          "Read4KiBMs": 0.2781
+        },
+        {
+          "MetadataMs": 0.3116,
+          "Read4KiBMs": 0.2813
+        },
+        {
+          "MetadataMs": 0.3126,
+          "Read4KiBMs": 0.28
+        },
+        {
+          "MetadataMs": 0.367,
+          "Read4KiBMs": 0.301
+        },
+        {
+          "MetadataMs": 0.353,
+          "Read4KiBMs": 0.2812
+        },
+        {
+          "MetadataMs": 0.3613,
+          "Read4KiBMs": 0.3003
+        },
+        {
+          "MetadataMs": 0.3126,
+          "Read4KiBMs": 0.2972
+        },
+        {
+          "MetadataMs": 0.3777,
+          "Read4KiBMs": 0.3139
+        },
+        {
+          "MetadataMs": 0.3452,
+          "Read4KiBMs": 0.2953
+        },
+        {
+          "MetadataMs": 0.3313,
+          "Read4KiBMs": 0.2858
+        },
+        {
+          "MetadataMs": 0.3671,
+          "Read4KiBMs": 0.3103
+        },
+        {
+          "MetadataMs": 0.3337,
+          "Read4KiBMs": 0.4029
+        },
+        {
+          "MetadataMs": 0.3648,
+          "Read4KiBMs": 0.4494
+        },
+        {
+          "MetadataMs": 0.4007,
+          "Read4KiBMs": 0.3535
+        },
+        {
+          "MetadataMs": 0.4509,
+          "Read4KiBMs": 0.3417
+        },
+        {
+          "MetadataMs": 0.3803,
+          "Read4KiBMs": 0.2896
+        },
+        {
+          "MetadataMs": 0.3478,
+          "Read4KiBMs": 0.2905
+        },
+        {
+          "MetadataMs": 0.3712,
+          "Read4KiBMs": 0.3135
+        },
+        {
+          "MetadataMs": 0.1906,
+          "Read4KiBMs": 0.3426
+        },
+        {
+          "MetadataMs": 0.1643,
+          "Read4KiBMs": 0.1665
+        },
+        {
+          "MetadataMs": 0.3615,
+          "Read4KiBMs": 0.3087
+        },
+        {
+          "MetadataMs": 0.188,
+          "Read4KiBMs": 0.1501
+        },
+        {
+          "MetadataMs": 0.3894,
+          "Read4KiBMs": 0.3294
+        },
+        {
+          "MetadataMs": 0.3145,
+          "Read4KiBMs": 0.2921
+        },
+        {
+          "MetadataMs": 0.3273,
+          "Read4KiBMs": 0.2959
+        },
+        {
+          "MetadataMs": 0.1901,
+          "Read4KiBMs": 0.1605
+        },
+        {
+          "MetadataMs": 0.3401,
+          "Read4KiBMs": 0.2897
+        },
+        {
+          "MetadataMs": 0.3689,
+          "Read4KiBMs": 0.3066
+        },
+        {
+          "MetadataMs": 0.3408,
+          "Read4KiBMs": 0.3009
+        },
+        {
+          "MetadataMs": 0.3637,
+          "Read4KiBMs": 0.3885
+        },
+        {
+          "MetadataMs": 0.3622,
+          "Read4KiBMs": 0.2827
+        },
+        {
+          "MetadataMs": 0.3204,
+          "Read4KiBMs": 0.2793
+        },
+        {
+          "MetadataMs": 0.2249,
+          "Read4KiBMs": 0.1545
+        },
+        {
+          "MetadataMs": 0.4483,
+          "Read4KiBMs": 0.2908
+        },
+        {
+          "MetadataMs": 0.3101,
+          "Read4KiBMs": 0.2828
+        },
+        {
+          "MetadataMs": 0.3218,
+          "Read4KiBMs": 0.2844
+        },
+        {
+          "MetadataMs": 0.3497,
+          "Read4KiBMs": 0.2873
+        },
+        {
+          "MetadataMs": 0.2013,
+          "Read4KiBMs": 0.1583
+        },
+        {
+          "MetadataMs": 0.3079,
+          "Read4KiBMs": 0.3305
+        },
+        {
+          "MetadataMs": 0.3191,
+          "Read4KiBMs": 0.2806
+        },
+        {
+          "MetadataMs": 0.366,
+          "Read4KiBMs": 0.3482
+        },
+        {
+          "MetadataMs": 0.3169,
+          "Read4KiBMs": 0.2825
+        },
+        {
+          "MetadataMs": 0.3152,
+          "Read4KiBMs": 0.2827
+        },
+        {
+          "MetadataMs": 0.3204,
+          "Read4KiBMs": 0.288
+        },
+        {
+          "MetadataMs": 0.3158,
+          "Read4KiBMs": 0.1766
+        },
+        {
+          "MetadataMs": 0.2861,
+          "Read4KiBMs": 0.2107
+        },
+        {
+          "MetadataMs": 0.3317,
+          "Read4KiBMs": 0.2842
+        },
+        {
+          "MetadataMs": 0.3673,
+          "Read4KiBMs": 0.2803
+        },
+        {
+          "MetadataMs": 0.2215,
+          "Read4KiBMs": 0.1951
+        },
+        {
+          "MetadataMs": 0.1809,
+          "Read4KiBMs": 0.1552
+        },
+        {
+          "MetadataMs": 0.3228,
+          "Read4KiBMs": 0.3886
+        },
+        {
+          "MetadataMs": 0.1891,
+          "Read4KiBMs": 0.1546
+        },
+        {
+          "MetadataMs": 0.32,
+          "Read4KiBMs": 0.4259
+        },
+        {
+          "MetadataMs": 0.3763,
+          "Read4KiBMs": 0.3259
+        },
+        {
+          "MetadataMs": 0.3265,
+          "Read4KiBMs": 0.3358
+        },
+        {
+          "MetadataMs": 0.3079,
+          "Read4KiBMs": 0.287
+        },
+        {
+          "MetadataMs": 0.3528,
+          "Read4KiBMs": 0.2601
+        },
+        {
+          "MetadataMs": 0.3458,
+          "Read4KiBMs": 0.2662
+        },
+        {
+          "MetadataMs": 0.4453,
+          "Read4KiBMs": 0.2418
+        },
+        {
+          "MetadataMs": 0.3653,
+          "Read4KiBMs": 0.2562
+        },
+        {
+          "MetadataMs": 0.3179,
+          "Read4KiBMs": 0.2672
+        },
+        {
+          "MetadataMs": 0.3342,
+          "Read4KiBMs": 0.2604
+        },
+        {
+          "MetadataMs": 0.3263,
+          "Read4KiBMs": 0.2678
+        },
+        {
+          "MetadataMs": 0.366,
+          "Read4KiBMs": 0.2579
+        },
+        {
+          "MetadataMs": 0.4159,
+          "Read4KiBMs": 0.2983
+        },
+        {
+          "MetadataMs": 0.3186,
+          "Read4KiBMs": 0.2724
+        },
+        {
+          "MetadataMs": 0.3211,
+          "Read4KiBMs": 0.2716
+        },
+        {
+          "MetadataMs": 0.3316,
+          "Read4KiBMs": 0.2555
+        },
+        {
+          "MetadataMs": 0.2042,
+          "Read4KiBMs": 0.1973
+        },
+        {
+          "MetadataMs": 0.2135,
+          "Read4KiBMs": 0.2142
+        },
+        {
+          "MetadataMs": 0.3719,
+          "Read4KiBMs": 0.269
+        },
+        {
+          "MetadataMs": 0.3595,
+          "Read4KiBMs": 0.3443
+        },
+        {
+          "MetadataMs": 0.2381,
+          "Read4KiBMs": 0.1887
+        },
+        {
+          "MetadataMs": 0.3331,
+          "Read4KiBMs": 0.2608
+        },
+        {
+          "MetadataMs": 0.3947,
+          "Read4KiBMs": 0.257
+        },
+        {
+          "MetadataMs": 0.3533,
+          "Read4KiBMs": 0.2896
+        },
+        {
+          "MetadataMs": 0.371,
+          "Read4KiBMs": 0.3263
+        },
+        {
+          "MetadataMs": 0.3276,
+          "Read4KiBMs": 0.2765
+        },
+        {
+          "MetadataMs": 0.3467,
+          "Read4KiBMs": 0.3356
+        },
+        {
+          "MetadataMs": 0.343,
+          "Read4KiBMs": 0.3025
+        },
+        {
+          "MetadataMs": 0.3693,
+          "Read4KiBMs": 0.3026
+        },
+        {
+          "MetadataMs": 0.1702,
+          "Read4KiBMs": 0.1538
+        },
+        {
+          "MetadataMs": 0.3234,
+          "Read4KiBMs": 0.2949
+        },
+        {
+          "MetadataMs": 0.3478,
+          "Read4KiBMs": 0.2795
+        },
+        {
+          "MetadataMs": 0.3652,
+          "Read4KiBMs": 0.3118
+        },
+        {
+          "MetadataMs": 0.1747,
+          "Read4KiBMs": 0.1573
+        },
+        {
+          "MetadataMs": 0.1917,
+          "Read4KiBMs": 0.1683
+        },
+        {
+          "MetadataMs": 0.3213,
+          "Read4KiBMs": 0.4018
+        },
+        {
+          "MetadataMs": 0.3359,
+          "Read4KiBMs": 0.3963
+        },
+        {
+          "MetadataMs": 0.3333,
+          "Read4KiBMs": 0.2769
+        },
+        {
+          "MetadataMs": 0.3584,
+          "Read4KiBMs": 0.3263
+        },
+        {
+          "MetadataMs": 0.3022,
+          "Read4KiBMs": 0.2936
+        },
+        {
+          "MetadataMs": 0.3675,
+          "Read4KiBMs": 0.3006
+        },
+        {
+          "MetadataMs": 0.3762,
+          "Read4KiBMs": 0.2943
+        },
+        {
+          "MetadataMs": 0.1927,
+          "Read4KiBMs": 0.2035
+        },
+        {
+          "MetadataMs": 0.3475,
+          "Read4KiBMs": 0.3611
+        },
+        {
+          "MetadataMs": 0.3949,
+          "Read4KiBMs": 0.3165
+        },
+        {
+          "MetadataMs": 0.3413,
+          "Read4KiBMs": 0.3125
+        },
+        {
+          "MetadataMs": 0.1714,
+          "Read4KiBMs": 0.1568
+        },
+        {
+          "MetadataMs": 0.1918,
+          "Read4KiBMs": 0.1678
+        },
+        {
+          "MetadataMs": 0.3973,
+          "Read4KiBMs": 0.3238
+        },
+        {
+          "MetadataMs": 0.1996,
+          "Read4KiBMs": 0.1703
+        },
+        {
+          "MetadataMs": 0.3091,
+          "Read4KiBMs": 0.2878
+        },
+        {
+          "MetadataMs": 0.3584,
+          "Read4KiBMs": 0.3105
+        },
+        {
+          "MetadataMs": 0.3144,
+          "Read4KiBMs": 0.2824
+        },
+        {
+          "MetadataMs": 0.3279,
+          "Read4KiBMs": 0.298
+        },
+        {
+          "MetadataMs": 0.3235,
+          "Read4KiBMs": 0.2932
+        },
+        {
+          "MetadataMs": 0.3466,
+          "Read4KiBMs": 0.3071
+        },
+        {
+          "MetadataMs": 0.3399,
+          "Read4KiBMs": 0.281
+        },
+        {
+          "MetadataMs": 0.1899,
+          "Read4KiBMs": 0.1917
+        },
+        {
+          "MetadataMs": 0.3561,
+          "Read4KiBMs": 0.2935
+        },
+        {
+          "MetadataMs": 0.3578,
+          "Read4KiBMs": 0.3036
+        },
+        {
+          "MetadataMs": 0.3814,
+          "Read4KiBMs": 0.2904
+        },
+        {
+          "MetadataMs": 0.3724,
+          "Read4KiBMs": 0.308
+        },
+        {
+          "MetadataMs": 0.1597,
+          "Read4KiBMs": 0.1638
+        },
+        {
+          "MetadataMs": 0.249,
+          "Read4KiBMs": 0.2922
+        },
+        {
+          "MetadataMs": 0.3212,
+          "Read4KiBMs": 0.2894
+        },
+        {
+          "MetadataMs": 0.2637,
+          "Read4KiBMs": 0.3294
+        },
+        {
+          "MetadataMs": 0.3067,
+          "Read4KiBMs": 0.2903
+        },
+        {
+          "MetadataMs": 0.3079,
+          "Read4KiBMs": 0.2858
+        },
+        {
+          "MetadataMs": 0.3176,
+          "Read4KiBMs": 0.2858
+        },
+        {
+          "MetadataMs": 0.3301,
+          "Read4KiBMs": 0.288
+        },
+        {
+          "MetadataMs": 0.4137,
+          "Read4KiBMs": 0.3017
+        },
+        {
+          "MetadataMs": 0.339,
+          "Read4KiBMs": 0.2798
+        },
+        {
+          "MetadataMs": 0.3606,
+          "Read4KiBMs": 0.4472
+        },
+        {
+          "MetadataMs": 0.3224,
+          "Read4KiBMs": 0.3435
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.443
+        },
+        {
+          "MetadataMs": 0.3445,
+          "Read4KiBMs": 0.4425
+        },
+        {
+          "MetadataMs": 0.3067,
+          "Read4KiBMs": 0.2883
+        },
+        {
+          "MetadataMs": 0.3364,
+          "Read4KiBMs": 0.2868
+        },
+        {
+          "MetadataMs": 0.3184,
+          "Read4KiBMs": 0.3124
+        }
+      ],
+      "dispatcherLagSamplesMs": [
+        12.909000000000006,
+        14.016099999999994,
+        13.225499999999982,
+        14.112400000000008,
+        0,
+        14.010800000000017,
+        13.911299999999983,
+        14.165800000000047,
+        12.866799999999898,
+        14.063400000000001,
+        13.685300000000097,
+        13.960100000000011,
+        13.949299999999994,
+        14.018899999999917,
+        12.98440000000005,
+        13.989499999999907,
+        0,
+        13.181500000000142,
+        12.843699999999899,
+        13.885899999999992,
+        14.272699999999986,
+        12.570500000000038,
+        13.94990000000007,
+        14.188699999999926,
+        12.801099999999906,
+        14.3275000000001,
+        12.766900000000078,
+        13.959899999999834,
+        13.963900000000194,
+        13.040599999999813,
+        14.094300000000203,
+        0,
+        13.954000000000178,
+        14.217599999999948,
+        13.802000000000135,
+        14.196500000000015,
+        13.942000000000007,
+        7.511199999999917,
+        19.454600000000028,
+        13.652799999999843,
+        13.897399999999834,
+        13.060699999999997,
+        13.482600000000275,
+        14.355199999999968,
+        13.866599999999835,
+        12.930100000000039,
+        11.19990000000007,
+        11.879300000000057,
+        12.95069999999987,
+        14.239599999999882,
+        13.886200000000372,
+        14.087199999999939,
+        13.786299999999756,
+        13.043500000000222,
+        13.719499999999698,
+        11.996900000000096,
+        13.963200000000143,
+        13.121200000000044,
+        12.978599999999915,
+        13.92639999999983,
+        13.689200000000255,
+        11.912800000000061,
+        10.93730000000005,
+        14.20679999999993,
+        13.88070000000016,
+        13.228000000000065,
+        13.130400000000009,
+        0,
+        14.0641999999998,
+        13.483100000000377,
+        14.000900000000001,
+        14.29109999999946,
+        13.85360000000037,
+        12.989900000000489,
+        14.08429999999953,
+        13.251500000000306,
+        13.261700000000019,
+        12.61830000000009,
+        13.255099999999402,
+        13.037900000000263,
+        13.903800000000047,
+        0,
+        13.932199999999284,
+        13.96600000000035,
+        13.889299999999821,
+        11.650800000000345,
+        12.881400000000212,
+        12.054299999999785,
+        13.987199999999575,
+        10.50630000000001,
+        11.665899999999965,
+        10.981499999999869,
+        13.162800000000061
+      ]
+    },
+    {
+      "trial": 2,
+      "mode": "repeated_full_project_stress",
+      "sampleCount": 300,
+      "externalProcessPriority": "Normal",
+      "elapsedMs": 5913.4059,
+      "metadataP50Ms": 0.3252,
+      "metadataP95Ms": 0.3933,
+      "metadataMaxMs": 0.5923,
+      "read4KiBP50Ms": 0.2702,
+      "read4KiBP95Ms": 0.3558,
+      "read4KiBMaxMs": 0.4754,
+      "appCpuMs": 1109.375,
+      "appCpuPercentAllProcessors": 1.1725211945961633,
+      "externalProbeCpuMs": 1437.5,
+      "privateBeforeBytes": 110952448,
+      "privateAfterBytes": 107720704,
+      "dispatcherLagP95Ms": 14.284300000000258,
+      "dispatcherLagMaxMs": 23.15029999999979,
+      "dispatcherSamples": 93,
+      "progressNotifications": 11,
+      "cumulativeCompletedVisitedBefore": 6002,
+      "cumulativeCompletedVisitedAfter": 36012,
+      "completedScansDuringProbe": 5,
+      "completedScansSinceStressStart": 6,
+      "stressLoopStartedBeforeGo": true,
+      "stressLoopRunningAtProbeEnd": true,
+      "stressElapsedMsAtProbeEnd": 6787.299,
+      "msSinceLatestCompletedScan": 899.5942,
+      "latestScanState": "Calculating",
+      "samples": [
+        {
+          "MetadataMs": 0.2381,
+          "Read4KiBMs": 0.2073
+        },
+        {
+          "MetadataMs": 0.3366,
+          "Read4KiBMs": 0.2997
+        },
+        {
+          "MetadataMs": 0.2988,
+          "Read4KiBMs": 0.2944
+        },
+        {
+          "MetadataMs": 0.3283,
+          "Read4KiBMs": 0.2905
+        },
+        {
+          "MetadataMs": 0.3047,
+          "Read4KiBMs": 0.2554
+        },
+        {
+          "MetadataMs": 0.2962,
+          "Read4KiBMs": 0.2005
+        },
+        {
+          "MetadataMs": 0.2915,
+          "Read4KiBMs": 0.2702
+        },
+        {
+          "MetadataMs": 0.2004,
+          "Read4KiBMs": 0.1523
+        },
+        {
+          "MetadataMs": 0.377,
+          "Read4KiBMs": 0.2249
+        },
+        {
+          "MetadataMs": 0.4001,
+          "Read4KiBMs": 0.2305
+        },
+        {
+          "MetadataMs": 0.3379,
+          "Read4KiBMs": 0.2473
+        },
+        {
+          "MetadataMs": 0.3406,
+          "Read4KiBMs": 0.2529
+        },
+        {
+          "MetadataMs": 0.3178,
+          "Read4KiBMs": 0.2649
+        },
+        {
+          "MetadataMs": 0.2261,
+          "Read4KiBMs": 0.1409
+        },
+        {
+          "MetadataMs": 0.3029,
+          "Read4KiBMs": 0.2708
+        },
+        {
+          "MetadataMs": 0.1834,
+          "Read4KiBMs": 0.1906
+        },
+        {
+          "MetadataMs": 0.2901,
+          "Read4KiBMs": 0.2688
+        },
+        {
+          "MetadataMs": 0.3583,
+          "Read4KiBMs": 0.3065
+        },
+        {
+          "MetadataMs": 0.31,
+          "Read4KiBMs": 0.2796
+        },
+        {
+          "MetadataMs": 0.329,
+          "Read4KiBMs": 0.2851
+        },
+        {
+          "MetadataMs": 0.1652,
+          "Read4KiBMs": 0.1855
+        },
+        {
+          "MetadataMs": 0.3253,
+          "Read4KiBMs": 0.1843
+        },
+        {
+          "MetadataMs": 0.358,
+          "Read4KiBMs": 0.2145
+        },
+        {
+          "MetadataMs": 0.3029,
+          "Read4KiBMs": 0.2913
+        },
+        {
+          "MetadataMs": 0.3272,
+          "Read4KiBMs": 0.2474
+        },
+        {
+          "MetadataMs": 0.2035,
+          "Read4KiBMs": 0.1656
+        },
+        {
+          "MetadataMs": 0.3186,
+          "Read4KiBMs": 0.2346
+        },
+        {
+          "MetadataMs": 0.32,
+          "Read4KiBMs": 0.2351
+        },
+        {
+          "MetadataMs": 0.2001,
+          "Read4KiBMs": 0.1639
+        },
+        {
+          "MetadataMs": 0.386,
+          "Read4KiBMs": 0.2039
+        },
+        {
+          "MetadataMs": 0.5402,
+          "Read4KiBMs": 0.1882
+        },
+        {
+          "MetadataMs": 0.3357,
+          "Read4KiBMs": 0.1947
+        },
+        {
+          "MetadataMs": 0.3099,
+          "Read4KiBMs": 0.2269
+        },
+        {
+          "MetadataMs": 0.3375,
+          "Read4KiBMs": 0.2111
+        },
+        {
+          "MetadataMs": 0.3258,
+          "Read4KiBMs": 0.2117
+        },
+        {
+          "MetadataMs": 0.312,
+          "Read4KiBMs": 0.2297
+        },
+        {
+          "MetadataMs": 0.3738,
+          "Read4KiBMs": 0.2612
+        },
+        {
+          "MetadataMs": 0.3326,
+          "Read4KiBMs": 0.2133
+        },
+        {
+          "MetadataMs": 0.3948,
+          "Read4KiBMs": 0.2232
+        },
+        {
+          "MetadataMs": 0.3121,
+          "Read4KiBMs": 0.2108
+        },
+        {
+          "MetadataMs": 0.4277,
+          "Read4KiBMs": 0.2003
+        },
+        {
+          "MetadataMs": 0.3001,
+          "Read4KiBMs": 0.2031
+        },
+        {
+          "MetadataMs": 0.3682,
+          "Read4KiBMs": 0.1881
+        },
+        {
+          "MetadataMs": 0.3503,
+          "Read4KiBMs": 0.1966
+        },
+        {
+          "MetadataMs": 0.1721,
+          "Read4KiBMs": 0.1729
+        },
+        {
+          "MetadataMs": 0.3511,
+          "Read4KiBMs": 0.1788
+        },
+        {
+          "MetadataMs": 0.1609,
+          "Read4KiBMs": 0.1516
+        },
+        {
+          "MetadataMs": 0.3235,
+          "Read4KiBMs": 0.2019
+        },
+        {
+          "MetadataMs": 0.3526,
+          "Read4KiBMs": 0.1943
+        },
+        {
+          "MetadataMs": 0.3135,
+          "Read4KiBMs": 0.2071
+        },
+        {
+          "MetadataMs": 0.3141,
+          "Read4KiBMs": 0.2019
+        },
+        {
+          "MetadataMs": 0.3631,
+          "Read4KiBMs": 0.1924
+        },
+        {
+          "MetadataMs": 0.3778,
+          "Read4KiBMs": 0.2298
+        },
+        {
+          "MetadataMs": 0.3745,
+          "Read4KiBMs": 0.1908
+        },
+        {
+          "MetadataMs": 0.3647,
+          "Read4KiBMs": 0.1908
+        },
+        {
+          "MetadataMs": 0.3537,
+          "Read4KiBMs": 0.2512
+        },
+        {
+          "MetadataMs": 0.4167,
+          "Read4KiBMs": 0.1861
+        },
+        {
+          "MetadataMs": 0.2178,
+          "Read4KiBMs": 0.2651
+        },
+        {
+          "MetadataMs": 0.3407,
+          "Read4KiBMs": 0.3054
+        },
+        {
+          "MetadataMs": 0.3585,
+          "Read4KiBMs": 0.2972
+        },
+        {
+          "MetadataMs": 0.3905,
+          "Read4KiBMs": 0.3287
+        },
+        {
+          "MetadataMs": 0.3836,
+          "Read4KiBMs": 0.3197
+        },
+        {
+          "MetadataMs": 0.3529,
+          "Read4KiBMs": 0.3025
+        },
+        {
+          "MetadataMs": 0.1861,
+          "Read4KiBMs": 0.1609
+        },
+        {
+          "MetadataMs": 0.3139,
+          "Read4KiBMs": 0.29
+        },
+        {
+          "MetadataMs": 0.3211,
+          "Read4KiBMs": 0.2766
+        },
+        {
+          "MetadataMs": 0.1786,
+          "Read4KiBMs": 0.1525
+        },
+        {
+          "MetadataMs": 0.3354,
+          "Read4KiBMs": 0.3081
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.2835
+        },
+        {
+          "MetadataMs": 0.3662,
+          "Read4KiBMs": 0.3742
+        },
+        {
+          "MetadataMs": 0.3539,
+          "Read4KiBMs": 0.1791
+        },
+        {
+          "MetadataMs": 0.3191,
+          "Read4KiBMs": 0.2937
+        },
+        {
+          "MetadataMs": 0.247,
+          "Read4KiBMs": 0.2856
+        },
+        {
+          "MetadataMs": 0.3634,
+          "Read4KiBMs": 0.3437
+        },
+        {
+          "MetadataMs": 0.3472,
+          "Read4KiBMs": 0.2845
+        },
+        {
+          "MetadataMs": 0.3107,
+          "Read4KiBMs": 0.2932
+        },
+        {
+          "MetadataMs": 0.3554,
+          "Read4KiBMs": 0.3007
+        },
+        {
+          "MetadataMs": 0.3725,
+          "Read4KiBMs": 0.3043
+        },
+        {
+          "MetadataMs": 0.2861,
+          "Read4KiBMs": 0.2722
+        },
+        {
+          "MetadataMs": 0.1639,
+          "Read4KiBMs": 0.1501
+        },
+        {
+          "MetadataMs": 0.3543,
+          "Read4KiBMs": 0.2874
+        },
+        {
+          "MetadataMs": 0.3665,
+          "Read4KiBMs": 0.3287
+        },
+        {
+          "MetadataMs": 0.3238,
+          "Read4KiBMs": 0.3141
+        },
+        {
+          "MetadataMs": 0.3182,
+          "Read4KiBMs": 0.2815
+        },
+        {
+          "MetadataMs": 0.3204,
+          "Read4KiBMs": 0.3052
+        },
+        {
+          "MetadataMs": 0.3242,
+          "Read4KiBMs": 0.2829
+        },
+        {
+          "MetadataMs": 0.3292,
+          "Read4KiBMs": 0.2848
+        },
+        {
+          "MetadataMs": 0.3122,
+          "Read4KiBMs": 0.2925
+        },
+        {
+          "MetadataMs": 0.3741,
+          "Read4KiBMs": 0.3058
+        },
+        {
+          "MetadataMs": 0.4022,
+          "Read4KiBMs": 0.3558
+        },
+        {
+          "MetadataMs": 0.327,
+          "Read4KiBMs": 0.2941
+        },
+        {
+          "MetadataMs": 0.3395,
+          "Read4KiBMs": 0.2808
+        },
+        {
+          "MetadataMs": 0.2529,
+          "Read4KiBMs": 0.286
+        },
+        {
+          "MetadataMs": 0.3168,
+          "Read4KiBMs": 0.2881
+        },
+        {
+          "MetadataMs": 0.3709,
+          "Read4KiBMs": 0.3118
+        },
+        {
+          "MetadataMs": 0.2969,
+          "Read4KiBMs": 0.1989
+        },
+        {
+          "MetadataMs": 0.3829,
+          "Read4KiBMs": 0.3494
+        },
+        {
+          "MetadataMs": 0.2725,
+          "Read4KiBMs": 0.3171
+        },
+        {
+          "MetadataMs": 0.3049,
+          "Read4KiBMs": 0.2893
+        },
+        {
+          "MetadataMs": 0.3297,
+          "Read4KiBMs": 0.2856
+        },
+        {
+          "MetadataMs": 0.3363,
+          "Read4KiBMs": 0.2937
+        },
+        {
+          "MetadataMs": 0.2128,
+          "Read4KiBMs": 0.1624
+        },
+        {
+          "MetadataMs": 0.4032,
+          "Read4KiBMs": 0.3175
+        },
+        {
+          "MetadataMs": 0.3562,
+          "Read4KiBMs": 0.2917
+        },
+        {
+          "MetadataMs": 0.2745,
+          "Read4KiBMs": 0.1563
+        },
+        {
+          "MetadataMs": 0.2218,
+          "Read4KiBMs": 0.2129
+        },
+        {
+          "MetadataMs": 0.2924,
+          "Read4KiBMs": 0.1496
+        },
+        {
+          "MetadataMs": 0.3182,
+          "Read4KiBMs": 0.3031
+        },
+        {
+          "MetadataMs": 0.3256,
+          "Read4KiBMs": 0.2878
+        },
+        {
+          "MetadataMs": 0.3597,
+          "Read4KiBMs": 0.2902
+        },
+        {
+          "MetadataMs": 0.2645,
+          "Read4KiBMs": 0.2964
+        },
+        {
+          "MetadataMs": 0.2339,
+          "Read4KiBMs": 0.4081
+        },
+        {
+          "MetadataMs": 0.2093,
+          "Read4KiBMs": 0.1482
+        },
+        {
+          "MetadataMs": 0.3933,
+          "Read4KiBMs": 0.3724
+        },
+        {
+          "MetadataMs": 0.164,
+          "Read4KiBMs": 0.1533
+        },
+        {
+          "MetadataMs": 0.3598,
+          "Read4KiBMs": 0.3186
+        },
+        {
+          "MetadataMs": 0.2814,
+          "Read4KiBMs": 0.1953
+        },
+        {
+          "MetadataMs": 0.3442,
+          "Read4KiBMs": 0.3111
+        },
+        {
+          "MetadataMs": 0.2901,
+          "Read4KiBMs": 0.2223
+        },
+        {
+          "MetadataMs": 0.3109,
+          "Read4KiBMs": 0.2945
+        },
+        {
+          "MetadataMs": 0.3933,
+          "Read4KiBMs": 0.3106
+        },
+        {
+          "MetadataMs": 0.3263,
+          "Read4KiBMs": 0.2862
+        },
+        {
+          "MetadataMs": 0.3185,
+          "Read4KiBMs": 0.3086
+        },
+        {
+          "MetadataMs": 0.2802,
+          "Read4KiBMs": 0.1762
+        },
+        {
+          "MetadataMs": 0.3467,
+          "Read4KiBMs": 0.2949
+        },
+        {
+          "MetadataMs": 0.2481,
+          "Read4KiBMs": 0.2211
+        },
+        {
+          "MetadataMs": 0.3684,
+          "Read4KiBMs": 0.3116
+        },
+        {
+          "MetadataMs": 0.1919,
+          "Read4KiBMs": 0.1506
+        },
+        {
+          "MetadataMs": 0.4266,
+          "Read4KiBMs": 0.3276
+        },
+        {
+          "MetadataMs": 0.1754,
+          "Read4KiBMs": 0.1684
+        },
+        {
+          "MetadataMs": 0.3796,
+          "Read4KiBMs": 0.3087
+        },
+        {
+          "MetadataMs": 0.1858,
+          "Read4KiBMs": 0.1588
+        },
+        {
+          "MetadataMs": 0.1731,
+          "Read4KiBMs": 0.3717
+        },
+        {
+          "MetadataMs": 0.3422,
+          "Read4KiBMs": 0.3002
+        },
+        {
+          "MetadataMs": 0.3721,
+          "Read4KiBMs": 0.2961
+        },
+        {
+          "MetadataMs": 0.32,
+          "Read4KiBMs": 0.4754
+        },
+        {
+          "MetadataMs": 0.1933,
+          "Read4KiBMs": 0.1702
+        },
+        {
+          "MetadataMs": 0.1795,
+          "Read4KiBMs": 0.1592
+        },
+        {
+          "MetadataMs": 0.1933,
+          "Read4KiBMs": 0.277
+        },
+        {
+          "MetadataMs": 0.3678,
+          "Read4KiBMs": 0.2911
+        },
+        {
+          "MetadataMs": 0.3266,
+          "Read4KiBMs": 0.4034
+        },
+        {
+          "MetadataMs": 0.3605,
+          "Read4KiBMs": 0.3119
+        },
+        {
+          "MetadataMs": 0.3549,
+          "Read4KiBMs": 0.3215
+        },
+        {
+          "MetadataMs": 0.3223,
+          "Read4KiBMs": 0.4166
+        },
+        {
+          "MetadataMs": 0.2045,
+          "Read4KiBMs": 0.1655
+        },
+        {
+          "MetadataMs": 0.3092,
+          "Read4KiBMs": 0.2837
+        },
+        {
+          "MetadataMs": 0.351,
+          "Read4KiBMs": 0.4678
+        },
+        {
+          "MetadataMs": 0.3104,
+          "Read4KiBMs": 0.2857
+        },
+        {
+          "MetadataMs": 0.1929,
+          "Read4KiBMs": 0.1746
+        },
+        {
+          "MetadataMs": 0.3138,
+          "Read4KiBMs": 0.2855
+        },
+        {
+          "MetadataMs": 0.1739,
+          "Read4KiBMs": 0.2589
+        },
+        {
+          "MetadataMs": 0.3407,
+          "Read4KiBMs": 0.2844
+        },
+        {
+          "MetadataMs": 0.3137,
+          "Read4KiBMs": 0.2819
+        },
+        {
+          "MetadataMs": 0.15,
+          "Read4KiBMs": 0.1741
+        },
+        {
+          "MetadataMs": 0.1844,
+          "Read4KiBMs": 0.1569
+        },
+        {
+          "MetadataMs": 0.1755,
+          "Read4KiBMs": 0.1449
+        },
+        {
+          "MetadataMs": 0.2743,
+          "Read4KiBMs": 0.1591
+        },
+        {
+          "MetadataMs": 0.1898,
+          "Read4KiBMs": 0.173
+        },
+        {
+          "MetadataMs": 0.1688,
+          "Read4KiBMs": 0.1507
+        },
+        {
+          "MetadataMs": 0.3232,
+          "Read4KiBMs": 0.2805
+        },
+        {
+          "MetadataMs": 0.3229,
+          "Read4KiBMs": 0.282
+        },
+        {
+          "MetadataMs": 0.3617,
+          "Read4KiBMs": 0.2282
+        },
+        {
+          "MetadataMs": 0.3111,
+          "Read4KiBMs": 0.1611
+        },
+        {
+          "MetadataMs": 0.3317,
+          "Read4KiBMs": 0.1514
+        },
+        {
+          "MetadataMs": 0.3253,
+          "Read4KiBMs": 0.1615
+        },
+        {
+          "MetadataMs": 0.3712,
+          "Read4KiBMs": 0.1553
+        },
+        {
+          "MetadataMs": 0.3403,
+          "Read4KiBMs": 0.1485
+        },
+        {
+          "MetadataMs": 0.2369,
+          "Read4KiBMs": 0.1878
+        },
+        {
+          "MetadataMs": 0.1833,
+          "Read4KiBMs": 0.1722
+        },
+        {
+          "MetadataMs": 0.1894,
+          "Read4KiBMs": 0.168
+        },
+        {
+          "MetadataMs": 0.3302,
+          "Read4KiBMs": 0.2053
+        },
+        {
+          "MetadataMs": 0.3148,
+          "Read4KiBMs": 0.2105
+        },
+        {
+          "MetadataMs": 0.1989,
+          "Read4KiBMs": 0.171
+        },
+        {
+          "MetadataMs": 0.1736,
+          "Read4KiBMs": 0.1574
+        },
+        {
+          "MetadataMs": 0.2463,
+          "Read4KiBMs": 0.2014
+        },
+        {
+          "MetadataMs": 0.1873,
+          "Read4KiBMs": 0.1573
+        },
+        {
+          "MetadataMs": 0.1726,
+          "Read4KiBMs": 0.1689
+        },
+        {
+          "MetadataMs": 0.3698,
+          "Read4KiBMs": 0.2651
+        },
+        {
+          "MetadataMs": 0.1863,
+          "Read4KiBMs": 0.1984
+        },
+        {
+          "MetadataMs": 0.3374,
+          "Read4KiBMs": 0.1797
+        },
+        {
+          "MetadataMs": 0.3701,
+          "Read4KiBMs": 0.2461
+        },
+        {
+          "MetadataMs": 0.2186,
+          "Read4KiBMs": 0.2172
+        },
+        {
+          "MetadataMs": 0.1965,
+          "Read4KiBMs": 0.1524
+        },
+        {
+          "MetadataMs": 0.1902,
+          "Read4KiBMs": 0.151
+        },
+        {
+          "MetadataMs": 0.3312,
+          "Read4KiBMs": 0.2832
+        },
+        {
+          "MetadataMs": 0.1952,
+          "Read4KiBMs": 0.1559
+        },
+        {
+          "MetadataMs": 0.3718,
+          "Read4KiBMs": 0.3042
+        },
+        {
+          "MetadataMs": 0.1885,
+          "Read4KiBMs": 0.1506
+        },
+        {
+          "MetadataMs": 0.3748,
+          "Read4KiBMs": 0.3068
+        },
+        {
+          "MetadataMs": 0.3242,
+          "Read4KiBMs": 0.2869
+        },
+        {
+          "MetadataMs": 0.3633,
+          "Read4KiBMs": 0.323
+        },
+        {
+          "MetadataMs": 0.1847,
+          "Read4KiBMs": 0.1618
+        },
+        {
+          "MetadataMs": 0.2014,
+          "Read4KiBMs": 0.1655
+        },
+        {
+          "MetadataMs": 0.1722,
+          "Read4KiBMs": 0.1438
+        },
+        {
+          "MetadataMs": 0.3062,
+          "Read4KiBMs": 0.3549
+        },
+        {
+          "MetadataMs": 0.3191,
+          "Read4KiBMs": 0.279
+        },
+        {
+          "MetadataMs": 0.1959,
+          "Read4KiBMs": 0.1478
+        },
+        {
+          "MetadataMs": 0.3535,
+          "Read4KiBMs": 0.3264
+        },
+        {
+          "MetadataMs": 0.3341,
+          "Read4KiBMs": 0.2801
+        },
+        {
+          "MetadataMs": 0.3297,
+          "Read4KiBMs": 0.2834
+        },
+        {
+          "MetadataMs": 0.3222,
+          "Read4KiBMs": 0.2903
+        },
+        {
+          "MetadataMs": 0.3335,
+          "Read4KiBMs": 0.2872
+        },
+        {
+          "MetadataMs": 0.3531,
+          "Read4KiBMs": 0.3189
+        },
+        {
+          "MetadataMs": 0.3796,
+          "Read4KiBMs": 0.3095
+        },
+        {
+          "MetadataMs": 0.1847,
+          "Read4KiBMs": 0.1605
+        },
+        {
+          "MetadataMs": 0.3502,
+          "Read4KiBMs": 0.2862
+        },
+        {
+          "MetadataMs": 0.18,
+          "Read4KiBMs": 0.1528
+        },
+        {
+          "MetadataMs": 0.3169,
+          "Read4KiBMs": 0.3977
+        },
+        {
+          "MetadataMs": 0.1746,
+          "Read4KiBMs": 0.1975
+        },
+        {
+          "MetadataMs": 0.3194,
+          "Read4KiBMs": 0.417
+        },
+        {
+          "MetadataMs": 0.3259,
+          "Read4KiBMs": 0.2909
+        },
+        {
+          "MetadataMs": 0.3544,
+          "Read4KiBMs": 0.4479
+        },
+        {
+          "MetadataMs": 0.3308,
+          "Read4KiBMs": 0.2881
+        },
+        {
+          "MetadataMs": 0.5923,
+          "Read4KiBMs": 0.2696
+        },
+        {
+          "MetadataMs": 0.3471,
+          "Read4KiBMs": 0.2925
+        },
+        {
+          "MetadataMs": 0.3546,
+          "Read4KiBMs": 0.308
+        },
+        {
+          "MetadataMs": 0.3949,
+          "Read4KiBMs": 0.2851
+        },
+        {
+          "MetadataMs": 0.3549,
+          "Read4KiBMs": 0.3008
+        },
+        {
+          "MetadataMs": 0.4044,
+          "Read4KiBMs": 0.3044
+        },
+        {
+          "MetadataMs": 0.3236,
+          "Read4KiBMs": 0.2871
+        },
+        {
+          "MetadataMs": 0.3602,
+          "Read4KiBMs": 0.3078
+        },
+        {
+          "MetadataMs": 0.3171,
+          "Read4KiBMs": 0.2848
+        },
+        {
+          "MetadataMs": 0.3238,
+          "Read4KiBMs": 0.3063
+        },
+        {
+          "MetadataMs": 0.316,
+          "Read4KiBMs": 0.2821
+        },
+        {
+          "MetadataMs": 0.3696,
+          "Read4KiBMs": 0.2995
+        },
+        {
+          "MetadataMs": 0.3105,
+          "Read4KiBMs": 0.2816
+        },
+        {
+          "MetadataMs": 0.3228,
+          "Read4KiBMs": 0.2882
+        },
+        {
+          "MetadataMs": 0.3709,
+          "Read4KiBMs": 0.3209
+        },
+        {
+          "MetadataMs": 0.3175,
+          "Read4KiBMs": 0.2841
+        },
+        {
+          "MetadataMs": 0.3098,
+          "Read4KiBMs": 0.2762
+        },
+        {
+          "MetadataMs": 0.3278,
+          "Read4KiBMs": 0.2927
+        },
+        {
+          "MetadataMs": 0.342,
+          "Read4KiBMs": 0.2938
+        },
+        {
+          "MetadataMs": 0.2825,
+          "Read4KiBMs": 0.2035
+        },
+        {
+          "MetadataMs": 0.3271,
+          "Read4KiBMs": 0.2976
+        },
+        {
+          "MetadataMs": 0.3223,
+          "Read4KiBMs": 0.2894
+        },
+        {
+          "MetadataMs": 0.3488,
+          "Read4KiBMs": 0.2892
+        },
+        {
+          "MetadataMs": 0.3106,
+          "Read4KiBMs": 0.3954
+        },
+        {
+          "MetadataMs": 0.3621,
+          "Read4KiBMs": 0.2921
+        },
+        {
+          "MetadataMs": 0.3749,
+          "Read4KiBMs": 0.3025
+        },
+        {
+          "MetadataMs": 0.3204,
+          "Read4KiBMs": 0.4258
+        },
+        {
+          "MetadataMs": 0.3267,
+          "Read4KiBMs": 0.299
+        },
+        {
+          "MetadataMs": 0.3749,
+          "Read4KiBMs": 0.3206
+        },
+        {
+          "MetadataMs": 0.3272,
+          "Read4KiBMs": 0.2857
+        },
+        {
+          "MetadataMs": 0.3202,
+          "Read4KiBMs": 0.3021
+        },
+        {
+          "MetadataMs": 0.348,
+          "Read4KiBMs": 0.2922
+        },
+        {
+          "MetadataMs": 0.3452,
+          "Read4KiBMs": 0.4341
+        },
+        {
+          "MetadataMs": 0.3304,
+          "Read4KiBMs": 0.285
+        },
+        {
+          "MetadataMs": 0.336,
+          "Read4KiBMs": 0.2794
+        },
+        {
+          "MetadataMs": 0.3546,
+          "Read4KiBMs": 0.3329
+        },
+        {
+          "MetadataMs": 0.319,
+          "Read4KiBMs": 0.2902
+        },
+        {
+          "MetadataMs": 0.419,
+          "Read4KiBMs": 0.4576
+        },
+        {
+          "MetadataMs": 0.3288,
+          "Read4KiBMs": 0.2835
+        },
+        {
+          "MetadataMs": 0.3616,
+          "Read4KiBMs": 0.3007
+        },
+        {
+          "MetadataMs": 0.3498,
+          "Read4KiBMs": 0.3525
+        },
+        {
+          "MetadataMs": 0.3094,
+          "Read4KiBMs": 0.2868
+        },
+        {
+          "MetadataMs": 0.3817,
+          "Read4KiBMs": 0.3041
+        },
+        {
+          "MetadataMs": 0.3478,
+          "Read4KiBMs": 0.3038
+        },
+        {
+          "MetadataMs": 0.1835,
+          "Read4KiBMs": 0.1496
+        },
+        {
+          "MetadataMs": 0.1885,
+          "Read4KiBMs": 0.2326
+        },
+        {
+          "MetadataMs": 0.3732,
+          "Read4KiBMs": 0.3102
+        },
+        {
+          "MetadataMs": 0.304,
+          "Read4KiBMs": 0.2974
+        },
+        {
+          "MetadataMs": 0.1763,
+          "Read4KiBMs": 0.1609
+        },
+        {
+          "MetadataMs": 0.3252,
+          "Read4KiBMs": 0.2284
+        },
+        {
+          "MetadataMs": 0.3247,
+          "Read4KiBMs": 0.309
+        },
+        {
+          "MetadataMs": 0.3469,
+          "Read4KiBMs": 0.2183
+        },
+        {
+          "MetadataMs": 0.3507,
+          "Read4KiBMs": 0.2264
+        },
+        {
+          "MetadataMs": 0.3261,
+          "Read4KiBMs": 0.2354
+        },
+        {
+          "MetadataMs": 0.375,
+          "Read4KiBMs": 0.2414
+        },
+        {
+          "MetadataMs": 0.3765,
+          "Read4KiBMs": 0.2341
+        },
+        {
+          "MetadataMs": 0.3353,
+          "Read4KiBMs": 0.2201
+        },
+        {
+          "MetadataMs": 0.3129,
+          "Read4KiBMs": 0.2261
+        },
+        {
+          "MetadataMs": 0.3173,
+          "Read4KiBMs": 0.2453
+        },
+        {
+          "MetadataMs": 0.3364,
+          "Read4KiBMs": 0.2166
+        },
+        {
+          "MetadataMs": 0.3222,
+          "Read4KiBMs": 0.2273
+        },
+        {
+          "MetadataMs": 0.3164,
+          "Read4KiBMs": 0.2473
+        },
+        {
+          "MetadataMs": 0.3727,
+          "Read4KiBMs": 0.2241
+        },
+        {
+          "MetadataMs": 0.3192,
+          "Read4KiBMs": 0.241
+        },
+        {
+          "MetadataMs": 0.3948,
+          "Read4KiBMs": 0.2246
+        },
+        {
+          "MetadataMs": 0.3175,
+          "Read4KiBMs": 0.2401
+        },
+        {
+          "MetadataMs": 0.3827,
+          "Read4KiBMs": 0.2245
+        },
+        {
+          "MetadataMs": 0.3872,
+          "Read4KiBMs": 0.2145
+        },
+        {
+          "MetadataMs": 0.1776,
+          "Read4KiBMs": 0.1563
+        },
+        {
+          "MetadataMs": 0.3455,
+          "Read4KiBMs": 0.3147
+        },
+        {
+          "MetadataMs": 0.3622,
+          "Read4KiBMs": 0.2057
+        },
+        {
+          "MetadataMs": 0.3214,
+          "Read4KiBMs": 0.2931
+        },
+        {
+          "MetadataMs": 0.3728,
+          "Read4KiBMs": 0.2189
+        },
+        {
+          "MetadataMs": 0.3581,
+          "Read4KiBMs": 0.3003
+        },
+        {
+          "MetadataMs": 0.3942,
+          "Read4KiBMs": 0.2122
+        },
+        {
+          "MetadataMs": 0.3304,
+          "Read4KiBMs": 0.1795
+        },
+        {
+          "MetadataMs": 0.3619,
+          "Read4KiBMs": 0.2367
+        },
+        {
+          "MetadataMs": 0.2995,
+          "Read4KiBMs": 0.2522
+        },
+        {
+          "MetadataMs": 0.3605,
+          "Read4KiBMs": 0.2278
+        },
+        {
+          "MetadataMs": 0.327,
+          "Read4KiBMs": 0.2436
+        },
+        {
+          "MetadataMs": 0.3122,
+          "Read4KiBMs": 0.2493
+        },
+        {
+          "MetadataMs": 0.2075,
+          "Read4KiBMs": 0.1825
+        },
+        {
+          "MetadataMs": 0.3574,
+          "Read4KiBMs": 0.2701
+        },
+        {
+          "MetadataMs": 0.3644,
+          "Read4KiBMs": 0.2335
+        },
+        {
+          "MetadataMs": 0.2446,
+          "Read4KiBMs": 0.1956
+        },
+        {
+          "MetadataMs": 0.3264,
+          "Read4KiBMs": 0.2472
+        },
+        {
+          "MetadataMs": 0.2424,
+          "Read4KiBMs": 0.1996
+        }
+      ],
+      "dispatcherLagSamplesMs": [
+        14.498299999999986,
+        13.870300000000015,
+        0,
+        14.041899999999998,
+        13.906800000000032,
+        14.047399999999982,
+        13.964400000000012,
+        14.026399999999967,
+        14.024900000000002,
+        14.228799999999978,
+        13.804900000000089,
+        14.021399999999971,
+        11.042500000000018,
+        12.47199999999998,
+        3.790300000000002,
+        8.132000000000062,
+        13.631599999999935,
+        13.12909999999988,
+        14.074400000000196,
+        13.914099999999962,
+        12.085799999999836,
+        13.945700000000215,
+        14.06529999999998,
+        14.038000000000011,
+        12.988299999999981,
+        14.09050000000002,
+        12.982099999999946,
+        12.645299999999907,
+        13.188000000000102,
+        13.058499999999867,
+        2.8074000000001433,
+        23.15029999999979,
+        12.028700000000299,
+        11.981499999999869,
+        10.9067,
+        13.059400000000096,
+        10.951599999999871,
+        13.073100000000068,
+        13.93289999999979,
+        14.110799999999927,
+        11.99140000000034,
+        9.896099999999933,
+        11.959100000000035,
+        13.499399999999696,
+        10.621399999999994,
+        12.538900000000012,
+        13.984100000000126,
+        12.924399999999878,
+        13.966499999999996,
+        13.090500000000247,
+        14.007200000000012,
+        0,
+        14.19459999999981,
+        11.506400000000212,
+        13.989999999999782,
+        14.012900000000172,
+        14.083700000000135,
+        13.854100000000017,
+        13.957499999999982,
+        11.037499999999909,
+        12.137000000000171,
+        14.159400000000005,
+        13.880099999999857,
+        2.692700000000059,
+        20.694400000000314,
+        14.053099999999176,
+        14.085700000000543,
+        13.924399999999878,
+        14.284300000000258,
+        13.763899999999921,
+        13.8778999999995,
+        14.107100000000173,
+        12.992600000000493,
+        13.962199999999939,
+        14.09899999999925,
+        13.99330000000009,
+        13.087800000000243,
+        12.133200000000215,
+        4.712899999999536,
+        21.20679999999993,
+        13.522500000000036,
+        13.604800000000068,
+        14.121600000000399,
+        12.917999999999665,
+        13.352600000000166,
+        12.671000000000276,
+        12.981299999999464,
+        0,
+        12.971800000000258,
+        13.085599999999431,
+        13.9983000000002,
+        13.941200000000208,
+        14.10400000000027
+      ]
+    }
+  ],
+  "pauses": [
+    {
+      "Before": 512,
+      "After": 512,
+      "Stable": true,
+      "ResumedVisitedEntries": 513
+    },
+    {
+      "Before": 768,
+      "After": 768,
+      "Stable": true,
+      "ResumedVisitedEntries": 769
+    }
+  ],
+  "limitations": [
+    "Single-machine cached local I/O on a freshly written temporary fixture; disk caches were not flushed.",
+    "A separate instance of this executable uses Normal priority; each sample times File.GetAttributes and opening/reading/closing a 4KiB file. Process startup, JIT and 50 warmups occur before GO and are excluded.",
+    "Trial order is baseline then active, repeated three times; no claim about cold disks, HDDs, network volumes, heavy workloads, or OS-wide zero impact.",
+    "Dispatcher measures 50ms timer scheduling lag in an offscreen WPF window, not physical display presentation.",
+    "App CPU includes its WPF harness; normalized CPU divides by all logical processors. Private bytes are before/after samples, not a guaranteed peak.",
+    "Active trials repeat complete project generations continuously and serially, rather than assuming a single fast scan remains unfinished. Completed scans and cumulative visited counts prove work during the probe; loop start/end coverage is recorded.",
+    "Pause checks run afterward using a separate real 100-entry/sec scanner and SQLite index, with the production scanner paused; those checks are not default production performance measurements."
+  ],
+  "completedAtUtc": "2026-11-02T10:39:30.2059383+00:00"
+}

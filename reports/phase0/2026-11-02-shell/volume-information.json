@@ -1,0 +1,16 @@
+[
+  {
+    "DeviceID": "C:",
+    "DriveType": 3,
+    "ProviderName": null,
+    "VolumeSerialNumber": "5651DB90",
+    "FileSystem": "NTFS"
+  },
+  {
+    "DeviceID": "K:",
+    "DriveType": 3,
+    "ProviderName": null,
+    "VolumeSerialNumber": "1C14DCC7",
+    "FileSystem": "exFAT"
+  }
+]

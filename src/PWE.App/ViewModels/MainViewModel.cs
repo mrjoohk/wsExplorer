@@ -1,0 +1,583 @@
+using System.Collections.ObjectModel;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Microsoft.Win32;
+using PWE.Core.Abstractions;
+using PWE.Core.Application.Listing;
+using PWE.Core.Application.StateValidation;
+using PWE.Core.Domain;
+
+namespace PWE.App.ViewModels;
+
+public sealed class MainViewModel : ObservableObject, IDisposable
+{
+    private readonly IProjectRegistry registry; private readonly INavigationController navigation; private readonly IDirectoryReader reader; private readonly IPathPolicy pathPolicy;
+    private readonly IChangeMonitor monitor; private readonly IFileOperationService operations; private readonly IShellLauncher launcher; private readonly IClipboardBridge clipboard;
+    private readonly IStateStore<WorkspaceDocument> workspaceStore; private readonly IStateStore<UiStateDocument> uiStore; private readonly UiStateSanitizer sanitizer;
+    private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher; private readonly DispatcherTimer saveTimer, refreshTimer, filterTimer; private readonly SemaphoreSlim saveGate = new(1,1);
+    private UiStateDocument? uiState; private StateVersion? uiVersion; private bool uiCanWrite, disposed, isRunning; private CancellationTokenSource? operationCancel;
+    private bool workspacePersisted, registeringProjects;
+    private readonly IFolderSizeService? folderSizes;
+    private bool folderSizeWindowActive = true;
+    private string folderSizeStatus = "용량 계산 준비";
+    public string FolderSizeStatus { get => folderSizeStatus; private set { folderSizeStatus=value; Changed(); } }
+    private IWatchLease? lease; private long watchEpoch, projectionId; private NavigationSnapshot? snapshot; private string filter = "", status = "준비", sortColumn = "name"; private bool descending;
+    public ObservableCollection<TreeFolderNodeViewModel> Projects { get; } = [];
+    private TreeFolderNodeViewModel? selectedTreeNode;
+    public TreeFolderNodeViewModel? SelectedTreeNode
+    {
+        get => selectedTreeNode;
+        private set { if (ReferenceEquals(selectedTreeNode,value)) return; selectedTreeNode=value; Changed(); Changed(nameof(HasFolderSelection)); }
+    }
+    public bool HasFolderSelection => SelectedTreeNode is { IsFile:false, IsLink:false };
+    private IReadOnlyList<FileEntry> entries = Array.Empty<FileEntry>();
+    public IReadOnlyList<FileEntry> Entries { get => entries; private set { entries=value; Changed(); Changed(nameof(ItemCount)); NotifyListingState(); } }
+    public bool IsListingLoading => navigation.State.IsLoading;
+    public bool ShowEmptyState => !IsListingLoading && Entries.Count==0 && navigation.State.Error is null;
+    public string EmptyTitle => CurrentPath.Length==0 ? "프로젝트를 선택하세요" : Filter.Length>0 ? "일치하는 항목이 없습니다" : "이 폴더는 비어 있습니다";
+    public string EmptyHint => CurrentPath.Length==0 ? "프로젝트를 추가하거나 왼쪽 트리에서 폴더를 선택하세요." : Filter.Length>0 ? "필터를 바꾸거나 Esc를 눌러 이름 필터를 지우세요." : "새 폴더를 만들거나 복사한 파일을 붙여넣을 수 있습니다.";
+    private void NotifyListingState() { Changed(nameof(IsListingLoading)); Changed(nameof(ShowEmptyState)); Changed(nameof(EmptyTitle)); Changed(nameof(EmptyHint)); }
+    public string ItemCount => $"{Entries.Count}개 항목 · {SelectedEntries.Count}개 선택";
+    public void SelectionChanged() { treeSelectedFile=SelectedEntries.Count==1 ? SelectedEntries[0] : null; Changed(nameof(ItemCount)); }
+    public List<FileEntry> SelectedEntries { get; } = [];
+    private (Guid ProjectId,string RelativePath)? pendingTreeFile;
+    private FileEntry? treeSelectedFile;
+    public FileEntry? TreeSelectedFile { get => treeSelectedFile; private set { treeSelectedFile=value; Changed(); } }
+    private IReadOnlyList<OperationRow> operationRows = [];
+    public IReadOnlyList<OperationRow> OperationRows { get => operationRows; private set { operationRows=value; Changed(); Changed(nameof(HasOperationRows)); Changed(nameof(HasOperationIssues)); } }
+    public bool HasOperationRows => OperationRows.Count > 0;
+    public bool HasOperationIssues => OperationRows.Any(x => x.Status != "완료");
+    public ICommand CancelOperationCommand { get; }
+    public event Action<FileOperationResult>? OperationCompleted;
+    public string Filter { get => filter; set { filter = value ?? ""; Changed(); NotifyListingState(); ++projectionId; filterTimer.Stop(); filterTimer.Start(); } }
+    public string Status { get => status; private set { status = value; Changed(); } }
+    public string CurrentPath => snapshot?.AbsolutePath ?? "";
+    public bool IsFileOperationRunning { get => isRunning; private set { isRunning = value; Changed(); UpdateFolderSizePause(); CommandManager.InvalidateRequerySuggested(); } }
+    public bool CanWriteCurrentFolder => snapshot is { IsComplete:true } && !isRunning && !navigation.State.IsLoading && ReferenceEquals(snapshot,navigation.State.Snapshot);
+    public ICommand RegisterCommand { get; } public ICommand BackCommand { get; } public ICommand ForwardCommand { get; } public ICommand UpCommand { get; } public ICommand RefreshCommand { get; }
+    public ICommand NewFolderCommand { get; } public ICommand RenameCommand { get; } public ICommand CopyCommand { get; } public ICommand CutCommand { get; } public ICommand PasteCommand { get; } public ICommand OpenCommand { get; } public ICommand PropertiesCommand { get; } public ICommand ExplorerCommand { get; } public ICommand CopyPathCommand { get; }
+    public ICommand CopyCurrentPathCommand { get; }
+    public ICommand DefaultRootCommand { get; }
+    private readonly TreeNodeBudget treeBudget = new();
+    private TreeFolderNodeViewModel? selectedNode; private long userNavigation, treeSyncVersion, treeBuildVersion, lastTreeRefreshGeneration=-1; private bool restoring;
+    public ObservableCollection<BreadcrumbItem> Breadcrumbs { get; } = [];
+    public double WindowWidth { get => uiState?.Layout.WindowWidthDip ?? 1200; set => SetLayout(l => l with { WindowWidthDip=value }); }
+    public double WindowHeight { get => uiState?.Layout.WindowHeightDip ?? 800; set => SetLayout(l => l with { WindowHeightDip=value }); }
+    public double LeftPanelWidth { get => uiState?.Layout.LeftPanelWidthDip ?? 300; set => SetLayout(l => l with { LeftPanelWidthDip=Math.Clamp(value,180,600) }); }
+    public bool IsMaximized { get => uiState?.Layout.IsMaximized ?? false; set => SetLayout(l => l with { IsMaximized=value }); }
+    public bool ShowHidden { get => uiState?.Layout.ShowHidden ?? false; set { if (uiState is null || uiState.Layout.ShowHidden==value) return; SetLayout(l => l with { ShowHidden=value }); if (registry.Current is { } doc) RebuildProjects(doc); if (snapshot is { } current && registry.Current?.Projects.FirstOrDefault(p=>p.Id==current.Location.ProjectId) is { } project) _=navigation.NavigateAsync(new(project,current.Location.RelativePath,value,NavigationKind.Refresh)); } }
+    public bool TreeSizeDescending
+    {
+        get => uiState?.Layout.TreeSizeDescending ?? false;
+        set { if (uiState is null || TreeSizeDescending==value) return; SetLayout(l=>l with { TreeSizeDescending=value }); foreach (var root in Projects) root.SetTreeSizeDescending(value); }
+    }
+    public bool IsFolderSizeEnabled
+    {
+        get => uiState?.Layout.AutoFolderSize ?? true;
+        set
+        {
+            if (uiState is null || IsFolderSizeEnabled==value) return;
+            SetLayout(l=>l with { AutoFolderSize=value });
+            if (folderSizes is IProjectFolderSizeService projectSizes) projectSizes.SetEnabled(value);
+            foreach (var root in Projects) root.SetFolderSizeEnabled(value);
+            UpdateFolderSizePause();
+        }
+    }
+    public void SetFolderSizeWindowActive(bool active) { folderSizeWindowActive=active; UpdateFolderSizePause(); }
+    private void UpdateFolderSizePause() => folderSizes?.SetPaused(!IsFolderSizeEnabled || !folderSizeWindowActive || IsFileOperationRunning || navigation.State.IsLoading);
+    private void FolderSizeStatusChanged(FolderSizeScanStatus value) => dispatcher.BeginInvoke(() =>
+    {
+        if (disposed || folderSizes is not IProjectFolderSizeService service || !ReferenceEquals(value,service.Status)) return;
+        string state=value.State switch
+        {
+            FolderSizeState.Calculating=>"계산 중",FolderSizeState.Paused=>"일시 중지",
+            FolderSizeState.Complete=>"완료",FolderSizeState.Partial=>"일부 완료",
+            FolderSizeState.Unavailable=>"사용 불가",FolderSizeState.Cancelled=>"취소",_=>"대기 중"
+        };
+        FolderSizeStatus=!IsFolderSizeEnabled ? "용량 계산 꺼짐" : value.ProjectId is null
+            ? value.ProjectCount==0 ? "계산할 프로젝트 없음" : $"용량 조사 {state}"
+            : $"{value.Position}/{value.ProjectCount} · {value.ProjectName} · {state} · 확인 {value.VisitedEntries:N0}항목";
+        if (IsFolderSizeEnabled && !string.IsNullOrWhiteSpace(value.Note)) FolderSizeStatus+=" · "+value.Note;
+    });
+    private async Task RefreshCurrentAsync()
+    {
+        if (CurrentPath.Length>0) folderSizes?.Invalidate(CurrentPath);
+        await navigation.RefreshAsync();
+        selectedNode?.RefreshFolderSize();
+    }
+    private void InvalidateFolderSizes(IEnumerable<string> affectedPaths)
+    {
+        var changed=affectedPaths.Where(p=>!string.IsNullOrWhiteSpace(p)).ToArray();
+        if (folderSizes is IProjectFolderSizeService && registry.Current is { } document)
+        {
+            // A file batch restarts each affected project once, rather than once per file.
+            var invalidated=new List<string>();
+            foreach (var root in document.Projects.Select(p=>p.Path).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(p=>p.Length))
+                if (changed.Any(path=>string.Equals(root.TrimEnd('\\'),path.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase) || path.StartsWith(root.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase)))
+                {
+                    if (invalidated.Any(parent=>root.StartsWith(parent.TrimEnd('\\')+"\\",StringComparison.OrdinalIgnoreCase))) continue;
+                    folderSizes.Invalidate(root); invalidated.Add(root);
+                }
+        }
+        else foreach (var path in changed) folderSizes?.Invalidate(path);
+    }
+    private void SetLayout(Func<UiLayout,UiLayout> update) { if (uiState is null) return; uiState=uiState with { Layout=update(uiState.Layout) }; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending)); QueueSave(); }
+
+    public MainViewModel(IProjectRegistry registry, INavigationController navigation, IDirectoryReader reader, IPathPolicy pathPolicy, IChangeMonitor monitor, IFileOperationService operations, IShellLauncher launcher, IClipboardBridge clipboard, IStateStore<WorkspaceDocument> workspaceStore, IStateStore<UiStateDocument> uiStore, UiStateSanitizer sanitizer, IFolderSizeService? folderSizes = null)
+    {
+        this.registry=registry; this.navigation=navigation; this.reader=reader; this.pathPolicy=pathPolicy; this.monitor=monitor; this.operations=operations; this.launcher=launcher; this.clipboard=clipboard; this.workspaceStore=workspaceStore; this.uiStore=uiStore; this.sanitizer=sanitizer; this.folderSizes=folderSizes;
+        if (folderSizes is IProjectFolderSizeService projectSizes) projectSizes.StatusChanged+=FolderSizeStatusChanged;
+        filterTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; filterTimer.Tick += (_, _) => { filterTimer.Stop(); _ = ProjectAsync(); };
+        saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(750) }; saveTimer.Tick += async (_, _) => { saveTimer.Stop(); await SaveStateAsync(); };
+        refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if(CurrentPath.Length>0)folderSizes?.Invalidate(CurrentPath); await navigation.RefreshAsync(); };
+        navigation.StateChanged += NavigationChanged; registry.Changed += RegistryChanged;
+        RegisterCommand = Cmd(RegisterAsync); BackCommand=Cmd(() => navigation.BackAsync()); ForwardCommand=Cmd(() => navigation.ForwardAsync()); UpCommand=Cmd(() => navigation.UpAsync()); RefreshCommand=Cmd(RefreshCurrentAsync);
+        NewFolderCommand=WriteCmd(NewFolderAsync); RenameCommand=WriteCmd(RenameAsync); CopyCommand=new RelayCommand(_ => Copy(false)); CutCommand=new RelayCommand(_ => Copy(true)); PasteCommand=WriteCmd(PasteAsync); OpenCommand=Cmd(OpenAsync);
+        PropertiesCommand=Cmd(() => LaunchAsync(path => launcher.ShowProperties(path))); ExplorerCommand=Cmd(() => LaunchAsync(launcher.ShowInExplorer)); CopyPathCommand=new RelayCommand(_ => { var text=SelectedEntries.Count>0 ? string.Join(Environment.NewLine,SelectedEntries.Select(x=>x.FullPath)) : CurrentPath; if(text.Length>0) Clipboard.SetText(text); });
+        CopyCurrentPathCommand=new RelayCommand(_ => { if(CurrentPath.Length>0) Clipboard.SetText(CurrentPath); });
+        CancelOperationCommand=new RelayCommand(_ => CancelOperations());
+        DefaultRootCommand=Cmd(DefaultRootAsync);
+    }
+    internal static ICommand Cmd(Func<Task> action) => new RelayCommand(async _ => { try { await action(); } catch (Exception e) { MessageBox.Show(e.Message, "작업 오류"); } });
+    private ICommand WriteCmd(Func<Task> action) => new RelayCommand(async _ => { if(!CanWriteCurrentFolder)return;try{await action();}catch(Exception e){MessageBox.Show(e.Message,"작업 오류");} },_=>CanWriteCurrentFolder);
+    public async Task InitializeAsync()
+    {
+        var wsLoad = await Task.Run(() => workspaceStore.LoadAsync());
+        if (!wsLoad.IsSuccess) { Show(wsLoad.Error); return; }
+        workspacePersisted=wsLoad.Value!.ReadState!=StateReadState.Missing;
+        if (!await RecoverAsync(workspaceStore, wsLoad.Value!, "작업 공간")) return;
+        var workspace = await Task.Run(() => registry.LoadAsync()); if (!workspace.IsSuccess) { Show(workspace.Error); return; }
+        var loaded = await Task.Run(() => uiStore.LoadAsync());
+        if (loaded.IsSuccess && await RecoverAsync(uiStore, loaded.Value!, "화면 상태")) loaded = await Task.Run(() => uiStore.LoadAsync());
+        if (loaded.IsSuccess)
+        {
+            var state = loaded.Value!; uiCanWrite = state.CanWrite; uiVersion = state.Version;
+            uiState = sanitizer.Sanitize(workspace.Value!, state.Value ?? new UiStateDocument { WorkspaceId = workspace.Value!.Workspace.Id });
+            sortColumn=uiState.Layout.SortColumn; descending=uiState.Layout.SortDescending; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden));
+        }
+        else { Show(loaded.Error); uiState = new() { WorkspaceId = workspace.Value!.Workspace.Id }; }
+        Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending));
+        RebuildProjects(workspace.Value!);
+        var project = workspace.Value!.Projects.FirstOrDefault(p => p.Id == uiState?.SelectedProjectId) ?? workspace.Value.Projects.OrderBy(p => p.Order).FirstOrDefault();
+        if (project is not null) await navigation.NavigateAsync(new(project, project.Id == uiState?.SelectedProjectId ? uiState.SelectedRelativePath : "", ShowHidden, NavigationKind.Restore));
+    }
+    private static async Task<bool> RecoverAsync<T>(IStateStore<T> store, LoadedState<T> state, string label)
+    {
+        if (state.ReadState == StateReadState.UnsupportedSchema) { MessageBox.Show($"{label}의 버전이 높아 쓰기를 잠갔습니다."); return false; }
+        if (state.ReadState != StateReadState.NeedsRecovery) return true;
+        if (state.RecoveryCandidates.Count == 0) { MessageBox.Show($"{label}의 복구 후보가 없습니다."); return false; }
+        var choices=string.Join("\n",state.RecoveryCandidates.Select((c,i)=>$"{i+1}. {c.Summary} ({c.SavedAtUtc.ToLocalTime():g})"));
+        var choice=Views.TextPrompt.Show($"{label} 복구 후보 번호 선택\n{choices}", "1");
+        if (!int.TryParse(choice,out var number) || number<1 || number>state.RecoveryCandidates.Count) return false;
+        var candidate=state.RecoveryCandidates[number-1];
+        var result=await Task.Run(() => store.RestoreAsync(new(candidate.Id, state.Version?.ContentSha256))); if (!result.IsSuccess) { Show(result.Error); return false; } return true;
+    }
+    public async Task SaveStateAsync()
+    {
+        saveTimer.Stop();
+        await saveGate.WaitAsync();
+        try
+        {
+            if (!uiCanWrite || uiVersion is null || uiState is null) return;
+            if(!workspacePersisted)
+            {
+                var defaultRoot=registry.Current?.Workspace.DefaultRoot;
+                var savedWorkspace=await Task.Run(()=>registry.SetDefaultRootAsync(defaultRoot));
+                if(!savedWorkspace.IsSuccess) { Status="작업 공간을 저장하지 못해 화면 상태 저장을 보류합니다."; return; }
+                workspacePersisted=true;
+            }
+            var captured=uiState; var version=uiVersion;
+            var result=await Task.Run(() => uiStore.SaveAsync(captured, version));
+            if (result.IsSuccess && !result.Value!.RecoveryConflict) uiVersion=result.Value.Version;
+            else { uiCanWrite=false; Status="화면 상태 저장이 중지되었습니다."; }
+        }
+        catch (Exception e) { uiCanWrite=false; Status=$"화면 상태 저장 실패: {e.Message}"; }
+        finally { saveGate.Release(); }
+    }
+    private void QueueSave() { if (uiState is null) return; saveTimer.Stop(); saveTimer.Start(); }
+    private void RegistryChanged(WorkspaceDocument document) => dispatcher.BeginInvoke(() =>
+    {
+        if (disposed || !ReferenceEquals(registry.Current, document)) return;
+        workspacePersisted=true;
+        var ordered=document.Projects.OrderBy(project=>project.Order).ToArray();
+        var existing=Projects.ToDictionary(root=>root.Project.Id);
+        if (ordered.Any(project=>existing.TryGetValue(project.Id,out var root) &&
+            (root.Project with { Order=project.Order }) != project))
+        {
+            RebuildProjects(document);
+            if (snapshot is not null) UpdateBreadcrumbs(snapshot);
+            return;
+        }
+
+        // Preserve the live tree and its loaded children when registration only adds, removes or reorders roots.
+        if (uiState is not null) uiState=sanitizer.Sanitize(document,uiState);
+        ConfigureFolderSizes(ordered);
+        var retained=ordered.Select(project=>project.Id).ToHashSet();
+        restoring=true;
+        try
+        {
+            for (int index=Projects.Count-1; index>=0; index--)
+            {
+                var root=Projects[index];
+                if (retained.Contains(root.Project.Id)) continue;
+                Projects.RemoveAt(index);
+                root.Dispose();
+            }
+            for (int index=0; index<ordered.Length; index++)
+            {
+                var project=ordered[index];
+                if (!existing.TryGetValue(project.Id,out var root))
+                    Projects.Insert(index,CreateProjectRoot(project));
+                else if (!ReferenceEquals(Projects[index],root))
+                    Projects.Move(Projects.IndexOf(root),index);
+            }
+            if (SelectedTreeNode is { } selected && !retained.Contains(selected.Project.Id)) SelectedTreeNode=null;
+            if (selectedNode is { } active && !retained.Contains(active.Project.Id)) selectedNode=null;
+            if (snapshot is { } current && !retained.Contains(current.Location.ProjectId)) ClearDisplayedProject();
+        }
+        finally { restoring=false; }
+        QueueSave();
+    });
+    private TreeFolderNodeViewModel CreateProjectRoot(ProjectRegistration project) =>
+        new(project,"",project.DisplayName,reader,pathPolicy,false,() => ShowHidden,OnExpanded,treeBudget,
+            folderSizes,() => IsFolderSizeEnabled,false,TreeSizeDescending);
+    private void ConfigureFolderSizes(ProjectRegistration[] ordered)
+    {
+        UpdateFolderSizePause();
+        if (uiState is not null && folderSizes is IProjectFolderSizeService projectSizes)
+        {
+            projectSizes.SetEnabled(IsFolderSizeEnabled);
+            projectSizes.ConfigureProjects(ordered);
+            FolderSizeStatusChanged(projectSizes.Status);
+        }
+    }
+    private void ClearDisplayedProject()
+    {
+        ++projectionId; ++watchEpoch;
+        refreshTimer.Stop();
+        lease?.Dispose(); lease=null; snapshot=null;
+        pendingTreeFile=null; TreeSelectedFile=null;
+        Entries=Array.Empty<FileEntry>(); SelectedEntries.Clear(); Breadcrumbs.Clear();
+        Changed(nameof(CurrentPath)); Changed(nameof(ItemCount)); Changed(nameof(CanWriteCurrentFolder));
+        NotifyListingState(); CommandManager.InvalidateRequerySuggested();
+        QueueSave();
+    }
+    private void RebuildProjects(WorkspaceDocument document)
+    {
+        ++treeBuildVersion; ++treeSyncVersion;
+        var selectedId=selectedNode?.Project.Id ?? snapshot?.Location.ProjectId ?? uiState?.SelectedProjectId;
+        var selectedPath=selectedNode?.RelativePath ?? snapshot?.Location.RelativePath ?? uiState?.SelectedRelativePath ?? "";
+        if (uiState is not null) uiState=sanitizer.Sanitize(document,uiState);
+        SelectedTreeNode=null;
+        foreach (var p in Projects) p.Dispose(); Projects.Clear(); selectedNode=null;
+        var ordered=document.Projects.OrderBy(project=>project.Order).ToArray();
+        ConfigureFolderSizes(ordered);
+        foreach (var project in ordered) Projects.Add(CreateProjectRoot(project));
+        if (document.Projects.Length==0 || (selectedId is not null && !document.Projects.Any(p=>p.Id==selectedId)))
+        {
+            ClearDisplayedProject();
+        }
+        else if (selectedId is Guid id)
+        {
+            selectedNode=Projects.FirstOrDefault(p=>p.Project.Id==id);
+            if (selectedNode is not null && selectedPath.Length==0) { restoring=true; SelectedTreeNode=selectedNode; selectedNode.IsSelected=true; restoring=false; }
+        }
+        var restoreVersion=userNavigation;
+        foreach (var root in Projects.ToArray())
+        {
+            var paths=uiState?.ExpandedPathsByProject.TryGetValue(root.Project.Id,out var saved)==true ? saved : Array.Empty<string>();
+            var target=root.Project.Id==selectedId ? selectedPath : null;
+            _=RestoreTreeAsync(root,paths,target,restoreVersion,treeBuildVersion);
+        }
+    }
+    private async Task RestoreTreeAsync(TreeFolderNodeViewModel root, string[] paths, string? target, long version, long buildVersion)
+    {
+        bool Valid() => !disposed && userNavigation==version && treeBuildVersion==buildVersion && Projects.Contains(root);
+        var expanded=paths.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (!string.IsNullOrEmpty(target)) expanded.Add(target);
+        await root.RestoreAsync(expanded,Valid);
+        if (!Valid() || target is null) return;
+        TreeFolderNodeViewModel? Find(TreeFolderNodeViewModel node) => string.Equals(node.RelativePath,target,StringComparison.OrdinalIgnoreCase) ? node : node.Children.Where(c=>c is not null).Select(Find).FirstOrDefault(c=>c is not null);
+        var selected=Find(root); if (selected is null) return;
+        restoring=true; selectedNode=selected; SelectedTreeNode=selected; selected.IsSelected=true; restoring=false;
+    }
+    private void OnExpanded(TreeFolderNodeViewModel node,bool expanded)
+    {
+        if (uiState is null) return;
+        var map=new Dictionary<Guid,string[]>(uiState.ExpandedPathsByProject);
+        var paths=map.TryGetValue(node.Project.Id,out var old) ? old.ToList() : new List<string>();
+        paths.RemoveAll(p=>string.Equals(p,node.RelativePath,StringComparison.OrdinalIgnoreCase));
+        if (expanded) paths.Add(node.RelativePath);
+        map[node.Project.Id]=paths.TakeLast(200).ToArray(); uiState=uiState with { ExpandedPathsByProject=map }; QueueSave();
+    }
+    public async Task SelectNodeAsync(TreeFolderNodeViewModel? node)
+    {
+        if (restoring) return;
+        SelectedTreeNode=node;
+        if (node is null || node.IsLink) return;
+        if (node.IsFile)
+        {
+            ++userNavigation; ++treeSyncVersion;
+            var parentRelative=System.IO.Path.GetDirectoryName(node.RelativePath) ?? "";
+            var parentAbsolute=System.IO.Path.Combine(node.Project.Path,parentRelative);
+            pendingTreeFile=(node.Project.Id,node.RelativePath);
+            selectedNode=Projects.FirstOrDefault(root=>root.Project.Id==node.Project.Id);
+            if (filter.Length>0) { filter=""; Changed(nameof(Filter)); filterTimer.Stop(); await ProjectAsync(); }
+            if (snapshot is {IsComplete:true} && !navigation.State.IsLoading && snapshot.Location.ProjectId==node.Project.Id &&
+                string.Equals(snapshot.Location.RelativePath,parentRelative,StringComparison.OrdinalIgnoreCase) &&
+                string.Equals(snapshot.AbsolutePath,parentAbsolute,StringComparison.OrdinalIgnoreCase))
+                ApplyPendingTreeFile();
+            else await navigation.NavigateAsync(new(node.Project,parentRelative,ShowHidden));
+            return;
+        }
+        pendingTreeFile=null; TreeSelectedFile=null;
+        var changedProject=snapshot?.Location.ProjectId!=node.Project.Id; selectedNode=node;
+        var physicalPath=System.IO.Path.Combine(node.Project.Path,node.RelativePath);
+        var activeState=navigation.State;
+        bool alreadyPending=activeState.PendingLocation==new Location(node.Project.Id,node.RelativePath);
+        if ((!activeState.IsLoading || alreadyPending) && snapshot?.Location.ProjectId==node.Project.Id &&
+            string.Equals(snapshot.Location.RelativePath,node.RelativePath,StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(snapshot.AbsolutePath.TrimEnd('\\'),physicalPath.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase)) return;
+        ++userNavigation; ++treeSyncVersion;
+        var path=node.RelativePath;
+        if (changedProject && path.Length==0 && uiState?.LastPathsByProject.TryGetValue(node.Project.Id,out var last)==true) path=last;
+        await navigation.NavigateAsync(new(node.Project,path,ShowHidden,changedProject ? NavigationKind.Restore : NavigationKind.Normal));
+    }
+    private void UpdateBreadcrumbs(NavigationSnapshot current)
+    {
+        Breadcrumbs.Clear(); var project=registry.Current?.Projects.FirstOrDefault(p=>p.Id==current.Location.ProjectId); if (project is null) return;
+        Breadcrumbs.Add(new(project.DisplayName,new RelayCommand(async _ => { ++userNavigation; await navigation.NavigateAsync(new(project,"",ShowHidden)); })));
+        var relative=""; foreach (var segment in current.Location.RelativePath.Split('\\',StringSplitOptions.RemoveEmptyEntries)) { relative=relative.Length==0 ? segment : relative+"\\"+segment; var target=relative; Breadcrumbs.Add(new(segment,new RelayCommand(async _ => { ++userNavigation; await navigation.NavigateAsync(new(project,target,ShowHidden)); }))); }
+    }
+    private void NavigationChanged(NavigationState state) => dispatcher.BeginInvoke(async () =>
+    {
+        if (disposed || !ReferenceEquals(navigation.State, state)) return;
+        UpdateFolderSizePause();
+        NotifyListingState();
+        Changed(nameof(CanWriteCurrentFolder)); CommandManager.InvalidateRequerySuggested();
+        Status = state.Error?.UserMessage ?? (state.IsLoading ? "불러오는 중…" : "준비");
+        if (state.Snapshot is null || ReferenceEquals(snapshot, state.Snapshot) || registry.Current?.Projects.Any(p=>p.Id==state.Snapshot.Location.ProjectId)!=true) return;
+        var old=snapshot; snapshot=state.Snapshot;
+        bool locationChanged=old?.Location!=snapshot.Location || !string.Equals(old?.AbsolutePath,snapshot.AbsolutePath,StringComparison.OrdinalIgnoreCase);
+        if (locationChanged)
+        {
+            ++projectionId; Entries=Array.Empty<FileEntry>(); SelectedEntries.Clear(); TreeSelectedFile=null; Changed(nameof(ItemCount));
+            Changed(nameof(CurrentPath)); NotifyListingState(); UpdateBreadcrumbs(snapshot);
+            StartWatch(snapshot);
+            if (uiState is not null) { var paths = new Dictionary<Guid,string>(uiState.LastPathsByProject) { [snapshot.Location.ProjectId] = snapshot.Location.RelativePath }; uiState=uiState with { SelectedProjectId=snapshot.Location.ProjectId, SelectedRelativePath=snapshot.Location.RelativePath, LastPathsByProject=paths }; QueueSave(); }
+        }
+        if (locationChanged || snapshot.IsComplete) _=SyncTreeAsync(snapshot, snapshot.IsComplete);
+        await ProjectAsync();
+    });
+    private async Task SyncTreeAsync(NavigationSnapshot current, bool refresh)
+    {
+        var version=++treeSyncVersion; var buildVersion=treeBuildVersion; var userVersion=userNavigation; var root=Projects.FirstOrDefault(p=>p.Project.Id==current.Location.ProjectId); if (root is null) return;
+        bool Valid() => !disposed && version==treeSyncVersion && treeBuildVersion==buildVersion && userNavigation==userVersion && Projects.Contains(root) && snapshot?.Generation==current.Generation && snapshot.Location==current.Location && string.Equals(snapshot.AbsolutePath,current.AbsolutePath,StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            var node=await root.FindPathAsync(current.Location.RelativePath,Valid);
+            if (!Valid() || node is null) return;
+            restoring=true; selectedNode=node; SelectedTreeNode=node; node.IsSelected=true; restoring=false;
+            if (refresh && current.Generation!=lastTreeRefreshGeneration && node.IsExpanded)
+            {
+                lastTreeRefreshGeneration=current.Generation;
+                await node.RefreshIfExpandedAsync(Valid);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or InvalidOperationException) { if (Valid()) Status=$"트리 갱신 제한: {e.Message}"; }
+    }
+    private async Task ProjectAsync()
+    {
+        var current=snapshot; var id=++projectionId;
+        if (current is null) return;
+        var search=filter; var column=sortColumn; var reverse=descending;
+        var value=current.IsComplete && search.Length==0 && column=="name" && !reverse
+            ? current.Entries
+            : await Task.Run(() => ListingProjection.Apply(current.Entries, search, column, reverse));
+        if (disposed || id!=projectionId || !ReferenceEquals(snapshot,current)) return;
+        Entries=value; ApplyPendingTreeFile();
+    }
+    private void ApplyPendingTreeFile()
+    {
+        if (pendingTreeFile is not { } requested || snapshot is not { IsComplete:true } ||
+            snapshot.Location.ProjectId!=requested.ProjectId || !string.Equals(snapshot.Location.RelativePath,
+                System.IO.Path.GetDirectoryName(requested.RelativePath) ?? "",StringComparison.OrdinalIgnoreCase)) return;
+        var file=Entries.FirstOrDefault(entry=>!entry.IsDirectory && string.Equals(entry.Location.RelativePath,requested.RelativePath,StringComparison.OrdinalIgnoreCase));
+        pendingTreeFile=null;
+        TreeSelectedFile=file; SelectedEntries.Clear();
+        if(file is not null)SelectedEntries.Add(file);
+        SelectionChanged();
+    }
+    public void Sort(string column) { descending=sortColumn==column && !descending; sortColumn=column; if (uiState is not null) { uiState=uiState with { Layout=uiState.Layout with { SortColumn=column, SortDescending=descending } }; QueueSave(); } _=ProjectAsync(); }
+    private async void StartWatch(NavigationSnapshot value)
+    {
+        var old=lease; lease=null; var epoch=++watchEpoch;
+        try
+        {
+            old?.Dispose();
+            var created=await Task.Run(() => monitor.Watch(new(value.Location,value.AbsolutePath,epoch), e => dispatcher.BeginInvoke(() =>
+            {
+                if (disposed || lease?.Id!=e.WatchLeaseId || e.WatchEpoch!=watchEpoch) return;
+                if (e.Reason==ChangeReason.Unavailable) { Status="자동갱신 제한 · F5로 새로 고침"; return; }
+                refreshTimer.Stop(); refreshTimer.Start();
+            })));
+            if (disposed || epoch!=watchEpoch) created.Dispose(); else lease=created;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException)
+        {
+            if (!disposed && epoch==watchEpoch) Status="자동갱신 제한 · F5로 새로 고침";
+        }
+    }
+    private async Task RegisterAsync()
+    {
+        if (registeringProjects) return;
+        var dialog=new OpenFolderDialog { Title="프로젝트 폴더 선택", Multiselect=true };
+        var defaultRoot=registry.Current?.Workspace.DefaultRoot; if (!string.IsNullOrEmpty(defaultRoot)) dialog.InitialDirectory=defaultRoot;
+        if (dialog.ShowDialog()==true) await RegisterFoldersAsync(dialog.FolderNames);
+    }
+    internal async Task RegisterFoldersAsync(IReadOnlyList<string> paths)
+    {
+        if (registeringProjects || paths.Count==0) return;
+        registeringProjects=true;
+        try
+        {
+            Status="프로젝트 경로 확인 중…";
+            var requests=paths.Select(path=>new RegisterProjectRequest(path)).ToArray();
+            var result=await Task.Run(() => registry.RegisterBatchAsync(requests));
+            if (!result.IsSuccess) { Show(result.Error); return; }
+            if (result.Value!.NeedsNestedConfirmation)
+            {
+                var nested=result.Value.Outcomes.Where(outcome=>outcome.Error?.Code==ErrorCode.NestedProjectConfirmationRequired)
+                    .Select(outcome=>outcome.Request.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                bool confirmed=Views.ProjectListDialog.Show("중첩 프로젝트 확인",
+                    "아래 폴더는 다른 프로젝트의 상위 또는 하위 경로입니다. 함께 등록할까요?",
+                    requests.Select(request=>request.Path).Where(nested.Contains), "중첩 포함", "중첩 제외");
+                var approved=confirmed
+                    ? requests.Select(request=>nested.Contains(request.Path) ? request with { AllowNested=true } : request).ToArray()
+                    : requests;
+                result=await Task.Run(() => registry.RegisterBatchAsync(approved,skipUnconfirmedNested:true));
+                if (!result.IsSuccess) { Show(result.Error); return; }
+            }
+            var outcomes=result.Value!.Outcomes;
+            var errors=outcomes.Where(outcome=>outcome.Error is not null).ToArray();
+            int added=outcomes.Count-errors.Length;
+            Status=errors.Length==0 ? $"프로젝트 {added}개 추가" : $"프로젝트 {added}개 추가 · {errors.Length}개 건너뜀";
+            if (errors.Length>0)
+                Views.ProjectListDialog.Show("프로젝트 추가 결과",Status,
+                    errors.Select(outcome=>$"{outcome.Request.Path}\n{RegistrationError(outcome.Error!)}\n"));
+        }
+        finally { registeringProjects=false; }
+    }
+    private static string RegistrationError(AppError error) => error.Code switch
+    {
+        ErrorCode.DuplicateProject => "이미 등록된 프로젝트입니다.",
+        ErrorCode.NestedProjectConfirmationRequired => "중첩 프로젝트 등록을 건너뛰었습니다.",
+        ErrorCode.NotFound or ErrorCode.Offline => "폴더가 없거나 현재 연결할 수 없습니다.",
+        ErrorCode.AccessDenied => "폴더에 접근할 수 없습니다.",
+        ErrorCode.AppDataOverlap => "앱의 설정 저장 경로와 겹칩니다.",
+        ErrorCode.UnsupportedReparse => "링크 폴더는 프로젝트 루트로 등록할 수 없습니다.",
+        _ => error.UserMessage
+    };
+    internal async Task ReconnectAsync(Guid projectId)
+    {
+        var project=RegisteredProject(projectId); if (project is null) return;
+        var dialog=new OpenFolderDialog { Title="프로젝트 새 위치 선택", InitialDirectory=project.Path };
+        if (dialog.ShowDialog()!=true) return;
+        var request=new ProjectUpdate(project.Id,ReconnectPath:dialog.FolderName);
+        var relative=snapshot?.Location.ProjectId==project.Id ? snapshot.Location.RelativePath : uiState?.LastPathsByProject.GetValueOrDefault(project.Id) ?? "";
+        var result=await Task.Run(() => registry.UpdateAsync(request));
+        if (!result.IsSuccess)
+        {
+            if (result.Error?.Code==ErrorCode.NestedProjectConfirmationRequired) MessageBox.Show("중첩 프로젝트로 재연결하려면 현재 등록 경로를 변경할 수 없습니다.","재연결 제한");
+            else Show(result.Error);
+            return;
+        }
+        var updated=registry.Current?.Projects.FirstOrDefault(p=>p.Id==project.Id);
+        if (updated is not null) { ++userNavigation; await navigation.NavigateAsync(new(updated,relative,ShowHidden,NavigationKind.Restore)); }
+    }
+    private ProjectRegistration? RegisteredProject(Guid id) => registry.Current?.Projects.FirstOrDefault(project=>project.Id==id);
+    internal async Task UnregisterProjectsAsync(IReadOnlyList<TreeFolderNodeViewModel> roots)
+    {
+        var projects=roots.Select(root=>root.Project).DistinctBy(project=>project.Id).ToArray();
+        if (projects.Length==0 || !Views.ProjectListDialog.Show("프로젝트 등록 해제",
+            $"프로젝트 {projects.Length}개의 등록을 해제할까요? 디스크의 폴더와 파일은 유지됩니다.",
+            projects.Select(project=>$"{project.DisplayName}\n{project.Path}\n"), "등록 해제", "취소")) return;
+        var ids=projects.Select(project=>project.Id).ToArray();
+        var result=await Task.Run(()=>registry.UnregisterBatchAsync(ids));
+        if (!result.IsSuccess) Show(result.Error);
+        else Status=$"프로젝트 {projects.Length}개 등록 해제";
+    }
+    internal async Task AliasAsync(Guid id) { var project=RegisteredProject(id); if (project is null) return; var name=Views.TextPrompt.Show("프로젝트 별칭",project.DisplayName); if (name is null) return; var request=new ProjectUpdate(project.Id,DisplayName:name); var r=await Task.Run(()=>registry.UpdateAsync(request)); if (!r.IsSuccess) Show(r.Error); }
+    internal async Task ColorAsync(Guid id) { var project=RegisteredProject(id); if (project is null) return; var colors=new[]{"#3B82F6","#10B981","#F59E0B","#EF4444","#8B5CF6"}; var i=Array.IndexOf(colors,project.Color); var request=new ProjectUpdate(project.Id,Color:colors[(i+1)%colors.Length]); var r=await Task.Run(()=>registry.UpdateAsync(request)); if (!r.IsSuccess) Show(r.Error); }
+    internal bool CanMoveProject(Guid id, int delta) => registry.Current is { } document &&
+        RegisteredProject(id) is { } project && project.Order+delta>=0 && project.Order+delta<document.Projects.Length;
+    internal async Task MoveProjectAsync(Guid id, int delta) { var project=RegisteredProject(id); if(project is null || !CanMoveProject(id,delta))return; var request=new ProjectUpdate(project.Id,Order:project.Order+delta); var r=await Task.Run(()=>registry.UpdateAsync(request)); if (!r.IsSuccess) Show(r.Error); }
+    internal void CollapseProjects()
+    {
+        ++userNavigation; ++treeSyncVersion;
+        restoring=true;
+        try { foreach (var root in Projects) root.IsExpanded=false; }
+        finally { restoring=false; }
+        if (SelectedTreeNode is { IsDisposed:true }) SelectedTreeNode=null;
+        if (uiState is not null) { uiState=uiState with { ExpandedPathsByProject=[] }; QueueSave(); }
+    }
+    internal async Task OpenTreeItemAsync(TreeFolderNodeViewModel node)
+    {
+        if (node.IsFile) { await LaunchTreeItemAsync(node.NameToolTip,launcher.Open); return; }
+        if (node.IsLink || RegisteredProject(node.Project.Id) is not { } project) return;
+        ++userNavigation; ++treeSyncVersion;
+        await navigation.NavigateAsync(new(project,node.RelativePath,ShowHidden));
+    }
+    internal Task ShowTreeItemInExplorerAsync(TreeFolderNodeViewModel node) => LaunchTreeItemAsync(node.NameToolTip,launcher.ShowInExplorer);
+    private async Task LaunchTreeItemAsync(string path,Func<string,Result<Unit>> action)
+    {
+        var result=await Task.Run(()=>action(path));
+        if (!result.IsSuccess) Show(result.Error);
+    }
+    private async Task DefaultRootAsync() { var dialog=new OpenFolderDialog { Title="기본 루트 선택" }; if (dialog.ShowDialog()!=true) return; var path=dialog.FolderName; var r=await Task.Run(()=>registry.SetDefaultRootAsync(path)); if (!r.IsSuccess) Show(r.Error); }
+    private async Task NewFolderAsync() { var current=snapshot;if(current is null)return; var name=Views.TextPrompt.Show("새 폴더 이름", "새 폴더"); if (name is not null) await ExecuteAsync(new(Guid.NewGuid(), FileOperationKind.CreateDirectory, [], current.AbsolutePath, name)); }
+    private async Task RenameAsync() { if (SelectedEntries.Count!=1) return; var item=SelectedEntries[0]; if (item.IsDirectory) { Status="폴더 이름 변경은 현재 지원하지 않습니다."; return; } var name=Views.TextPrompt.Show("새 이름", item.Name); if (name is not null) await ExecuteAsync(new(Guid.NewGuid(), FileOperationKind.Rename, [Ref(item)], NewLeafName:name)); }
+    private void Copy(bool move) { if (SelectedEntries.Count==0) return; if (SelectedEntries.Any(e=>e.IsDirectory)) { Status="폴더 복사 및 이동은 현재 지원하지 않습니다."; return; } var r=clipboard.SetFiles(SelectedEntries.Select(Ref).ToArray(),move); if (!r.IsSuccess) Show(r.Error); }
+    private async Task PasteAsync() { var current=snapshot;if(current is null)return; var content=clipboard.ReadFiles(); if (!content.IsSuccess) { Show(content.Error); return; } var data=content.Value!; if (data.IsMove && !data.OwnedByApplication) { Status="외부 잘라내기는 지원하지 않습니다."; return; } if (data.Items.Any(x=>x.IsDirectory)) { Status="폴더 복사 및 이동은 현재 지원하지 않습니다."; return; } var result=await ExecuteAsync(new(Guid.NewGuid(),data.IsMove ? FileOperationKind.Move : FileOperationKind.Copy,data.Items,current.AbsolutePath,Origin:"Clipboard",ClipboardSessionId:data.SessionId)); if (result is not null) { var r=clipboard.CompletePaste(data,result); if (!r.IsSuccess) Show(r.Error); } }
+    private async Task<FileOperationResult?> ExecuteAsync(FileOperationRequest request)
+    {
+        if (isRunning) return null;
+        IsFileOperationRunning=true; operationCancel=new(); OperationRows=[]; Status="파일 작업 준비 중…";
+        var progress=new Progress<FileOperationProgress>(p =>
+        {
+            if(IsFileOperationRunning && p.OperationId==request.OperationId)
+                Status=p.EstimatedTotal>0 ? $"파일 작업 {p.EstimatedCompleted}/{p.EstimatedTotal}" : "파일 작업 중…";
+        });
+        try
+        {
+            var result=await operations.ExecuteAsync(request,progress,operationCancel.Token);
+            InvalidateFolderSizes(result.Items.SelectMany(item=>item.ActualDestination is { } target ? new[] {item.SourcePath,target} : new[] {item.SourcePath})
+                .Concat(request.DestinationDirectory is { } destination ? new[] {destination} : []));
+            OperationCompleted?.Invoke(result);
+            OperationRows=result.Items.Select(x=>new OperationRow(x.SourcePath, x.Status switch
+            {
+                OperationItemStatus.Succeeded=>"완료", OperationItemStatus.Skipped=>"건너뜀", OperationItemStatus.Cancelled=>"취소",
+                OperationItemStatus.NotStarted=>"처리하지 않음", OperationItemStatus.Failed=>"실패", _=>"확인 필요"
+            }, x.ActualDestination ?? "",x.Error?.UserMessage ?? "")).ToArray();
+            Status=result.Error?.UserMessage ?? $"파일 작업: {OperationRows.Count(x=>x.Status=="완료")}개 완료, {OperationRows.Count(x=>x.Status!="완료")}개 확인";
+            if(result.ReconciliationRequired) Status+=" · 실제 파일과 작업 기록을 확인해 주세요.";
+            await navigation.RefreshAsync();
+            selectedNode?.RefreshFolderSize();
+            return result;
+        }
+        finally { operationCancel.Dispose(); operationCancel=null; IsFileOperationRunning=false; }
+    }
+    public void CancelOperations() => operationCancel?.Cancel();
+    public async Task OpenAsync() { if (SelectedEntries.Count!=1) { if (SelectedEntries.Count>1) Status="한 번에 하나의 항목만 열 수 있습니다."; return; } var item=SelectedEntries[0]; if (item.Kind==EntryKind.ReparseDirectory) { Status="링크 폴더는 탐색기에서 여세요."; return; } if (item.IsDirectory) { var project=registry.Current?.Projects.FirstOrDefault(p=>p.Id==item.Location.ProjectId); if (project is not null) await navigation.NavigateAsync(new(project,item.Location.RelativePath,ShowHidden)); } else { var r=await Task.Run(() => launcher.Open(item.FullPath)); if (!r.IsSuccess) Show(r.Error); } }
+    private async Task LaunchAsync(Func<string,Result<Unit>> action) { var path=SelectedEntries.Count==1 ? SelectedEntries[0].FullPath : CurrentPath; if (path.Length==0) return; var r=await Task.Run(() => action(path)); if (!r.IsSuccess) Show(r.Error); }
+    private static FileItemRef Ref(FileEntry e) => new(e.FullPath,e.IsDirectory,e.Location.ProjectId);
+    private static void Show(AppError? error) { if (error is not null) MessageBox.Show(error.UserMessage,"알림"); }
+    public void Dispose() { if (disposed) return; disposed=true; saveTimer.Stop(); refreshTimer.Stop(); filterTimer.Stop(); operationCancel?.Cancel(); lease?.Dispose(); navigation.StateChanged-=NavigationChanged; registry.Changed-=RegistryChanged; if(folderSizes is IProjectFolderSizeService projectSizes)projectSizes.StatusChanged-=FolderSizeStatusChanged; foreach (var project in Projects) project.Dispose(); }
+}
+
+
+
+public sealed record BreadcrumbItem(string Name, ICommand Command);
+public sealed record OperationRow(string Source, string Status, string Destination, string Details);

@@ -1,0 +1,156 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using PWE.App.ViewModels;
+using PWE.Core.Domain;
+
+namespace PWE.App.Views;
+
+public partial class ExplorerView : UserControl
+{
+    public ExplorerView()
+    {
+        InitializeComponent();
+        ProjectTree.BrowseReselected+=async node => { if (Model is { } vm) await vm.SelectNodeAsync(node); };
+    }
+    private MainViewModel? Model => DataContext as MainViewModel;
+    private async void OnTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e) { if (Model is { } vm) await vm.SelectNodeAsync(e.NewValue as TreeFolderNodeViewModel); }
+    private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) { if (Model is not { } vm) return; vm.SelectedEntries.Clear(); vm.SelectedEntries.AddRange(Files.SelectedItems.Cast<FileEntry>()); vm.SelectionChanged(); }
+    private async void OnDoubleClick(object sender, MouseButtonEventArgs e) { if (Model is { } vm) await vm.OpenAsync(); }
+    private void OnSort(object sender, RoutedEventArgs e) { if (sender is GridViewColumnHeader { Tag: string column }) Model?.Sort(column); }
+    private void OnRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if(e.OriginalSource is DependencyObject source && ItemsControl.ContainerFromElement(Files,source) is ListViewItem item)
+        { if(!item.IsSelected) { Files.SelectedItems.Clear(); item.IsSelected=true; } Files.Focus(); }
+    }
+    private void OnFilesContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (Files.ContextMenu is ExplorerAppContextMenu menu)
+            menu.IncludeExternalCommands = (e.CursorLeft == -1 && e.CursorTop == -1) ||
+                (e.OriginalSource is DependencyObject source && ItemsControl.ContainerFromElement(Files, source) is ListViewItem);
+    }
+    private void OnProjectContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (Model is not { } vm || ProjectTree.ContextMenu is not ExplorerAppContextMenu menu)
+        {
+            e.Handled=true;
+            return;
+        }
+        var row=e.OriginalSource is DependencyObject source
+            ? ItemsControl.ContainerFromElement(null,source) as TreeViewItem : null;
+        var node=row?.DataContext as TreeFolderNodeViewModel;
+        bool keyboard=e.CursorLeft==-1 && e.CursorTop==-1;
+        IReadOnlyList<TreeFolderNodeViewModel> targets=keyboard ? ProjectTree.GetContextSelection(null) : [];
+        if (targets.Count==0 && node is not null) targets=ProjectTree.GetContextSelection(node);
+        PrepareProjectContextMenu(vm,menu,targets);
+    }
+    internal void PrepareProjectContextMenu(MainViewModel vm, ExplorerAppContextMenu menu, IReadOnlyList<TreeFolderNodeViewModel> targets)
+    {
+        menu.ProjectTargets=targets;
+        PopulateProjectMenu(vm,menu,targets,workspaceActions:targets.Count==0);
+        if (targets.Count==0)
+            menu.Items.Insert(0,new MenuItem { Header="프로젝트 추가…", Command=vm.RegisterCommand });
+    }
+    private void OnProjectManageClick(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm || sender is not Button button) return;
+        var selection=ProjectTree.GetContextSelection(null);
+        if (selection.Count==1)
+        {
+            var projectId=selection[0].Project.Id;
+            selection=vm.Projects.Where(root=>root.Project.Id==projectId).ToArray();
+        }
+        else if (selection.Any(node=>node.RelativePath.Length>0)) selection=[];
+        var menu=new ContextMenu { PlacementTarget=button, Placement=PlacementMode.Bottom };
+        PopulateProjectMenu(vm,menu,selection,workspaceActions:true);
+        menu.IsOpen=true;
+    }
+    private static void PopulateProjectMenu(MainViewModel vm, ContextMenu menu, IReadOnlyList<TreeFolderNodeViewModel> nodes, bool workspaceActions)
+    {
+        menu.Items.Clear();
+        if (workspaceActions)
+        {
+            Add("기본 루트 설정…",vm.DefaultRootCommand);
+            if (vm.Projects.Any(root=>root.IsExpanded))
+                Add("전체 접기",MainViewModel.Cmd(() => { vm.CollapseProjects(); return Task.CompletedTask; }));
+        }
+        if (nodes.Count==0) return;
+        if (workspaceActions) menu.Items.Add(new Separator());
+
+        bool roots=nodes.All(node=>node.RelativePath.Length==0 && !node.IsFile && !node.IsLink);
+        bool subfolders=nodes.All(node=>node.RelativePath.Length>0 && !node.IsFile && !node.IsLink);
+        if (nodes.Count==1)
+        {
+            var node=nodes[0];
+            if (!node.IsLink) Add(node.IsFile ? "열기" : "파일 목록에서 열기",MainViewModel.Cmd(()=>vm.OpenTreeItemAsync(node)));
+            Add("탐색기에서 열기",MainViewModel.Cmd(()=>vm.ShowTreeItemInExplorerAsync(node)));
+        }
+        Add(nodes.Count>1 ? "선택한 경로 복사" : "경로 복사",MainViewModel.Cmd(() => { CopyTreePaths(nodes); return Task.CompletedTask; }));
+        if (roots)
+        {
+            menu.Items.Add(new Separator());
+            if (nodes.Count==1)
+            {
+                var id=nodes[0].Project.Id;
+                Add("별칭 변경…",MainViewModel.Cmd(()=>vm.AliasAsync(id)));
+                Add("색상 변경",MainViewModel.Cmd(()=>vm.ColorAsync(id)));
+                Add("위로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,-1)),vm.CanMoveProject(id,-1));
+                Add("아래로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,1)),vm.CanMoveProject(id,1));
+                Add("경로 재연결…",MainViewModel.Cmd(()=>vm.ReconnectAsync(id)));
+            }
+            Add(nodes.Count>1 ? "선택한 프로젝트 등록 해제…" : "등록 해제…",
+                MainViewModel.Cmd(()=>vm.UnregisterProjectsAsync(nodes)));
+        }
+        else if (subfolders)
+        {
+            menu.Items.Add(new Separator());
+            if (nodes.Count==1)
+            {
+                var node=nodes[0];
+                if (node.CanStartInside) Add(node.InsideActionText,node.StartInsideCommand);
+                if (node.CanCancelInside) Add("내부 분석 취소",node.CancelInsideCommand);
+            }
+            Add(nodes.Count>1 ? "선택한 폴더를 프로젝트로 등록…" : "프로젝트로 등록…",
+                MainViewModel.Cmd(()=>vm.RegisterFoldersAsync(nodes.Select(node=>node.NameToolTip).ToArray())));
+        }
+
+        void Add(string label, ICommand command, bool enabled=true) =>
+            menu.Items.Add(new MenuItem { Header=label, Command=command, IsEnabled=enabled });
+    }
+    private static void CopyTreePaths(IEnumerable<TreeFolderNodeViewModel> nodes) =>
+        Clipboard.SetText(string.Join(Environment.NewLine,nodes.Select(node=>node.NameToolTip).Distinct(StringComparer.OrdinalIgnoreCase)));
+    private void OnKeyDown(object sender, KeyEventArgs e)
+    {
+        var pressedKey=e.Key==Key.System ? e.SystemKey : e.Key;
+        if (pressedKey==Key.F && Keyboard.Modifiers==ModifierKeys.Control)
+        { NameFilterBox.Focus(); NameFilterBox.SelectAll(); e.Handled=true; return; }
+        if (pressedKey==Key.Escape && NameFilterBox.IsKeyboardFocusWithin)
+        { NameFilterBox.Clear(); if (Model is { } filterModel) filterModel.Filter=""; e.Handled=true; return; }
+        if (Keyboard.FocusedElement is TextBoxBase or ButtonBase or MenuItem) return;
+        if (Model is not { } vm) return;
+        var key=e.Key==Key.System ? e.SystemKey : e.Key;
+        var modifiers=Keyboard.Modifiers;
+        if (ProjectTree.IsKeyboardFocusWithin)
+        {
+            if (modifiers==ModifierKeys.Control && key==Key.C)
+            {
+                var nodes=ProjectTree.GetContextSelection(null);
+                if (nodes.Count==0 && ProjectTree.SelectedItem is TreeFolderNodeViewModel { IsFile:true, IsNotice:false } file)
+                    nodes=[file];
+                if (nodes.Count>0) MainViewModel.Cmd(() => { CopyTreePaths(nodes); return Task.CompletedTask; }).Execute(null);
+                e.Handled=true;
+                return;
+            }
+            if (key is Key.Enter or Key.F2 || (modifiers==ModifierKeys.Control && key is Key.X or Key.V)) return;
+        }
+        if(key==Key.A && modifiers==ModifierKeys.Control && Files.IsKeyboardFocusWithin) { Files.SelectAll(); e.Handled=true; return; }
+        ICommand? command = key switch
+        {
+            Key.Left when modifiers==ModifierKeys.Alt=>vm.BackCommand, Key.Right when modifiers==ModifierKeys.Alt=>vm.ForwardCommand, Key.Up when modifiers==ModifierKeys.Alt=>vm.UpCommand,
+            Key.F5=>vm.RefreshCommand, Key.F2=>vm.RenameCommand, Key.Back=>vm.UpCommand,
+            Key.C when modifiers==ModifierKeys.Control=>vm.CopyCommand, Key.X when modifiers==ModifierKeys.Control=>vm.CutCommand, Key.V when modifiers==ModifierKeys.Control=>vm.PasteCommand, Key.Enter=>vm.OpenCommand, _=>null
+        };
+        if (command?.CanExecute(null)==true) { command.Execute(null); e.Handled=true; }
+    }
+}

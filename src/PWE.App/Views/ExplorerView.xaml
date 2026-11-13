@@ -1,0 +1,119 @@
+<UserControl x:Class="PWE.App.Views.ExplorerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:PWE.App.ViewModels" xmlns:views="clr-namespace:PWE.App.Views"
+             PreviewKeyDown="OnKeyDown" Background="{DynamicResource Pwe.Background}" FontSize="13">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/PWE.App;component/Themes/ExplorerTheme.xaml"/></ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+            <views:GridLengthConverter x:Key="GridLength"/><views:LocalTimeConverter x:Key="LocalTime"/><views:SizeConverter x:Key="Size"/>
+            <views:EntryIconConverter x:Key="EntryIcon"/><views:TreeEntryIconConverter x:Key="TreeEntryIcon"/>
+            <Style x:Key="TreeSelectionText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource Pwe.TextSecondary}"/>
+                <Style.Triggers><DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}}" Value="True"><Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}}"/></DataTrigger></Style.Triggers>
+            </Style>
+            <Style x:Key="TreeSizeText" TargetType="TextBlock" BasedOn="{StaticResource TreeSelectionText}"><Setter Property="Foreground" Value="{Binding SizeColor}"/></Style>
+            <HierarchicalDataTemplate DataType="{x:Type vm:TreeFolderNodeViewModel}" ItemsSource="{Binding Children}">
+                <Border CornerRadius="3" BorderThickness="1" Padding="2,0" Margin="-2,0,0,0">
+                    <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Background" Value="Transparent"/><Style.Triggers><DataTrigger Binding="{Binding IsInFolderSelection}" Value="True"><Setter Property="BorderBrush" Value="{StaticResource Pwe.Accent}"/><Setter Property="Background" Value="{StaticResource Pwe.AccentSoft}"/></DataTrigger><MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding IsInFolderSelection}" Value="True"/><Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Background" Value="Transparent"/><Setter Property="BorderBrush" Value="{StaticResource Pwe.Accent}"/></MultiDataTrigger></Style.Triggers></Style></Border.Style>
+                    <StackPanel Orientation="Horizontal" MinHeight="24">
+                    <Ellipse Width="6" Height="6" Fill="{Binding Color}" Margin="0,0,4,0" VerticalAlignment="Center">
+                        <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding RelativePath}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Ellipse.Style>
+                    </Ellipse>
+                    <Rectangle Width="16" Height="16" Margin="2,0,6,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type TreeViewItem}}}"><Rectangle.OpacityMask><ImageBrush Stretch="Uniform"><ImageBrush.ImageSource><MultiBinding Converter="{StaticResource TreeEntryIcon}"><Binding Path="IsFile"/><Binding Path="IsLink"/></MultiBinding></ImageBrush.ImageSource></ImageBrush></Rectangle.OpacityMask></Rectangle>
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding NameToolTip}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding SizeText}" Style="{StaticResource TreeSizeText}" ToolTip="{Binding SizeToolTip}" FontWeight="SemiBold" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                    <ProgressBar Width="46" Height="5" Margin="5,0,0,0" Maximum="100" Value="{Binding SizeRatio, Mode=OneWay}" Foreground="{Binding SizeColor}" Visibility="{Binding HasSizeRatio, Converter={StaticResource VisibleIfTrue}}" ToolTip="{Binding SizeToolTip}" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Availability}" Style="{StaticResource TreeSelectionText}" Margin="5,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                </StackPanel>
+                </Border>
+            </HierarchicalDataTemplate>
+            <Style TargetType="TreeViewItem">
+                <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}"/><Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}"/>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <DockPanel LastChildFill="True">
+        <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource Pwe.Border}" BorderThickness="0,1,0,0" Background="{StaticResource Pwe.Surface}" Padding="16,6" ToolTip="삭제 및 폴더 변경 제한 · 외부 잘라내기 미지원">
+            <DockPanel><TextBlock DockPanel.Dock="Right" Text="{Binding ItemCount}" Foreground="{StaticResource Pwe.TextSecondary}"/><TextBlock Text="{Binding Status}" Foreground="{StaticResource Pwe.TextSecondary}" TextTrimming="CharacterEllipsis"/></DockPanel>
+        </Border>
+        <Expander DockPanel.Dock="Bottom" Header="최근 파일 작업 결과" IsExpanded="{Binding HasOperationIssues, Mode=OneWay}" Visibility="{Binding HasOperationRows, Converter={StaticResource VisibleIfTrue}}" Margin="16,4">
+            <ListView ItemsSource="{Binding OperationRows}" MaxHeight="160" ScrollViewer.CanContentScroll="True" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"><ListView.View><GridView><GridViewColumn Header="항목" Width="350" DisplayMemberBinding="{Binding Source}"/><GridViewColumn Header="결과" Width="100" DisplayMemberBinding="{Binding Status}"/><GridViewColumn Header="실제 대상" Width="280" DisplayMemberBinding="{Binding Destination}"/><GridViewColumn Header="안내" Width="300" DisplayMemberBinding="{Binding Details}"/></GridView></ListView.View></ListView>
+        </Expander>
+        <Grid Margin="12">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="{Binding LeftPanelWidth, Mode=TwoWay, Converter={StaticResource GridLength}}" MinWidth="180" MaxWidth="600"/><ColumnDefinition Width="6"/><ColumnDefinition Width="*" MinWidth="0"/></Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="{StaticResource Pwe.Surface}" BorderBrush="{StaticResource Pwe.Border}" BorderThickness="1" Padding="10">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <DockPanel Margin="2,0,0,7">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Command="{Binding RegisterCommand}" Style="{StaticResource Pwe.IconButton}" ToolTip="프로젝트 추가" ToolTipService.ShowsToolTipOnKeyboardFocus="True" AutomationProperties.Name="프로젝트 추가"><Image Source="{StaticResource Pwe.Icon.FolderAdd}" Width="16" Height="16"/></Button>
+                                <Button x:Name="ProjectManageButton" Click="OnProjectManageClick" Style="{StaticResource Pwe.IconButton}" Margin="4,0,0,0" ToolTip="프로젝트 관리" ToolTipService.ShowsToolTipOnKeyboardFocus="True" AutomationProperties.Name="프로젝트 관리"><Image Source="{StaticResource Pwe.Icon.More}" Width="16" Height="16"/></Button>
+                            </StackPanel>
+                            <TextBlock Text="프로젝트" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Pwe.Text}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <TextBlock Text="{Binding FolderSelectionCount, ElementName=ProjectTree, StringFormat=선택 {0}개}" Foreground="{StaticResource Pwe.AccentHover}" FontSize="12" Margin="2,0,0,4"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Visible"/><Style.Triggers><DataTrigger Binding="{Binding FolderSelectionCount, ElementName=ProjectTree}" Value="0"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger><DataTrigger Binding="{Binding FolderSelectionCount, ElementName=ProjectTree}" Value="1"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                        <WrapPanel><CheckBox Content="용량 큰 순" IsChecked="{Binding TreeSizeDescending}" Style="{StaticResource Pwe.CheckBox}" Margin="2,0,10,4" ToolTip="각 폴더의 항목을 완료된 용량 순으로 정렬합니다."/><CheckBox Content="용량 계산" IsChecked="{Binding IsFolderSizeEnabled}" Style="{StaticResource Pwe.CheckBox}" Margin="2,0,0,4" ToolTip="프로젝트 용량은 자동 계산하며 선택한 폴더는 아래 패널에서 내부 분석할 수 있습니다. 숨김 파일도 포함됩니다."/></WrapPanel>
+                        <TextBlock Text="{Binding FolderSizeStatus}" Foreground="{StaticResource Pwe.TextSecondary}" FontSize="12" Margin="2,0,0,7" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Border x:Name="SelectedFolderPanel" DockPanel.Dock="Bottom" Visibility="{Binding HasFolderSelection, Converter={StaticResource VisibleIfTrue}}" Background="{StaticResource Pwe.SurfaceMuted}" BorderBrush="{StaticResource Pwe.Border}" BorderThickness="1" CornerRadius="4" Padding="8" Margin="0,8,0,0" MaxHeight="240">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel DataContext="{Binding SelectedTreeNode}">
+                            <TextBlock Text="현재 탐색 폴더" Foreground="{StaticResource Pwe.TextSecondary}" FontSize="12"/><TextBlock Text="{Binding Name}" ToolTip="{Binding NameToolTip}" Foreground="{StaticResource Pwe.Text}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                            <TextBlock Text="{Binding SizeText}" Foreground="{Binding SizeColor}" ToolTip="{Binding SizeToolTip}" FontSize="12" Margin="0,3,0,0"/>
+                            <WrapPanel Margin="0,6,0,0" Visibility="{Binding CanAnalyzeInside, Converter={StaticResource VisibleIfTrue}}"><Button Content="{Binding InsideActionText}" Command="{Binding StartInsideCommand}" IsEnabled="{Binding CanStartInside}" ToolTip="{Binding InsideToolTip}" Style="{StaticResource Pwe.SubtleButton}" Margin="0,0,4,0"/><Button Content="취소" Command="{Binding CancelInsideCommand}" Visibility="{Binding CanCancelInside, Converter={StaticResource VisibleIfTrue}}" ToolTip="이 폴더의 내부 분석만 취소합니다" Style="{StaticResource Pwe.SubtleButton}"/></WrapPanel>
+                            <TextBlock Text="{Binding InsideStatus}" ToolTip="{Binding InsideToolTip}" Foreground="{StaticResource Pwe.TextSecondary}" TextWrapping="Wrap" FontSize="12" Margin="0,4,0,0" Visibility="{Binding CanAnalyzeInside, Converter={StaticResource VisibleIfTrue}}"/>
+                            <Expander Header="{Binding BreakdownTitle}" Visibility="{Binding HasBreakdown, Converter={StaticResource VisibleIfTrue}}" ToolTip="{Binding BreakdownToolTip}" Margin="0,6,0,0" FontSize="12"><Grid Margin="8,4,0,2"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/></Grid.RowDefinitions><TextBlock Text="일반 폴더"/><TextBlock Grid.Column="1" Text="{Binding BreakdownFolders}" Margin="10,0,0,0"/><TextBlock Grid.Row="1" Text="직접 파일"/><TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding BreakdownFiles}" Margin="10,0,0,0"/><TextBlock Grid.Row="2" Text="숨김 항목"/><TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding BreakdownHidden}" Margin="10,0,0,0"/><TextBlock Grid.Row="3" Text="합계" FontWeight="SemiBold"/><TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding BreakdownTotal}" Margin="10,0,0,0" FontWeight="SemiBold"/></Grid></Expander>
+                        </StackPanel></ScrollViewer>
+                    </Border>
+                    <views:ProjectTreeView x:Name="ProjectTree" BrowseNode="{Binding SelectedTreeNode, Mode=OneWay}" ItemsSource="{Binding Projects}" SelectedItemChanged="OnTreeSelected" ContextMenuOpening="OnProjectContextMenuOpening" Background="Transparent" BorderThickness="0" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+                        <views:ProjectTreeView.ContextMenu><views:ExplorerAppContextMenu/></views:ProjectTreeView.ContextMenu>
+                    </views:ProjectTreeView>
+                </DockPanel>
+            </Border>
+            <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+            <DockPanel Grid.Column="2" Margin="6,0,0,0">
+                <StackPanel DockPanel.Dock="Top">
+                    <WrapPanel Margin="0,0,0,4">
+                        <Button Style="{StaticResource Pwe.IconButton}" Command="{Binding BackCommand}" ToolTip="뒤로 (Alt+왼쪽)" AutomationProperties.Name="뒤로"><Image Source="{StaticResource Pwe.Icon.Back}" Width="16" Height="16"/></Button>
+                        <Button Style="{StaticResource Pwe.IconButton}" Command="{Binding ForwardCommand}" ToolTip="앞으로 (Alt+오른쪽)" AutomationProperties.Name="앞으로"><Image Source="{StaticResource Pwe.Icon.Forward}" Width="16" Height="16"/></Button>
+                        <Button Style="{StaticResource Pwe.IconButton}" Command="{Binding UpCommand}" ToolTip="상위 폴더 (Alt+위쪽)" AutomationProperties.Name="상위 폴더"><Image Source="{StaticResource Pwe.Icon.Up}" Width="16" Height="16"/></Button>
+                        <Button Style="{StaticResource Pwe.IconButton}" Command="{Binding RefreshCommand}" ToolTip="새로 고침 (F5)" AutomationProperties.Name="새로 고침"><Image Source="{StaticResource Pwe.Icon.Refresh}" Width="16" Height="16"/></Button>
+                        <Button Content="새 폴더" Command="{Binding NewFolderCommand}" Style="{StaticResource Pwe.Button}" Margin="8,0,3,4"/><Button Content="복사" Command="{Binding CopyCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,3,4"/><Button Content="잘라내기" Command="{Binding CutCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,3,4"/><Button Content="붙여넣기" Command="{Binding PasteCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,3,4"/><Button Content="이름 변경" Command="{Binding RenameCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,3,4"/>
+                        <Border Margin="0,0,3,4" MinHeight="32" VerticalAlignment="Top"
+                                Background="{StaticResource Pwe.Surface}" BorderBrush="{StaticResource Pwe.Border}"
+                                BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
+                            <Menu Style="{StaticResource Pwe.Menu}" Background="Transparent" VerticalAlignment="Center">
+                                <MenuItem Header="더 보기" MinHeight="30" Padding="10,5"
+                                          FocusVisualStyle="{StaticResource Pwe.FocusVisual}">
+                                    <MenuItem Header="속성" Command="{Binding PropertiesCommand}"/>
+                                    <MenuItem Header="탐색기에서 위치 열기" Command="{Binding ExplorerCommand}"/>
+                                    <MenuItem Header="경로 복사" Command="{Binding CopyPathCommand}"/>
+                                </MenuItem>
+                            </Menu>
+                        </Border>
+                        <CheckBox Content="숨김 표시" IsChecked="{Binding ShowHidden}" Style="{StaticResource Pwe.CheckBox}" VerticalAlignment="Center" Margin="8,0,4,4"/><Button Content="작업 취소" Command="{Binding CancelOperationCommand}" Visibility="{Binding IsFileOperationRunning, Converter={StaticResource VisibleIfTrue}}" Style="{StaticResource Pwe.SubtleButton}" Margin="4,0,0,4"/>
+                    </WrapPanel>
+                    <ItemsControl x:Name="BreadcrumbTrail" ItemsSource="{Binding Breadcrumbs}" Margin="0,0,0,4"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel><ItemsControl.ItemTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Image Source="{StaticResource Pwe.Icon.ChevronRight}" Width="12" Height="12" Margin="2,0"/><Button Command="{Binding Command}" ToolTip="이 폴더로 이동" Style="{StaticResource Pwe.BreadcrumbButton}"><TextBlock Text="{Binding Name}"/></Button></StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+                    <Grid Margin="0,0,0,6"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBlock Text="현재 경로" VerticalAlignment="Center" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,0,8,0"/><TextBox Grid.Column="1" Text="{Binding CurrentPath, Mode=OneWay}" IsReadOnly="True" Style="{StaticResource Pwe.TextBox}" ToolTip="현재 실제 경로"/><Button Grid.Column="2" Content="경로 복사" Command="{Binding CopyCurrentPathCommand}" Style="{StaticResource Pwe.Button}" Margin="6,0,0,0"/></Grid>
+                    <Grid Margin="0,0,0,8"><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><TextBlock Text="이름으로 필터" VerticalAlignment="Center" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,0,8,0"/><TextBox x:Name="NameFilterBox" Grid.Column="1" Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Pwe.TextBox}" AutomationProperties.Name="현재 폴더 이름 필터" ToolTip="현재 폴더 이름 필터 (Ctrl+F, Escape로 지우기)"/></Grid>
+                    <TextBlock Text="파일 목록을 불러오는 중…" Foreground="{StaticResource Pwe.TextSecondary}" FontSize="12" Margin="0,0,0,4" Visibility="{Binding IsListingLoading, Converter={StaticResource VisibleIfTrue}}"/>
+                </StackPanel>
+                <Grid>
+                    <ListView x:Name="Files" ItemsSource="{Binding Entries}" SelectedItem="{Binding TreeSelectedFile, Mode=OneWay}" SelectionMode="Extended" SelectionChanged="OnSelectionChanged" MouseDoubleClick="OnDoubleClick" PreviewMouseRightButtonDown="OnRightClick" ContextMenuOpening="OnFilesContextMenuOpening" Style="{StaticResource Pwe.ListView}" ItemContainerStyle="{StaticResource Pwe.ListViewItem}" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+                        <ListView.ContextMenu><views:ExplorerAppContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"><MenuItem Header="열기" Command="{Binding OpenCommand}"/><Separator/><MenuItem Header="복사" Command="{Binding CopyCommand}"/><MenuItem Header="잘라내기" Command="{Binding CutCommand}"/><MenuItem Header="붙여넣기" Command="{Binding PasteCommand}"/><MenuItem Header="이름 변경" Command="{Binding RenameCommand}"/><MenuItem Header="새 폴더" Command="{Binding NewFolderCommand}"/><MenuItem Header="휴지통 삭제 (현재 미지원)" IsEnabled="False"/><Separator/><MenuItem Header="경로 복사" Command="{Binding CopyPathCommand}"/><MenuItem Header="탐색기에서 위치 열기" Command="{Binding ExplorerCommand}"/><MenuItem Header="속성" Command="{Binding PropertiesCommand}"/></views:ExplorerAppContextMenu></ListView.ContextMenu>
+                        <ListView.View><GridView ColumnHeaderContainerStyle="{StaticResource Pwe.GridHeader}">
+                            <GridViewColumn Width="300"><GridViewColumn.Header><GridViewColumnHeader Content="이름" Tag="name" Click="OnSort"/></GridViewColumn.Header><GridViewColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Margin="0,0,8,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{Binding Kind, Converter={StaticResource EntryIcon}}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="{Binding Name}" VerticalAlignment="Center"/></StackPanel></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                            <GridViewColumn Width="120" DisplayMemberBinding="{Binding Type}"><GridViewColumnHeader Content="유형" Tag="type" Click="OnSort"/></GridViewColumn>
+                            <GridViewColumn Width="110"><GridViewColumn.Header><GridViewColumnHeader Content="크기 (B)" Tag="size" Click="OnSort"/></GridViewColumn.Header><GridViewColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding SizeBytes, Converter={StaticResource Size}}" TextAlignment="Right" HorizontalAlignment="Stretch" FontFamily="Consolas"/></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                            <GridViewColumn Width="180" DisplayMemberBinding="{Binding LastWriteUtc, Converter={StaticResource LocalTime}}"><GridViewColumnHeader Content="수정 시각" Tag="modified" Click="OnSort"/></GridViewColumn>
+                        </GridView></ListView.View>
+                    </ListView>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="{Binding ShowEmptyState, Converter={StaticResource VisibleIfTrue}}"><TextBlock Text="{Binding EmptyTitle}" FontSize="15" FontWeight="SemiBold" TextAlignment="Center" Foreground="{StaticResource Pwe.Text}"/><TextBlock Text="{Binding EmptyHint}" FontSize="12" TextAlignment="Center" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,6,0,0" TextWrapping="Wrap"/></StackPanel>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>
+
+

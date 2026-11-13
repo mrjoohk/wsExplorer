@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PWE.Core/PWE.Core.csproj" />
+    <Project Path="src/PWE.Windows/PWE.Windows.csproj" />
+    <Project Path="src/PWE.App/PWE.App.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PWE.Core.Tests/PWE.Core.Tests.csproj" />
+    <Project Path="tests/PWE.Windows.Tests/PWE.Windows.Tests.csproj" />
+    <Project Path="tests/PWE.UiTests/PWE.UiTests.csproj" />
+  </Folder>
+</Solution>

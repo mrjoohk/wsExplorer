@@ -1,0 +1,125 @@
+{
+  "startedUtc": "2026-11-02T05:46:21.8099348+00:00",
+  "endedUtc": "2026-11-02T05:46:22.3699053+00:00",
+  "fixtureRoot": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086",
+  "status": "Failed",
+  "expectedSha256": "2CDC0D1C077B9139ACE2B5191A5375F85C385E5167B692591A7D215B4B43B0F2",
+  "checks": [
+    "CreateDirectory: native callback destination exists",
+    "Copy: original and copy hashes equal expected SHA256",
+    "Move: copied source absent, moved hash matches, original fixture source preserved",
+    "Rename: prior name absent, renamed hash matches, original fixture source preserved",
+    "Recycle: refused before native execution; fixture file remains"
+  ],
+  "results": [
+    {
+      "OperationId": "52e51989-d160-44e7-9874-c91fdb677acf",
+      "OverallStatus": "Succeeded",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\copied",
+          "ActualDestination": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\copied",
+          "Status": "Succeeded",
+          "HResult": 0,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": null
+    },
+    {
+      "OperationId": "fa48bc7f-284e-475c-a28b-76cb21f43a71",
+      "OverallStatus": "Succeeded",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\source.bin",
+          "ActualDestination": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\copied\\source.bin",
+          "Status": "Succeeded",
+          "HResult": 0,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": null
+    },
+    {
+      "OperationId": "c0538d2e-ac7b-4320-96a6-61bdf0c85866",
+      "OverallStatus": "Succeeded",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\moved",
+          "ActualDestination": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\moved",
+          "Status": "Succeeded",
+          "HResult": 0,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": null
+    },
+    {
+      "OperationId": "f0feb67c-9d1f-496a-bf23-e9ac4ad3a93c",
+      "OverallStatus": "Indeterminate",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\copied\\source.bin",
+          "ActualDestination": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\moved\\source.bin",
+          "Status": "Indeterminate",
+          "HResult": 2555912,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": true,
+      "Error": null
+    },
+    {
+      "OperationId": "d5dffe29-67e6-4e31-bea2-a7f45b08962a",
+      "OverallStatus": "Indeterminate",
+      "Items": [
+        {
+          "SourcePath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\moved\\source.bin",
+          "ActualDestination": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-35793623a40b49978ee773fb8cddc086\\moved\\renamed.bin",
+          "Status": "Indeterminate",
+          "HResult": 2555912,
+          "Error": null,
+          "RecycleEvidence": null
+        }
+      ],
+      "WasAborted": false,
+      "ReconciliationRequired": true,
+      "Error": null
+    },
+    {
+      "OperationId": "e8d98a06-ea54-43d4-ac00-facdd638db56",
+      "OverallStatus": "Rejected",
+      "Items": [],
+      "WasAborted": false,
+      "ReconciliationRequired": false,
+      "Error": {
+        "Code": "RecycleUnavailable",
+        "UserMessage": "Recycle-only safety has not been validated; deletion is disabled.",
+        "Retryable": false,
+        "HResult": null,
+        "ContextId": null
+      }
+    }
+  ],
+  "mismatches": [
+    "Move: overall=Indeterminate, aborted=False, reconcile=True",
+    "Move: item=Indeterminate, HRESULT=0x00270008",
+    "Rename: overall=Indeterminate, aborted=False, reconcile=True",
+    "Rename: item=Indeterminate, HRESULT=0x00270008"
+  ],
+  "cleaned": true,
+  "crossVolume": "NotRun: all native operations were within one temp fixture volume",
+  "recycle": "Rejected only; no native delete/recycle attempted",
+  "nativeInFlight": false
+}

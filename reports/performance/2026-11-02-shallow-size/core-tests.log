@@ -1,0 +1,7 @@
+xUnit.net v3 In-Process Runner v4.0.2+0c7aa4991f (64-bit .NET 10.0.14)
+  Discovering: PWE.Core.Tests
+  Discovered:  PWE.Core.Tests
+  Starting:    PWE.Core.Tests
+  Finished:    PWE.Core.Tests (ID = 'cdbcd221dd8660e27b0aefb729b1eeb13729ad35076d8d28cccbee266f3d6165')
+=== TEST EXECUTION SUMMARY ===
+   PWE.Core.Tests  Total: 36, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 0.116s

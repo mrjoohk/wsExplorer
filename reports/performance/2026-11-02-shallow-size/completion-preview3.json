@@ -1,0 +1,1248 @@
+{
+  "label": "preview3",
+  "fixture": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-completion-019f826b976e4c47892526dd6f288a56",
+  "dataRoot": "K:\\01.workspace\\AI_workspace\\wsExplorer\\artifacts\\bench-size\\state-old-735315e74ec240df83179c99f6209865",
+  "elapsedMs": 45559.2306,
+  "result": {
+    "State": 3,
+    "LogicalBytes": 2752512,
+    "FileCount": 2688,
+    "VisitedEntries": 2784,
+    "SkippedEntries": 0,
+    "MeasuredAtUtc": "2026-11-02T10:23:36.6793392+00:00",
+    "Note": null
+  },
+  "expectedBytes": 2752512,
+  "expectedFileCount": 2688,
+  "rootGeneration": 639292117714663430,
+  "rootView": {
+    "ProjectId": "03cb6ddc-8412-4bc3-9328-47d0d73cadf4",
+    "RootPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-completion-019f826b976e4c47892526dd6f288a56",
+    "Generation": 639292117714663430,
+    "RelativePath": "",
+    "Folder": {
+      "State": 3,
+      "LogicalBytes": 2752512,
+      "FileCount": 2688,
+      "VisitedEntries": 2784,
+      "SkippedEntries": 0,
+      "MeasuredAtUtc": "2026-11-02T10:23:36.6793392+00:00",
+      "Note": null
+    },
+    "Parent": null,
+    "Project": {
+      "State": 3,
+      "LogicalBytes": 2752512,
+      "FileCount": 2688,
+      "VisitedEntries": 2784,
+      "SkippedEntries": 0,
+      "MeasuredAtUtc": "2026-11-02T10:23:36.6793392+00:00",
+      "Note": null
+    }
+  },
+  "status": {
+    "ProjectId": "03cb6ddc-8412-4bc3-9328-47d0d73cadf4",
+    "ProjectName": "preview3",
+    "Position": 1,
+    "ProjectCount": 1,
+    "State": 3,
+    "VisitedEntries": 2784,
+    "CompletedDirectories": 97,
+    "RestCount": 1,
+    "Note": null
+  },
+  "processCpuMs": 703.125,
+  "privateBytesBefore": 11505664,
+  "privateBytesAfter": 18100224,
+  "directFileCount": 128,
+  "directFileBytes": 131072,
+  "directFileRatios": [
+    {
+      "name": "root-000.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-001.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-002.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-003.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-004.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-005.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-006.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-007.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-008.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-009.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-010.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-011.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-012.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-013.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-014.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-015.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-016.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-017.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-018.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-019.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-020.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-021.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-022.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-023.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-024.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-025.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-026.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-027.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-028.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-029.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-030.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-031.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-032.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-033.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-034.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-035.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-036.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-037.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-038.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-039.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-040.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-041.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-042.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-043.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-044.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-045.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-046.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-047.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-048.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-049.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-050.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-051.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-052.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-053.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-054.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-055.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-056.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-057.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-058.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-059.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-060.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-061.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-062.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-063.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-064.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-065.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-066.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-067.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-068.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-069.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-070.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-071.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-072.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-073.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-074.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-075.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-076.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-077.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-078.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-079.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-080.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-081.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-082.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-083.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-084.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-085.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-086.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-087.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-088.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-089.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-090.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-091.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-092.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-093.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-094.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-095.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-096.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-097.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-098.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-099.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-100.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-101.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-102.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-103.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-104.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-105.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-106.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-107.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-108.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-109.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-110.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-111.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-112.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-113.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-114.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-115.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-116.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-117.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-118.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-119.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-120.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-121.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-122.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-123.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-124.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-125.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-126.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    },
+    {
+      "name": "root-127.bin",
+      "bytes": 1024,
+      "ratio": 0.0003720238095238095
+    }
+  ],
+  "children": [
+    {
+      "name": "folder-00",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:22:52.8789149+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-01",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:22:54.2260339+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-02",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:22:55.573349+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-03",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:22:56.9183761+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-04",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:22:58.2854193+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-05",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:22:59.6361558+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-06",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:00.967208+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-07",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:02.3165792+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-08",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:03.6671111+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-09",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:05.0202696+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-10",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:06.3597881+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-11",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:07.6992329+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-12",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:09.0187564+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-13",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:10.3693529+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-14",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:11.7004915+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-15",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:13.0441333+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-16",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:14.3879868+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-17",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:15.7439883+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-18",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:17.0946038+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-19",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:18.4472795+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-20",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:19.7872675+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-21",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:21.142169+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-22",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:22.5698277+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-23",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:23.9053604+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-24",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:25.2415368+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-25",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:26.5747483+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-26",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:27.9294578+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-27",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:29.2680922+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-28",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:30.607707+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-29",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:31.9604141+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-30",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:33.2986292+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    },
+    {
+      "name": "folder-31",
+      "expectedBytes": 81920,
+      "expectedFiles": 80,
+      "actual": {
+        "State": 3,
+        "LogicalBytes": 81920,
+        "FileCount": 80,
+        "VisitedEntries": 82,
+        "SkippedEntries": 0,
+        "MeasuredAtUtc": "2026-11-02T10:23:34.637001+00:00",
+        "Note": null
+      },
+      "projectBytes": 2752512,
+      "ratio": 0.02976190476190476,
+      "matches": true
+    }
+  ],
+  "valid": true
+}

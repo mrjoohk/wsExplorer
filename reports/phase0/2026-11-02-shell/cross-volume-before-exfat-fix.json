@@ -1,0 +1,207 @@
+{
+  "startedUtc": "2026-11-02T05:56:05.9697615+00:00",
+  "endedUtc": "2026-11-02T05:56:05.9834174+00:00",
+  "sourceRoot": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-e59929518b584841897c27e17c829ed8",
+  "targetRoot": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-e59929518b584841897c27e17c829ed8",
+  "status": "Failed",
+  "checks": [
+    "Copy: policy refused Unknown, HRESULT=0x80070057: Unable to verify filesystem identity."
+  ],
+  "results": [],
+  "probeDiagnostics": [
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-e59929518b584841897c27e17c829ed8\\payload.bin",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-e59929518b584841897c27e17c829ed8\\payload.bin",
+      "Identity": "5651DB90:002000000010CEDA",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-e59929518b584841897c27e17c829ed8",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local\\Temp\\PWE-ShellFixture-e59929518b584841897c27e17c829ed8",
+      "Identity": "5651DB90:003800000010CED3",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local\\Temp",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local\\Temp",
+      "Identity": "5651DB90:00020000000002B6",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData\\Local",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData\\Local",
+      "Identity": "5651DB90:000600000010F5AF",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user\\AppData",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user\\AppData",
+      "Identity": "5651DB90:000600000010F59D",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users\\user",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users\\user",
+      "Identity": "5651DB90:0004000000000296",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\Users",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\Users",
+      "Identity": "5651DB90:0001000000000DD0",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "C:\\",
+      "Exists": true,
+      "IsDirectory": true,
+      "IsReparsePoint": false,
+      "FinalPath": "C:\\",
+      "Identity": "5651DB90:0005000000000005",
+      "CaseSensitive": false,
+      "Error": null
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-e59929518b584841897c27e17c829ed8\\copy",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools\\phase0-cross-volume-e59929518b584841897c27e17c829ed8",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer\\.tools",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace\\wsExplorer",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace\\AI_workspace",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    },
+    {
+      "NormalizedPath": "K:\\01.workspace",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    },
+    {
+      "NormalizedPath": "K:\\",
+      "Exists": true,
+      "IsDirectory": false,
+      "IsReparsePoint": false,
+      "FinalPath": null,
+      "Identity": null,
+      "CaseSensitive": false,
+      "Error": {
+        "Code": "Unknown",
+        "UserMessage": "Unable to verify filesystem identity.",
+        "Retryable": false,
+        "HResult": -2147024809,
+        "ContextId": null
+      }
+    }
+  ],
+  "cleaned": true,
+  "inFlight": false
+}

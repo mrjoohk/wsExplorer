@@ -1,0 +1,27 @@
+{
+  "status": "failed",
+  "failure": "System.ComponentModel.Win32Exception (5): An error occurred trying to start process \u0027C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\powershell.exe\u0027 with working directory \u0027K:\\01.workspace\\AI_workspace\\wsExplorer\u0027. \uC561\uC138\uC2A4\uAC00 \uAC70\uBD80\uB418\uC5C8\uC2B5\uB2C8\uB2E4.\r\n   at System.Diagnostics.Process.StartWithCreateProcess(ProcessStartInfo startInfo)\r\n   at System.Diagnostics.Process.Start(ProcessStartInfo startInfo)\r\n   at PWE.App.Composition.FolderSizeImpactRunner.StartProbe(String fixture) in K:\\01.workspace\\AI_workspace\\wsExplorer\\src\\PWE.App\\Composition\\FolderSizeImpactRunner.cs:line 269\r\n   at PWE.App.Composition.FolderSizeImpactRunner.RunAsync(AppServices services, MainWindow window, String reportPath) in K:\\01.workspace\\AI_workspace\\wsExplorer\\src\\PWE.App\\Composition\\FolderSizeImpactRunner.cs:line 56",
+  "runtime": "10.0.14",
+  "os": "Microsoft Windows NT 10.0.26200.0",
+  "logicalProcessors": 16,
+  "elapsedSeconds": 7.9547799,
+  "fixtureFiles": 6000,
+  "fixtureFileBytes": 1024,
+  "externalReadBytes": 4096,
+  "externalProbeSamplesPerTrial": 300,
+  "trialsPerMode": 3,
+  "configuredMetadataEntriesPerSecond": 500,
+  "physicallySettled": true,
+  "fixtureCleaned": true,
+  "trials": [],
+  "pauses": [],
+  "limitations": [
+    "Single-machine cached local I/O on a freshly written temporary fixture; disk caches were not flushed.",
+    "Other process uses Normal priority; each sample times File.GetAttributes and opening/reading/closing a 4KiB file. Startup, Add-Type compilation and 50 warmups occur before GO and are excluded.",
+    "Trial order is baseline then active, repeated three times; no claim about cold disks, HDDs, network volumes, heavy workloads, or OS-wide zero impact.",
+    "Dispatcher measures 50ms timer scheduling lag in an offscreen WPF window, not physical display presentation.",
+    "App CPU includes its WPF harness; normalized CPU divides by all logical processors. Private bytes are before/after samples, not a guaranteed peak.",
+    "Active-scan evidence is increasing visited-entry progress and an incomplete task through the probe; Complete/Partial progress requires successful native background mode in FolderSizeService."
+  ],
+  "completedAtUtc": "2026-11-02T07:24:55.7101533+00:00"
+}
