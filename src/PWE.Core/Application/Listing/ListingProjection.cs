@@ -7,7 +7,8 @@ public static class ListingProjection
     public static IReadOnlyList<FileEntry> Apply(IEnumerable<FileEntry> entries, string? filter = null,
         string sortColumn = "name", bool descending = false)
     {
-        var items = entries.Where(e => string.IsNullOrEmpty(filter) || e.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var nameFilter = NameFilter.Parse(filter);
+        var items = (nameFilter.IsEmpty ? entries : entries.Where(nameFilter.IsMatch)).ToArray();
         Array.Sort(items, (a, b) =>
         {
             int result = b.IsDirectory.CompareTo(a.IsDirectory);
