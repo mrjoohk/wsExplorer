@@ -83,7 +83,8 @@ ICMP ping은 Windows 방화벽 기본값에서 막히는 경우가 많아 사용
 - 사용: 연결 직전에만 복호화하고 호출 뒤 버퍼를 지운다. 계정이 없는 대상은 현재 로그온 계정으로 연결한다.
 - 연결 정리: 앱이 만든 임시 연결만 배포 종료 후 `WNetCancelConnection2`로 끊는다. 사용자가 이미 맺어 둔 연결은 건드리지 않는다.
 - 1219 오류: Windows는 한 서버에 계정 하나로만 연결할 수 있다. 다른 계정으로 이미 연결돼 있으면 자동으로 끊지 않고 주황 상태로 안내한다.
-- 의존성: `System.Security.Cryptography.ProtectedData` NuGet 패키지(Microsoft). self-contained 배포본에 포함한다.
+- 의존성: `ProtectedData`는 앱이 이미 쓰는 Windows Desktop 공유 프레임워크(WPF)에 들어 있어 별도 NuGet 참조가 필요 없다(참조를 추가하면 NU1510 경고로 제거 대상이 된다).
+- 평문 차단: `protectedPassword`는 DPAPI 암호문 머리(버전 1과 기본 공급자 GUID)를 가진 Base64만 저장할 수 있다. Base64로 읽히는 평문(`Passw0rd` 등)도 저장 단계에서 거부한다.
 
 ## 6. 미리보기(차이 계산)
 
@@ -166,7 +167,7 @@ Linux 대상은 같은 계약의 `SftpDeployTransport`로 추가한다(SSH.NET �
 | 단계 | 내용 | 완료 기준 |
 |---|---|---|
 | D1 | Core 모델·호스트/경로 검증·`DeploymentPlanner` | 판정 표 전 경우 단위 테스트 — **구현됨**(`DeploymentModels`, `DeploymentRules`, `DeploymentPlanner`, `NameFilter.IsExcluded`; Core 테스트 52개 추가) |
-| D2 | 프로필·계정 저장(DPAPI)·실행 기록 | 평문 비밀번호 미저장 검사, 손상·상위 버전 파일 처리 |
+| D2 | 프로필·계정 저장(DPAPI)·실행 기록 | 평문 비밀번호 미저장 검사, 손상·상위 버전 파일 처리 — **구현됨**(`DeploymentStoreRules`, `IDeploySecretProtector`/`DpapiSecretProtector`, `DeployProfileStore`·`DeployAccountStore`, `DeployRunLog`; 테스트 28개 추가. 앱 화면 연결은 D4) |
 | D3 | `SmbDeployTransport` 확인·복사 | 로컬 공유(`\\localhost\<시험 공유>`)와 임시 폴더 대상 통합 테스트, 잠금·읽기 전용·취소 |
 | D4 | 배포 창·계정 관리 창·우클릭 메뉴 | 900×600/1200×800 배치, 키보드·접근 이름, 상태 색+문구 |
 | D5 | 실제 다른 PC 2대 이상 검증 | AT-028~033 실행 기록을 `reports/`에 남김 |

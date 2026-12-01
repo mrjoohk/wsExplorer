@@ -166,7 +166,15 @@ status는 Started 또는 파일 작업 전체 결과의 Succeeded/CompletedWithS
 
 ## 7. 네트워크 배포 데이터
 
-설계 단계 형식이다(구현 전). 저장은 기존 문서와 같이 임시 파일을 거쳐 교체하고, 더 높은 schemaVersion은 읽기 전용으로 열어 덮어쓰지 않는다. [네트워크 배포 설계](network-deployment-design.md).
+D2에서 저장 형식을 구현했다(`DeploymentStoreRules`, `PWE.Windows.Deployment`). 화면 연결은 D4다. [네트워크 배포 설계](network-deployment-design.md).
+
+- 저장: `AtomicJsonPublisher`로 임시 파일을 거쳐 교체하고 `deploy/backups/`에 직전 5개를 남긴다. 불러올 때의 SHA-256과 지금 파일이 다르면 저장을 거부한다(다른 창의 저장을 덮지 않음).
+- revision: 문서 `revision`은 저장마다 1 증가. 프로필별 `revision`은 새 프로필 1, 내용이 바뀐 프로필만 1 증가하며 실행 기록이 이 값을 인용한다.
+- 손상 파일: JSON 오류·필수 값 누락·검증 실패는 "손상"으로 읽고 덮어쓰지 않는다. 사용자가 확인하면 `deploy/recovery/<파일>.<시각>.<id>.corrupt`로 옮긴 뒤 새로 저장한다.
+- 상위 버전: 더 높은 `schemaVersion`은 읽기 전용이며 저장·옮기기 모두 거부한다.
+- 미완성 프로필: 항목·대상·대상 경로가 비어 있어도 저장할 수 있다. 들어 있는 값은 형식을 검사한다(대상 주소는 정규화된 값, 같은 대상·경로 중복 금지, 동시 배포 1~4).
+
+`deploy/profiles.json`:
 
 ```json
 {
@@ -176,6 +184,7 @@ status는 Started 또는 파일 작업 전체 결과의 Succeeded/CompletedWithS
     {
       "id": "0b6f6a3e-5d1c-4f1e-9a51-8d0f3c6b2a10",
       "name": "시험장 PC",
+      "revision": 2,
       "protocol": "smb",
       "items": [
         { "id": "5c1e…", "sourcePath": "D:\\work\\app\\bin\\Release", "kind": "directory", "contentsOnly": true },
@@ -197,11 +206,37 @@ status는 Started 또는 파일 작업 전체 결과의 Succeeded/CompletedWithS
 ```json
 {
   "schemaVersion": 1,
+  "revision": 1,
   "accounts": [
     { "id": "a71c…", "label": "시험장", "userName": ".\\deploy", "protectedPassword": "<DPAPI CurrentUser 암호문 Base64>" }
   ]
 }
 ```
 
-- `protectedPassword`는 같은 Windows 사용자·PC에서만 복호화된다. 복호화에 실패하면 계정을 지우지 않고 "비밀번호 다시 입력 필요"로 표시한다. 평문 필드는 두지 않으며 읽을 때 `password` 같은 평문 필드가 있으면 무시하고 경고한다.
-- `deploy/runs/<runId>.json`: `runId`, 시작·종료 시각, 프로필 ID·revision, 대상별 `host`·상태·건수, 상대 경로별 결과·HRESULT. 비밀번호·원본 전체 경로는 기록하지 않는다. 최근 100건을 넘으면 오래된 기록부터 지운다.
+- `protectedPassword`는 같은 Windows 사용자·PC에서만 복호화된다(DPAPI CurrentUser, 앱 고유 entropy). 복호화에 실패하면 계정을 지우지 않고 "비밀번호 다시 입력 필요"로 표시한다. 값은 DPAPI 암호문 머리를 가진 Base64만 허용하므로 평문은 저장되지 않는다. `null`은 비밀번호 없음이다.
+- 평문 필드는 두지 않는다. 읽을 때 `password`·`pwd`·`secret` 같은 이름의 필드가 있으면 값은 무시하고 필드 이름만 경고하며, 다음 저장 때 파일에서 사라진다.
+- `deploy/runs/<runId>.json`(runId는 하이픈 없는 GUID): 시작 때 쓰고 끝날 때 같은 파일을 다시 쓴다. 최근 100건(파일 수정 시각 기준)을 넘으면 오래된 기록부터 지운다. 비밀번호·원본 전체 경로는 기록하지 않으며, 항목 경로가 드라이브·UNC·`..`를 포함하면 저장을 거부한다. `Same`으로 건너뛴 파일은 개수만 남기고 목록에 넣지 않는다.
+
+```json
+{
+  "schemaVersion": 1,
+  "runId": "7c0e…",
+  "profileId": "0b6f6a3e-5d1c-4f1e-9a51-8d0f3c6b2a10",
+  "profileRevision": 2,
+  "profileName": "시험장 PC",
+  "startedUtc": "2026-12-01T09:00:00+00:00",
+  "finishedUtc": "2026-12-01T09:01:12+00:00",
+  "targets": [
+    {
+      "targetId": "e3d1…", "host": "192.168.0.10", "destination": "deploy\\app",
+      "outcome": "partiallyFailed", "copied": 12, "skipped": 340, "failed": 1, "bytesCopied": 5242880,
+      "items": [
+        { "relativePath": "bin\\app.exe", "status": "failed", "hResult": -2147024864, "message": "다른 프로세스가 사용 중" }
+      ],
+      "message": null, "hResult": null
+    }
+  ]
+}
+```
+
+`outcome`: `succeeded`·`partiallyFailed`·`failed`·`cancelled`·`notStarted`. 항목 `status`: `copied`·`skipped`·`failed`·`cancelled`·`notStarted`.
