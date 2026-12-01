@@ -43,6 +43,12 @@ public sealed class NameFilter
         return !excludes.Any(t => t.IsMatch(name, isDirectory));
     }
 
+    /// <summary>
+    /// True when an exclude ('!') term matches, ignoring include terms. Used for folders while walking a tree, so an include
+    /// term such as "*.dll" does not stop descent into folders whose names do not match it.
+    /// </summary>
+    public bool IsExcluded(string name, bool isDirectory) => excludes.Any(t => t.IsMatch(name, isDirectory));
+
     private abstract class Term
     {
         public abstract bool IsMatch(string name, bool isDirectory);
