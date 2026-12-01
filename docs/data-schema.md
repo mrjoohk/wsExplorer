@@ -16,6 +16,9 @@
   operations/
   recovery/
   folder-sizes/index.sqlite3  # 디렉터리 용량 결과 캐시, SQLite/WAL
+  deploy/profiles.json        # 네트워크 배포 프로필(7절)
+  deploy/accounts.json        # 배포 대상 계정, 비밀번호는 DPAPI 암호문만(7절)
+  deploy/runs/<runId>.json    # 배포 실행 기록, 최근 100건(7절)
 ```
 
 - `workspace.json`: 사용자 등록 정보와 Workspace 기본 설정. 사용자 명령이 성공할 때 저장한다.
@@ -160,3 +163,45 @@ status는 Started 또는 파일 작업 전체 결과의 Succeeded/CompletedWithS
 - 완료한 journal은 완료 시각이 7일 이상 지났거나 보존 대상 완료 기록이 1,000건을 초과하면 완료 시각·ID 순으로 오래된 것부터 정리한다. Started/Indeterminate의 미확인 기록은 이 개수와 자동 정리에서 제외하고 사용자 확인 전 보존한다. journal 게시는 설정 저장 모듈의 공통 원자적 JSON 게시 기능을 사용한다.
 - 일반 진단 로그는 파일 내용·전체 경로를 기본 제외하고 10 MiB × 5개로 순환한다. 사용자가 상세 진단을 켠 경우 경로 포함 여부를 안내하며 공유/내보내기는 별도 명령으로만 수행한다.
 - crash 복구용 경로 기록과 UI 상태가 모두 프로젝트 밖에 있는지 시험한다. 앱 로그는 Windows Undo 정보를 재현하지 않는다.
+
+## 7. 네트워크 배포 데이터
+
+설계 단계 형식이다(구현 전). 저장은 기존 문서와 같이 임시 파일을 거쳐 교체하고, 더 높은 schemaVersion은 읽기 전용으로 열어 덮어쓰지 않는다. [네트워크 배포 설계](network-deployment-design.md).
+
+```json
+{
+  "schemaVersion": 1,
+  "revision": 3,
+  "profiles": [
+    {
+      "id": "0b6f6a3e-5d1c-4f1e-9a51-8d0f3c6b2a10",
+      "name": "시험장 PC",
+      "protocol": "smb",
+      "items": [
+        { "id": "5c1e…", "sourcePath": "D:\\work\\app\\bin\\Release", "kind": "directory", "contentsOnly": true },
+        { "id": "9a2b…", "sourcePath": "D:\\work\\app\\config.json", "kind": "file" }
+      ],
+      "fileFilter": "!*.pdb;!*.tmp",
+      "destinationPath": "deploy\\app",
+      "targets": [
+        { "id": "e3d1…", "host": "192.168.0.10", "accountId": "a71c…", "enabled": true, "destinationOverride": null }
+      ],
+      "options": { "createDestination": false, "verifyHash": false, "maxParallelTargets": 2 }
+    }
+  ]
+}
+```
+
+`deploy/accounts.json`:
+
+```json
+{
+  "schemaVersion": 1,
+  "accounts": [
+    { "id": "a71c…", "label": "시험장", "userName": ".\\deploy", "protectedPassword": "<DPAPI CurrentUser 암호문 Base64>" }
+  ]
+}
+```
+
+- `protectedPassword`는 같은 Windows 사용자·PC에서만 복호화된다. 복호화에 실패하면 계정을 지우지 않고 "비밀번호 다시 입력 필요"로 표시한다. 평문 필드는 두지 않으며 읽을 때 `password` 같은 평문 필드가 있으면 무시하고 경고한다.
+- `deploy/runs/<runId>.json`: `runId`, 시작·종료 시각, 프로필 ID·revision, 대상별 `host`·상태·건수, 상대 경로별 결과·HRESULT. 비밀번호·원본 전체 경로는 기록하지 않는다. 최근 100건을 넘으면 오래된 기록부터 지운다.

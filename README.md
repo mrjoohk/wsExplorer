@@ -19,6 +19,7 @@ Windows 11에서 내부·외부 경로의 프로젝트를 한 화면으로 탐�
 | [구현 계획](docs/implementation-plan.md) | 검증 → MVP 의존성·완료 조건·후속 백로그 |
 | [Terra 병렬 구현 계획](docs/parallel-implementation-plan.md) | 비중복 모듈·단일 writer·3개 작업자 배정·공통 계약 |
 | [설계 결정](docs/decisions.md) | 주요 판단과 확정 시점 |
+| [네트워크 배포 설계](docs/network-deployment-design.md) | SMB 배포 프로필·연결 확인·계정 파일·미리보기·복사 계약(설계 초안) |
 | [최초 초안](reference/설계안%20초안.md) | 상세설계 입력 및 기존 요구사항 |
 
 구현 순서는 Phase 0 기술 검증 → 검증된 계약에 따른 Phase 1 통합이다. 실제 Shell 동일·교차 볼륨 작업, WPF 화면과 성능의 실행 증거를 기록하며, 아직 시험하지 않은 휴지통·외부 Cut·UNC 조건을 통과로 간주하지 않는다.

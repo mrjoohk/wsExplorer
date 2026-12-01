@@ -350,6 +350,7 @@ IFileOperation의 Undo/Recycle 관련 플래그는 요청 의미이며 모든 �
 - 같은 상대 경로 전환: `Location(ProjectId, RelativePath)`의 ProjectId만 바꾼 후보를 같은 경로 정책에 전달한다. 없으면 루트 이동을 제안한다.
 - 탭: `NavigationSession` 단위로 generation, history, filter, snapshot을 분리한다. 현재는 단일 세션이다. 파일 작업 큐와 프로젝트 등록은 공유한다.
 - 전체 검색: `ISearchService`가 ProjectId+RelativePath 결과와 취소/진행 상태를 반환한다. 현재 폴더 필터를 재귀 파일시스템 호출로 확장하지 않는다.
+- 네트워크 배포: `IDeployTransport`(SMB 구현 하나)와 별도 배포 큐로 등록 프로젝트 밖 원격 공유에 쓴다. 기존 `FileOperationService`·`PathPolicy` 경계를 넓히지 않는다. [네트워크 배포 설계](network-deployment-design.md).
 - 도구 연동: 명시된 실행 파일과 인수 배열을 사용하는 어댑터로 추가한다. 현재 버전을 확인하지 않은 외부 CLI 규약은 미리 고정하지 않는다.
 
 Phase 1 착수와 완료 판정은 각각 [Phase 0 게이트](phase-0-validation.md)와 [구현 계획](implementation-plan.md)을 따른다.
