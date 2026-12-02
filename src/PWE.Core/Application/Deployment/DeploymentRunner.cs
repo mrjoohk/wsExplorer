@@ -46,7 +46,7 @@ public sealed class DeploymentRunner
         IReadOnlyDictionary<Guid, DeployAccount> accounts, CancellationToken cancellationToken = default)
     {
         var connection = ConnectionFor(Guid.NewGuid(), profile, target, accounts);
-        if (!connection.IsSuccess) return new(target, InputProblem(target, connection.Error!), null);
+        if (!connection.IsSuccess) return new(target, InputCheck(target, connection.Error!), null);
         await using var session = await transport.ConnectAsync(connection.Value!, cancellationToken);
         if (session.Check.State != DeployTargetState.Ready) return new(target, session.Check, null);
         var listed = await session.ListAsync(layout.PathsToQuery, cancellationToken);
@@ -135,7 +135,8 @@ public sealed class DeploymentRunner
         }
     }
 
-    private static DeployTargetCheck InputProblem(DeployTarget target, AppError error) =>
+    /// <summary>Check result to show when <see cref="ConnectionFor"/> rejects a target's input (red for a bad address, amber otherwise).</summary>
+    public static DeployTargetCheck InputCheck(DeployTarget target, AppError error) =>
         DeploymentRules.ValidateHost(target.Host).IsSuccess
             ? new(DeployTargetState.Blocked, error.UserMessage)
             : new(DeployTargetState.Unreachable, "주소 형식 오류");

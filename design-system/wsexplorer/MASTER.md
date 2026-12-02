@@ -29,6 +29,7 @@ Theme source: `src/PWE.App/Themes/ExplorerTheme.xaml`.
 | Main / secondary text | #0F172A / #475569 |
 | Accent / hover / pressed | #2563EB / #1D4ED8 / #1E40AF |
 | Border | #CBD5E1 |
+| Status: ready / blocked / unreachable / unknown | #15803D (`Pwe.Success`) / #B45309 (`Pwe.Warning`) / #B91C1C (`Pwe.Danger`) / #94A3B8 (`Pwe.Disabled`); always paired with a status text |
 | Body / secondary text | 13 / 12 DIP |
 | Command / navigation target | 32 DIP minimum |
 | Tree row / file row | 24 / 32 DIP minimum |

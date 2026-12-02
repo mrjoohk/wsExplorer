@@ -6,7 +6,7 @@ namespace PWE.App.Views;
 internal static class ProjectListDialog
 {
     public static bool Show(string title, string summary, IEnumerable<string> details,
-        string accept = "확인", string? cancel = null)
+        string accept = "확인", string? cancel = null, Window? owner = null)
     {
         var panel = new DockPanel { Margin = new Thickness(20) };
         var heading = new TextBlock { Text = summary, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) };
@@ -27,7 +27,7 @@ internal static class ProjectListDialog
         var window = new Window
         {
             Title = title, Content = panel, Width = 620, Height = 360, MinWidth = 360, MinHeight = 250,
-            Owner = Application.Current.MainWindow, WindowStartupLocation = WindowStartupLocation.CenterOwner
+            Owner = owner ?? Application.Current.MainWindow, WindowStartupLocation = WindowStartupLocation.CenterOwner
         };
         ok.Click += (_, _) => window.DialogResult = true;
         return window.ShowDialog() == true;

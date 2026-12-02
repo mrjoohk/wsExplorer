@@ -51,6 +51,8 @@ public partial class MainWindow : Window
         if (!canClose && services is not null)
         {
             e.Cancel = true;
+            // A running deployment or unsaved profile edits are settled in the deployment window first.
+            if (!await Views.DeploymentWindow.CloseForShutdownAsync()) return;
             if (services.ViewModel.IsFileOperationRunning)
             {
                 if (MessageBox.Show(this, "파일 작업이 진행 중입니다. 취소를 요청할까요? 완료 후 다시 닫아 주세요.", "파일 작업", MessageBoxButton.YesNo) == MessageBoxResult.Yes)

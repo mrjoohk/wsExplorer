@@ -31,6 +31,7 @@ public partial class ExplorerView : UserControl
         if (Files.ContextMenu is ExplorerAppContextMenu menu)
             menu.IncludeExternalCommands = (e.CursorLeft == -1 && e.CursorTop == -1) ||
                 (e.OriginalSource is DependencyObject source && ItemsControl.ContainerFromElement(Files, source) is ListViewItem);
+        AddToDeploymentItem.IsEnabled = Files.SelectedItems.Count > 0;
     }
     private void OnProjectContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
@@ -76,6 +77,7 @@ public partial class ExplorerView : UserControl
             Add("기본 루트 설정…",vm.DefaultRootCommand);
             if (vm.Projects.Any(root=>root.IsExpanded))
                 Add("전체 접기",MainViewModel.Cmd(() => { vm.CollapseProjects(); return Task.CompletedTask; }));
+            Add("네트워크 배포…",MainViewModel.Cmd(()=>OpenDeploymentAsync(null)));
         }
         if (nodes.Count==0) return;
         if (workspaceActions) menu.Items.Add(new Separator());
@@ -89,6 +91,11 @@ public partial class ExplorerView : UserControl
             Add("탐색기에서 열기",MainViewModel.Cmd(()=>vm.ShowTreeItemInExplorerAsync(node)));
         }
         Add(nodes.Count>1 ? "선택한 경로 복사" : "경로 복사",MainViewModel.Cmd(() => { CopyTreePaths(nodes); return Task.CompletedTask; }));
+        if (nodes.All(node=>!node.IsLink && !node.IsNotice))
+        {
+            var paths=nodes.Select(node=>node.NameToolTip).Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+            Add("배포 프로필에 추가…",MainViewModel.Cmd(()=>OpenDeploymentAsync(paths)));
+        }
         if (roots)
         {
             menu.Items.Add(new Separator());
@@ -137,6 +144,17 @@ public partial class ExplorerView : UserControl
                 return dialog.ShowDialog()==true ? dialog.FolderName : null;
             });
         new CanonicalSyncWindow(model) { Owner=Application.Current.MainWindow }.Show();
+    }
+    /// <summary>Opens the deployment window; with paths, adds them to its selected profile (creating one when there is none).</summary>
+    private static async Task OpenDeploymentAsync(IReadOnlyList<string>? paths)
+    {
+        if ((Application.Current.MainWindow as MainWindow)?.Services is not { } services) return;
+        await DeploymentWindow.ShowAsync(services.Deployment,paths);
+    }
+    private void OnAddToDeployment(object sender, RoutedEventArgs e)
+    {
+        var paths=Files.SelectedItems.Cast<FileEntry>().Select(entry=>entry.FullPath).ToArray();
+        if (paths.Length>0) MainViewModel.Cmd(()=>OpenDeploymentAsync(paths)).Execute(null);
     }
     private static void CopyTreePaths(IEnumerable<TreeFolderNodeViewModel> nodes) =>
         Clipboard.SetText(string.Join(Environment.NewLine,nodes.Select(node=>node.NameToolTip).Distinct(StringComparer.OrdinalIgnoreCase)));

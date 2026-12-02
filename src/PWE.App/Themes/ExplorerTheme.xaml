@@ -13,6 +13,9 @@
   <SolidColorBrush x:Key="Pwe.BreadcrumbBorder" Color="#7FA6DF"/>
   <SolidColorBrush x:Key="Pwe.Danger" Color="#B91C1C"/>
   <SolidColorBrush x:Key="Pwe.Disabled" Color="#94A3B8"/>
+  <!-- Connection status dots (deployment): ready / reachable but blocked; Pwe.Danger is unreachable, Pwe.Disabled unknown. -->
+  <SolidColorBrush x:Key="Pwe.Success" Color="#15803D"/>
+  <SolidColorBrush x:Key="Pwe.Warning" Color="#B45309"/>
   <DrawingImage x:Key="Pwe.Icon.Folder"><DrawingImage.Drawing><GeometryDrawing Geometry="M1.5,4 L6,4 7.3,5.5 14.5,5.5 14.5,12.5 1.5,12.5 Z"><GeometryDrawing.Pen><Pen Brush="{StaticResource Pwe.TextSecondary}" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>
   <DrawingImage x:Key="Pwe.Icon.FolderAdd"><DrawingImage.Drawing><GeometryDrawing Geometry="M1.5,4 L6,4 7.3,5.5 14.5,5.5 14.5,12.5 1.5,12.5 Z M8,7 L8,11 M6,9 L10,9"><GeometryDrawing.Pen><Pen Brush="{StaticResource Pwe.TextSecondary}" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>
   <DrawingImage x:Key="Pwe.Icon.File"><DrawingImage.Drawing><GeometryDrawing Geometry="M4,1.5 L9,1.5 12.5,5 12.5,14.5 4,14.5 Z M9,1.5 L9,5 12.5,5"><GeometryDrawing.Pen><Pen Brush="{StaticResource Pwe.TextSecondary}" Thickness="1.4" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing></DrawingImage.Drawing></DrawingImage>

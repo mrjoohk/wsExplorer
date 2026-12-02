@@ -33,6 +33,8 @@ public sealed class AppServices : IDisposable
     public DiagnosticLog Diagnostics { get; }
     public FolderSizeService FolderSizes { get; }
     public PWE.Windows.FileSystem.Canonical.CanonicalSyncSettingsStore CanonicalSettings { get; }
+    /// <summary>Network deployment stores and SMB transport under &lt;data root&gt;/deploy.</summary>
+    public DeploymentDependencies Deployment { get; }
 
     public AppServices(string dataRoot, Func<nint> ownerWindow)
     {
@@ -40,6 +42,7 @@ public sealed class AppServices : IDisposable
         Diagnostics=new(DataRoot);
         Diagnostics.Write("app.started");
         CanonicalSettings = new(DataRoot);
+        Deployment = DeploymentDependencies.Create(DataRoot);
         var rules = new WindowsPathRules();
         var probe = new WindowsPathProbe(rules);
         var paths = new PathPolicy(rules, probe);
