@@ -109,10 +109,12 @@ ICMP ping은 Windows 방화벽 기본값에서 막히는 경우가 많아 사용
 
 ADR-002의 Shell `IFileOperation`은 대상마다 충돌 대화상자를 띄우고 "바뀐 파일만" 정책을 표현하지 못한다. 배포는 정본 배포(`CanonicalSyncService`)와 같은 방식의 자체 복사기를 쓴다(ADR-015).
 
-- 파일별 절차: 대상 폴더 생성(필요 시) → 같은 폴더의 `.<이름>.pwe-deploy-<runId>.tmp`로 복사 → 크기 확인(옵션: SHA-256 비교) → `File.Move(tmp, 대상, overwrite: true)`로 교체 → 원본 수정 시각 설정.
+- 파일별 절차: 원본이 미리보기 때와 같은지(크기·수정 시각) 확인 → 대상 폴더 생성(필요 시) → 같은 폴더의 `.<이름>.pwe-deploy-<runId>.tmp`로 복사 → 크기 확인(옵션: SHA-256 비교) → 임시 파일에 원본 수정 시각 설정 → `File.Move(tmp, 대상, overwrite: true)`로 교체.
+- 원본이 미리보기 뒤 바뀌었으면 그 파일은 Failed("다시 미리보기")로 두고 복사하지 않는다. 미리보기에서 본 내용과 다른 파일이 배포되지 않게 하기 위해서다.
+- 교체 실패 사유: SMB에서는 다른 프로그램이 연 파일과 읽기 전용 파일이 모두 "액세스 거부"로 돌아온다. 실패 뒤 대상 파일의 읽기 전용 속성과 공유 열기 가능 여부를 확인해 "읽기 전용" / "사용 중" / "권한 없음 또는 실행 중"으로 나눠 기록한다.
 - 교체가 실패하면(실행 중인 exe 잠금, 읽기 전용 속성, 권한) 해당 파일은 Failed로 기록하고 임시 파일을 지운다. 읽기 전용 속성을 자동으로 풀지 않는다.
 - 재시도: 네트워크 오류(`ERROR_NETNAME_DELETED`, `ERROR_UNEXP_NET_ERR`, `ERROR_SEM_TIMEOUT` 등)만 3초 간격 2회 재시도. 권한·잠금 오류는 재시도하지 않는다.
-- 남은 임시 파일: 비정상 종료로 남은 `*.pwe-deploy-*.tmp`는 같은 대상 경로에 다음 배포할 때 이 이름 형식에 맞는 파일만 지운다.
+- 남은 임시 파일: 비정상 종료로 남은 `.*.pwe-deploy-*.tmp`는 다음 배포가 그 폴더에 처음 쓸 때 지운다. 이름 형식이 맞고 1시간 넘게 지난 다른 실행의 파일만 지운다. 다른 PC에서 같은 대상에 배포 중인 임시 파일을 지우지 않기 위해서다.
 - 순서: 대상 내부는 파일을 하나씩 순차 처리, 대상끼리는 `MaxParallelTargets`(기본 2, 최대 4)만큼 병렬. 기존 파일 작업 큐(`FileOperationService`)와 분리한다.
 - 취소: 파일 사이와 복사 스트림 중간에서 취소 토큰을 확인한다. 취소 시 진행 중 파일의 임시 파일만 지우고, 이미 교체된 파일은 되돌리지 않는다(롤백 없음, 결과에 명시).
 - 멈춘 SMB 호출: ADR-006과 같이 논리적 타임아웃(파일당 무진행 60초)으로 대상 상태를 "응답 없음"으로 바꾸고 다른 대상은 계속한다. 실제 OS 호출 강제 종료는 보장하지 않는다.
@@ -158,7 +160,12 @@ ADR-002의 Shell `IFileOperation`은 대상마다 충돌 대화상자를 띄우�
 | PWE.Windows | `SmbDeployTransport`(445 확인, WNet 연결, 열거, 임시 복사·교체), `DpapiAccountStore`, JSON 프로필·실행 기록 저장(`AtomicJsonPublisher` 재사용) |
 | PWE.App | `DeploymentWindow`, `DeploymentViewModel`, 계정 관리 창, 우클릭 메뉴 연결 |
 
-`IDeployTransport` 계약: `CheckAsync(target)` → TargetStatus, `ListAsync(target, relativePaths)` → 대상 메타데이터, `WriteFileAsync(target, relativePath, source, progress, ct)` → 임시 쓰기·교체·시각 설정, `DisconnectAsync(target)`.
+`IDeployTransport` 계약(D3에서 세션 형태로 확정): `ConnectAsync(connection)` → `IDeploySession`. 세션의 `Check`는 연결 확인 결과(대상 문제로 예외를 던지지 않음)이고, `ListAsync(relativePaths)` → 대상 메타데이터, `WriteFileAsync(planEntry, progress)` → 임시 쓰기·교체·시각 설정(파일 문제는 결과로 돌려줌), `DisposeAsync` → 이 세션이 만든 연결만 끊음. 계정 연결·정리처럼 대상별 상태가 생기므로 대상마다 메서드를 따로 부르는 대신 세션으로 묶었다.
+
+- `DeploymentRunner`(Core): 대상별로 연결 확인 → 목록 → `DeploymentPlanner.Compare` → 바뀐 파일 순차 복사를 수행한다. 대상끼리는 `MaxParallelTargets`만큼 병렬. 일시적 네트워크 오류만 3초 간격 2회 재시도하고, 재시도 뒤에도 끊겨 있거나 시간 초과면 그 대상의 나머지를 NotStarted로 두고 다른 대상은 계속한다. 결과는 `DeployRunRecord`로 돌려준다. `PreviewAsync`는 쓰지 않고 확인·비교만 한다.
+- `SmbDeployTransport`(Windows): 대상 목록은 파일마다 조회하지 않고 상위 폴더마다 한 번 열거한다(숨김·시스템 파일 포함). 계정 연결 전에 `NetUseGetInfo`로 기존 연결을 보고, 같은 계정이면 그대로 쓰고 다른 계정이면 1219 안내를 한다. 직접 맺은 연결만 세션 종료 때 끊는다. 비밀번호는 NUL로 끝나는 `char[]`로 넘기고 호출 직후 지운다.
+- 시간 제한(ADR-006): TCP 2초, 연결·속성·폴더 열거·교체 같은 단일 호출 15초, 파일 쓰기 무진행 60초. 제한을 넘은 OS 호출은 멈추지 않고 버리며, 버린 연결 호출이 나중에 성공하면 그 연결을 끊는다.
+- `LocalDeploySourceReader`(Windows): 원본을 재귀로 읽는다. 링크·Junction은 표시만 하고 들어가지 않으며, `!` 조건에 맞는 폴더에도 들어가지 않는다. 숨김·시스템 파일도 포함한다.
 
 Linux 대상은 같은 계약의 `SftpDeployTransport`로 추가한다(SSH.NET 등 라이브러리, 호스트 키 확인, 키 기반 인증, 계정 파일에 키 경로 저장). ADR-005에 따라 지금은 SMB 구현 하나만 만들고 빈 SFTP 구현이나 플러그인 로더는 만들지 않는다. 프로필에는 `Protocol` 필드를 두되 현재 값은 `smb` 하나다.
 
@@ -168,11 +175,13 @@ Linux 대상은 같은 계약의 `SftpDeployTransport`로 추가한다(SSH.NET �
 |---|---|---|
 | D1 | Core 모델·호스트/경로 검증·`DeploymentPlanner` | 판정 표 전 경우 단위 테스트 — **구현됨**(`DeploymentModels`, `DeploymentRules`, `DeploymentPlanner`, `NameFilter.IsExcluded`; Core 테스트 52개 추가) |
 | D2 | 프로필·계정 저장(DPAPI)·실행 기록 | 평문 비밀번호 미저장 검사, 손상·상위 버전 파일 처리 — **구현됨**(`DeploymentStoreRules`, `IDeploySecretProtector`/`DpapiSecretProtector`, `DeployProfileStore`·`DeployAccountStore`, `DeployRunLog`; 테스트 28개 추가. 앱 화면 연결은 D4) |
-| D3 | `SmbDeployTransport` 확인·복사 | 로컬 공유(`\\localhost\<시험 공유>`)와 임시 폴더 대상 통합 테스트, 잠금·읽기 전용·취소 |
+| D3 | `SmbDeployTransport` 확인·복사 | 로컬 공유(`\\localhost\<시험 공유>`)와 임시 폴더 대상 통합 테스트, 잠금·읽기 전용·취소 — **구현됨**(`IDeployTransport`/`IDeploySession`, `DeploymentRunner`, `SmbDeployTransport`, `LocalDeploySourceReader`; 테스트 31개 추가. 통합 테스트는 `\\localhost\C$\…\Temp`로 실제 SMB를 거친다) |
 | D4 | 배포 창·계정 관리 창·우클릭 메뉴 | 900×600/1200×800 배치, 키보드·접근 이름, 상태 색+문구 |
 | D5 | 실제 다른 PC 2대 이상 검증 | AT-028~033 실행 기록을 `reports/`에 남김 |
 
 D1·D2는 로컬에서 완료할 수 있다. D3의 실제 SMB 인증·1219·방화벽 동작과 D5는 시험용 Windows PC와 공유 폴더가 있어야 하며, 그 전에는 "UNC 쓰기 미검증" 상태를 유지한다.
+
+D3 검증 범위: 이 PC의 관리 공유를 통한 확인(초록, 폴더 없음, 배포 시 생성, 경로가 파일, 공유 없음, 쓰기 거부 ACL, 445 무응답, 주소 오류), 목록, 복사·교체·시각 보존·해시 확인, 읽기 전용·잠긴 대상, 취소, 원본 변경, 경로 이탈 거부, 오래된 임시 파일 정리를 자동 테스트로 확인했다. **미검증**: 저장된 계정으로 `WNetAddConnection2` 연결하기(시험 계정이 없어 실행하지 않음), 실제 1219 충돌, 다른 PC·방화벽·느린 링크의 시간 제한, 네트워크 단절 중 재시도. 이 항목은 D5에서 확인한다.
 
 ## 12. 위험과 열린 질문
 
