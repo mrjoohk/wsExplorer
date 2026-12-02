@@ -1,7 +1,7 @@
 <Window x:Class="PWE.App.Views.DeployAccountsWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="배포 계정 관리" Width="720" Height="440" MinWidth="560" MinHeight="320"
+        Title="배포 계정 관리" Width="760" Height="560" MinWidth="560" MinHeight="420"
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
         UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
         Background="{DynamicResource Pwe.Background}">
@@ -21,6 +21,25 @@
             </ItemsControl>
             <Button Content="손상된 파일 옮기기…" Command="{Binding SetAsideCommand}" Visibility="{Binding CanSetAside, Converter={StaticResource VisibleIfTrue}}"
                     Style="{StaticResource Pwe.Button}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
+            <Border Visibility="{Binding HasIni, Converter={StaticResource VisibleIfTrue}}" Margin="0,8,0,0" Padding="10,6"
+                    Background="{StaticResource Pwe.Surface}" BorderBrush="{StaticResource Pwe.Border}" BorderThickness="1" CornerRadius="4">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Content="account.ini 열기" Command="{Binding OpenIniCommand}" Style="{StaticResource Pwe.Button}" Margin="6,0,0,0"
+                                    ToolTip="메모장으로 엽니다. 파일이 없으면 예시가 든 파일을 만듭니다."/>
+                            <Button Content="다시 읽기" Command="{Binding ReloadIniCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="4,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock Text="{Binding IniSummary}" TextWrapping="Wrap" Foreground="{StaticResource Pwe.Text}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock Text="{Binding IniPath}" ToolTip="{Binding IniPath}" FontSize="11" Foreground="{StaticResource Pwe.TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    <ScrollViewer MaxHeight="110" VerticalScrollBarVisibility="Auto" Margin="0,4,0,0">
+                        <ItemsControl ItemsSource="{Binding IniLines}" AutomationProperties.Name="account.ini 항목">
+                            <ItemsControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" FontSize="12" Foreground="{StaticResource Pwe.TextSecondary}" TextWrapping="Wrap"/></DataTemplate></ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
         </StackPanel>
         <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
             <StackPanel DockPanel.Dock="Left" Orientation="Horizontal">

@@ -191,9 +191,19 @@ internal sealed class DeploymentDialogs(DeploymentDependencies deps) : IDeployme
     {
         var window = new DeployAccountsWindow { Owner = Owner };
         var vm = new DeployAccountsViewModel(deps.Accounts, deps.Protector, new DeployAccountDialogs(window),
-            id => Model?.AccountUsage(id) ?? []);
+            id => Model?.AccountUsage(id) ?? [], deps.AccountIni, OpenInNotepad);
         window.DataContext = vm;
         window.Loaded += async (_, _) => await vm.LoadAsync();
         window.ShowDialog();
+    }
+
+    /// <summary>Opens account.ini in Notepad (always available) rather than whatever app owns .ini files.</summary>
+    private void OpenInNotepad(string path)
+    {
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("notepad.exe") { ArgumentList = { path }, UseShellExecute = false }); }
+        catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            Report("account.ini 열기", "메모장을 열지 못했습니다: " + e.Message, ["파일 위치: " + path]);
+        }
     }
 }

@@ -39,14 +39,52 @@ public sealed class DeployAccountsViewModel : ObservableObject
     private IReadOnlyList<string> notices = [];
     private bool busy;
 
+    private readonly DeployAccountIniFile? ini;
+    private readonly Action<string> openFile;
+    private IReadOnlyList<string> iniLines = [];
+    private string iniSummary = "";
+
     /// <param name="usage">Where an account is used (profile names and hosts), shown before it is deleted.</param>
-    public DeployAccountsViewModel(DeployAccountStore store, IDeploySecretProtector protector, IDeployAccountDialogs dialogs, Func<Guid, IReadOnlyList<string>> usage)
+    /// <param name="ini">account.ini shown read-only here; null hides that section.</param>
+    /// <param name="openFile">Opens a file in the user's editor.</param>
+    public DeployAccountsViewModel(DeployAccountStore store, IDeploySecretProtector protector, IDeployAccountDialogs dialogs, Func<Guid, IReadOnlyList<string>> usage,
+        DeployAccountIniFile? ini = null, Action<string>? openFile = null)
     {
         this.store = store; this.protector = protector; this.dialogs = dialogs; this.usage = usage;
+        this.ini = ini; this.openFile = openFile ?? (_ => { });
         AddCommand = Command(AddAsync, () => CanWrite);
         EditCommand = Command(EditAsync, () => CanWrite && Selected is not null);
         DeleteCommand = Command(DeleteAsync, () => CanWrite && Selected is not null);
         SetAsideCommand = Command(SetAsideAsync, () => !busy && documentStatus == DeployDocumentStatus.Corrupt);
+        OpenIniCommand = Command(OpenIniAsync, () => this.ini is not null);
+        ReloadIniCommand = Command(LoadIniAsync, () => this.ini is not null);
+    }
+
+    public bool HasIni => ini is not null;
+    public string IniPath => ini?.FilePath ?? "";
+    public string IniSummary { get => iniSummary; private set { iniSummary = value; Changed(); } }
+    /// <summary>One line per host section ("host → user, 비밀번호 있음") and the problems found, never password values.</summary>
+    public IReadOnlyList<string> IniLines { get => iniLines; private set { iniLines = value; Changed(); } }
+    public ICommand OpenIniCommand { get; }
+    public ICommand ReloadIniCommand { get; }
+
+    private async Task LoadIniAsync()
+    {
+        if (ini is null) return;
+        var read = await ini.ReadAsync();
+        IniSummary = !read.Exists ? "account.ini 없음 — '열기'를 누르면 예시가 든 파일을 만듭니다."
+            : $"account.ini: 대상 {read.ByHost.Count}개 · 비밀번호는 이 파일에 평문으로 있습니다. 대상의 계정이 '(account.ini/로그온)'일 때 씁니다.";
+        IniLines = [.. read.ByHost.OrderBy(p => p.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(p => $"{p.Key} → {p.Value.UserName} ({(p.Value.ProtectedPassword is null ? "비밀번호 없음" : "비밀번호 있음")})"),
+            .. read.Problems.Concat(read.Warnings).Select(p => "[확인] " + p)];
+    }
+
+    private async Task OpenIniAsync()
+    {
+        if (ini is null) return;
+        if (ini.CreateTemplate()) Status = "account.ini를 예시와 함께 만들었습니다. 비밀번호를 적고 저장한 뒤 '다시 읽기'를 누르세요.";
+        openFile(ini.FilePath);
+        await LoadIniAsync();
     }
 
     public ObservableCollection<DeployAccountRow> Accounts { get; } = [];
@@ -64,6 +102,7 @@ public sealed class DeployAccountsViewModel : ObservableObject
 
     public async Task LoadAsync()
     {
+        await LoadIniAsync();
         var load = await store.LoadAsync();
         if (!load.IsSuccess) { documentStatus = DeployDocumentStatus.Corrupt; sha = null; Notices = [load.Error!.UserMessage]; Apply(DeployAccountsDocument.Empty); return; }
         Apply(load.Value!);

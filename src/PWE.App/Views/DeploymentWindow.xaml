@@ -171,11 +171,12 @@
                             </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
                             <GridViewColumn Header="계정" Width="150"><GridViewColumn.CellTemplate><DataTemplate>
                                 <ComboBox ItemsSource="{Binding DataContext.AccountChoices, RelativeSource={RelativeSource AncestorType=Window}}" SelectedValuePath="Id" DisplayMemberPath="Text"
-                                          SelectedValue="{Binding AccountChoice}" Width="134" AutomationProperties.Name="연결 계정"/>
+                                          SelectedValue="{Binding AccountChoice}" Width="134" AutomationProperties.Name="연결 계정"
+                                          ToolTip="(account.ini/로그온): account.ini에 이 IP 섹션이 있으면 그 계정, 없으면 현재 Windows 로그온으로 연결합니다.&#x0a;저장된 계정을 고르면 account.ini보다 우선합니다."/>
                             </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
                             <GridViewColumn Header="실제 경로 · 미리보기 · 결과" Width="260"><GridViewColumn.CellTemplate><DataTemplate>
                                 <StackPanel>
-                                    <TextBlock Text="{Binding UncText}" ToolTip="{Binding UncText}" FontSize="12" Foreground="{StaticResource Pwe.TextMuted}" TextTrimming="CharacterEllipsis" AutomationProperties.Name="대상 실제 경로"/>
+                                    <TextBlock Text="{Binding PathLine}" ToolTip="{Binding PathLine}" FontSize="12" Foreground="{StaticResource Pwe.TextMuted}" TextTrimming="CharacterEllipsis" AutomationProperties.Name="대상 실제 경로"/>
                                     <TextBlock Text="{Binding InfoText}" ToolTip="{Binding InfoText}" Style="{StaticResource InfoText}"/>
                                     <ProgressBar Value="{Binding Progress, Mode=OneWay}" Minimum="0" Maximum="100" Height="3" Margin="0,2,0,0" Visibility="{Binding ShowProgress, Converter={StaticResource VisibleIfTrue}}" AutomationProperties.Name="대상 배포 진행률"/>
                                 </StackPanel>

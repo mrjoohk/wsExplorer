@@ -18,6 +18,7 @@
   folder-sizes/index.sqlite3  # 디렉터리 용량 결과 캐시, SQLite/WAL
   deploy/profiles.json        # 네트워크 배포 프로필(7절)
   deploy/accounts.json        # 배포 대상 계정, 비밀번호는 DPAPI 암호문만(7절)
+  deploy/account.ini          # 사용자가 직접 쓰는 IP별 계정·평문 비밀번호(선택, 앱은 읽기만, 7절)
   deploy/runs/<runId>.json    # 배포 실행 기록, 최근 100건(7절)
 ```
 
@@ -215,6 +216,14 @@ D2에서 저장 형식을 구현했다(`DeploymentStoreRules`, `PWE.Windows.Depl
 
 - `protectedPassword`는 같은 Windows 사용자·PC에서만 복호화된다(DPAPI CurrentUser, 앱 고유 entropy). 복호화에 실패하면 계정을 지우지 않고 "비밀번호 다시 입력 필요"로 표시한다. 값은 DPAPI 암호문 머리를 가진 Base64만 허용하므로 평문은 저장되지 않는다. `null`은 비밀번호 없음이다.
 - 평문 필드는 두지 않는다. 읽을 때 `password`·`pwd`·`secret` 같은 이름의 필드가 있으면 값은 무시하고 필드 이름만 경고하며, 다음 저장 때 파일에서 사라진다.
+- `deploy/account.ini`(선택, ADR-016 보완): 사용자가 쓰는 평문 파일. 앱은 없을 때 예시(주석만)를 만드는 것 외에는 쓰지 않는다. 섹션 이름은 대상 IP·호스트(`DeploymentRules.ValidateHost`로 정규화), 키는 `user`(필수), `password`(비면 비밀번호 없음), `label`(선택). `;`·`#`로 시작하는 줄은 주석이고 줄 중간 주석은 없다. 값 앞뒤 공백은 잘리며 큰따옴표로 감싸면 보존한다. 같은 호스트가 두 번 나오면 뒤의 것은 쓰지 않는다. 계정 ID는 호스트에서 만든 고정 GUID라 프로필에 저장되지 않는다.
+
+```ini
+[192.168.0.10]
+user=.\deployuser
+password=<사용자가 직접 입력>
+label=시험 PC 1
+```
 - `deploy/runs/<runId>.json`(runId는 하이픈 없는 GUID): 시작 때 쓰고 끝날 때 같은 파일을 다시 쓴다. 최근 100건(파일 수정 시각 기준)을 넘으면 오래된 기록부터 지운다. 비밀번호·원본 전체 경로는 기록하지 않으며, 항목 경로가 드라이브·UNC·`..`를 포함하면 저장을 거부한다. `Same`으로 건너뛴 파일은 개수만 남기고 목록에 넣지 않는다.
 
 ```json

@@ -174,7 +174,8 @@ public static class DeploymentStoreRules
 
     private static bool IsName(string? value) => !string.IsNullOrWhiteSpace(value) && value.Length <= NameLimit && value == value.Trim() && !value.Any(char.IsControl);
 
-    private static bool IsUserName(string? value)
+    /// <summary>"user", ".\user", "DOMAIN\user" or "user@domain".</summary>
+    public static bool IsUserName(string? value)
     {
         if (string.IsNullOrWhiteSpace(value) || value.Length > UserNameLimit || value != value.Trim() || value.Any(char.IsControl)) return false;
         var parts = value.Split('\\');

@@ -259,6 +259,95 @@ public sealed class DeploymentWindowTests
     });
 
     [Fact]
+    public Task AccountIniIsReadForEveryCheckAndNeverCopiedIntoAppFiles() => Sta(async () =>
+    {
+        using var env = new Env();
+        const string secret = "IniPa55;word#1";
+        Directory.CreateDirectory(env.DeployRoot);
+        var iniPath = Path.Combine(env.DeployRoot, "account.ini");
+        await File.WriteAllTextAsync(iniPath, $"[10.0.0.1]\nuser=.\\iniuser\npassword={secret}\n[10.0.0.2]\nuser=.\\other\npassword=x\n");
+        var saved = new DeployAccount(Guid.NewGuid(), "저장 계정", @".\saved", env.Deps.Protector.Protect("pw"));
+        Assert.True((await env.Deps.Accounts.SaveAsync(DeployAccountsDocument.Empty with { Accounts = [saved] }, null)).IsSuccess);
+
+        var vm = await env.CreateProfileAsync(@"deploy\app");
+        vm.AddPaths([env.SourceFile]);
+        vm.AddTargetCommand.Execute(null); vm.Targets[0].Host = "10.0.0.1";
+        vm.AddTargetCommand.Execute(null); vm.Targets[1].Host = "10.0.0.2";
+        vm.AddTargetCommand.Execute(null); vm.Targets[2].Host = "10.0.0.3";
+        var (fromIni, explicitAccount, noEntry) = (vm.Targets[0], vm.Targets[1], vm.Targets[2]);
+        explicitAccount.AccountChoice = saved.Id;
+        await Until(() => env.Transport.Connections.Any(c => c.Host == "10.0.0.2" && c.Account?.Id == saved.Id));
+
+        Assert.Equal(@"\\10.0.0.1\deploy\app  · account.ini: .\iniuser", fromIni.PathLine);
+        Assert.Contains("account.ini 항목 무시", explicitAccount.PathLine);
+        Assert.Equal(@"\\10.0.0.3\deploy\app", noEntry.PathLine);
+
+        Assert.True(await vm.PreviewAsync(null));
+        var iniConnection = env.Transport.Connections.Last(c => c.Host == "10.0.0.1");
+        Assert.Equal(@".\iniuser", iniConnection.Account!.UserName);
+        var decrypted = env.Deps.Protector.Unprotect(iniConnection.Account.ProtectedPassword!).Value!;
+        Assert.Equal(secret, new string(decrypted));
+        Array.Clear(decrypted);
+        Assert.Null(env.Transport.Connections.Last(c => c.Host == "10.0.0.3").Account);
+        Assert.Equal(saved.Id, env.Transport.Connections.Last(c => c.Host == "10.0.0.2").Account!.Id);
+
+        // Editing account.ini after the preview: the deploy reads it again and previews before copying.
+        await File.WriteAllTextAsync(iniPath, $"[10.0.0.1]\nuser=.\\changed\npassword={secret}\n");
+        int before = env.Transport.Connections.Count;
+        await vm.DeployAsync(null);
+        Assert.Contains(env.Transport.Connections.Skip(before), c => c.Host == "10.0.0.1" && c.Account?.UserName == @".\changed");
+        Assert.Equal(@"\\10.0.0.1\deploy\app  · account.ini: .\changed", fromIni.PathLine);
+        Assert.Equal(3, env.Transport.Writes.Count);
+
+        // The plain password lives only in account.ini: nothing the app wrote contains it (AT-030, app-written files).
+        var written = Directory.EnumerateFiles(Path.Combine(env.Root, "data"), "*", SearchOption.AllDirectories)
+            .Where(f => !f.Equals(iniPath, StringComparison.OrdinalIgnoreCase)).ToArray();
+        Assert.NotEmpty(written);
+        foreach (var file in written)
+        {
+            var bytes = await File.ReadAllBytesAsync(file);
+            Assert.False(Contains(bytes, System.Text.Encoding.UTF8.GetBytes(secret)), file);
+            Assert.False(Contains(bytes, System.Text.Encoding.Unicode.GetBytes(secret)), file);
+        }
+
+        // A broken account.ini is shown as a notice by line number, without values.
+        await File.WriteAllTextAsync(iniPath, $"[10.0.0.1]\npassword={secret}\n");
+        vm.RecheckCommand.Execute(null);
+        await Until(() => vm.Notices.Any(n => n.StartsWith("account.ini: 1행")));
+        Assert.DoesNotContain(vm.Notices, n => n.Contains(secret));
+        Assert.Equal(@"\\10.0.0.1\deploy\app", fromIni.PathLine);
+        vm.Dispose();
+
+        static bool Contains(byte[] haystack, byte[] needle) => haystack.AsSpan().IndexOf(needle) >= 0;
+    });
+
+    [Fact]
+    public Task AccountManagerShowsAccountIniWithoutPasswords() => Sta(async () =>
+    {
+        using var env = new Env();
+        var opened = new List<string>();
+        var accounts = new DeployAccountsViewModel(env.Deps.Accounts, env.Deps.Protector, new FakeAccountDialogs(), _ => [], env.Deps.AccountIni, opened.Add);
+        await accounts.LoadAsync();
+        Assert.StartsWith("account.ini 없음", accounts.IniSummary);
+
+        accounts.OpenIniCommand.Execute(null); // creates the commented template, then opens it
+        await Until(() => opened.Count == 1);
+        Assert.Equal(env.Deps.AccountIni.FilePath, opened[0]);
+        Assert.Contains("[192.168.0.10]", await File.ReadAllTextAsync(opened[0]));
+
+        await File.WriteAllTextAsync(opened[0], "[10.0.0.1]\nuser=.\\a\npassword=TopSecret9\n[bad host]\nuser=.\\b\n");
+        accounts.ReloadIniCommand.Execute(null);
+        await Until(() => accounts.IniSummary.Contains("대상 1개"));
+        Assert.Equal(@"10.0.0.1 → .\a (비밀번호 있음)", accounts.IniLines[0]);
+        Assert.StartsWith("[확인] 4행", accounts.IniLines[1]);
+        Assert.DoesNotContain(accounts.IniLines, l => l.Contains("TopSecret9"));
+
+        accounts.OpenIniCommand.Execute(null); // an existing file is opened, not replaced
+        await Until(() => opened.Count == 2);
+        Assert.Contains("TopSecret9", await File.ReadAllTextAsync(opened[0]));
+    });
+
+    [Fact]
     public Task AccountManagerStoresOnlyCiphertextAndClearsTheEnteredPassword() => Sta(async () =>
     {
         using var env = new Env();
@@ -424,10 +513,14 @@ public sealed class DeploymentWindowTests
             File.WriteAllBytes(SourceFile, new byte[100]);
             File.WriteAllBytes(Path.Combine(SourceFolder, "a.dll"), new byte[50]);
             File.WriteAllBytes(Path.Combine(SourceFolder, "b.pdb"), new byte[10]);
-            var deployRoot = DeployStorage.DeployRoot(Path.Combine(Root, "data"));
+            DeployRoot = DeployStorage.DeployRoot(Path.Combine(Root, "data"));
             var publisher = new AtomicJsonPublisher();
-            Deps = new(new(deployRoot, publisher), new(deployRoot, publisher), new(deployRoot), new DpapiSecretProtector(), Transport, new LocalDeploySourceReader());
+            var protector = new DpapiSecretProtector();
+            Deps = new(new(DeployRoot, publisher), new(DeployRoot, publisher), new(DeployRoot), protector, Transport, new LocalDeploySourceReader(),
+                new DeployAccountIniFile(DeployRoot, protector));
         }
+
+        public string DeployRoot { get; }
 
         public DeploymentViewModel CreateViewModel() => new(Deps, Dialogs, (_, _) => Task.CompletedTask);
 

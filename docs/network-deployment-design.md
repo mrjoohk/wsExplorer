@@ -85,6 +85,7 @@ ICMP ping은 Windows 방화벽 기본값에서 막히는 경우가 많아 사용
 - 1219 오류: Windows는 한 서버에 계정 하나로만 연결할 수 있다. 다른 계정으로 이미 연결돼 있으면 자동으로 끊지 않고 주황 상태로 안내한다.
 - 의존성: `ProtectedData`는 앱이 이미 쓰는 Windows Desktop 공유 프레임워크(WPF)에 들어 있어 별도 NuGet 참조가 필요 없다(참조를 추가하면 NU1510 경고로 제거 대상이 된다).
 - 평문 차단: `protectedPassword`는 DPAPI 암호문 머리(버전 1과 기본 공급자 GUID)를 가진 Base64만 저장할 수 있다. Base64로 읽히는 평문(`Passw0rd` 등)도 저장 단계에서 거부한다.
+- account.ini(2026-12-02 사용자 결정, [ADR-016 보완](decisions.md)): `deploy/account.ini`에 대상 IP·호스트별 섹션(`[192.168.0.10]`, `user=`, `password=`, 선택 `label=`)을 사용자가 평문으로 적는다. 앱은 창을 열 때, 다시 확인(F5), 계정 관리 창을 닫은 뒤, 미리보기·배포 직전에 다시 읽는다. 미리보기 뒤 파일이 바뀌면 배포가 미리보기를 다시 한다. 대상 계정이 "(account.ini/로그온)"이면 같은 호스트 섹션을 쓰고, 저장된 계정을 고른 대상은 그 계정을 쓴다. 대상 행에는 "account.ini: 사용자"를 표시한다. 읽은 비밀번호는 바로 DPAPI로 암호화해 메모리에서만 쓰며 앱이 쓰는 파일에 옮기지 않는다. 형식 오류는 "account.ini: N행 …"으로, 넓은 읽기 권한은 경고로 알린다. 계정 관리 창의 **account.ini 열기**는 없으면 비밀번호 없는 예시 파일을 만든 뒤 메모장으로 연다. UTF-8(BOM 무관)·UTF-16 BOM만 읽고, 256KB·200섹션까지 읽는다.
 
 ## 6. 미리보기(차이 계산)
 
@@ -188,7 +189,7 @@ Linux 대상은 같은 계약의 `SftpDeployTransport`로 추가한다(SSH.NET �
 | D2 | 프로필·계정 저장(DPAPI)·실행 기록 | 평문 비밀번호 미저장 검사, 손상·상위 버전 파일 처리 — **구현됨**(`DeploymentStoreRules`, `IDeploySecretProtector`/`DpapiSecretProtector`, `DeployProfileStore`·`DeployAccountStore`, `DeployRunLog`; 테스트 28개 추가. 앱 화면 연결은 D4) |
 | D3 | `SmbDeployTransport` 확인·복사 | 로컬 공유(`\\localhost\<시험 공유>`)와 임시 폴더 대상 통합 테스트, 잠금·읽기 전용·취소 — **구현됨**(`IDeployTransport`/`IDeploySession`, `DeploymentRunner`, `SmbDeployTransport`, `LocalDeploySourceReader`; 테스트 31개 추가. 통합 테스트는 `\\localhost\C$\…\Temp`로 실제 SMB를 거친다) |
 | D4 | 배포 창·계정 관리 창·우클릭 메뉴 | 900×600/1200×800 배치, 키보드·접근 이름, 상태 색+문구 — **구현됨**(`DeploymentWindow`/`DeploymentViewModel`, `DeployAccountsWindow`/`DeployAccountsViewModel`, 프로젝트 관리 메뉴·트리·파일 목록 우클릭 연결; UI 테스트 9개 추가. 실제 창을 두 크기로 띄워 명령 버튼 위치·목록 높이·가로 스크롤 없음을 확인) |
-| D5 | 실제 다른 PC 2대 이상 검증 | AT-028~033 실행 기록을 `reports/`에 남김 |
+| D5 | 실제 다른 PC 2대 이상 검증 | AT-028~033 실행 기록을 `reports/`에 남김 — **준비됨, 실행 전**: 절차 [D5 실기 검증](deploy-d5-runbook.md), 대상 준비 `tools/deploy-d5/d5-target.ps1`, 원본 `d5-source.ps1`, 증거 수집·평문 검사·해시 비교 `d5-evidence.ps1`. 시험 PC 준비 후 실행 |
 
 D1·D2는 로컬에서 완료할 수 있다. D3의 실제 SMB 인증·1219·방화벽 동작과 D5는 시험용 Windows PC와 공유 폴더가 있어야 하며, 그 전에는 "UNC 쓰기 미검증" 상태를 유지한다.
 

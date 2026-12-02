@@ -23,15 +23,17 @@ public interface IDeploymentDialogs
 }
 
 /// <summary>Stores and network access used by the deployment window (design section 10).</summary>
+/// <param name="AccountIni">account.ini with per-host plain-text accounts (user's choice), read before every check, preview and deploy.</param>
 public sealed record DeploymentDependencies(DeployProfileStore Profiles, DeployAccountStore Accounts, DeployRunLog Runs,
-    IDeploySecretProtector Protector, IDeployTransport Transport, IDeploySourceReader Reader)
+    IDeploySecretProtector Protector, IDeployTransport Transport, IDeploySourceReader Reader, DeployAccountIniFile AccountIni)
 {
     public static DeploymentDependencies Create(string dataRoot)
     {
         var root = DeployStorage.DeployRoot(dataRoot);
         var publisher = new PWE.Windows.Persistence.Atomic.AtomicJsonPublisher();
         var protector = new DpapiSecretProtector();
-        return new(new(root, publisher), new(root, publisher), new(root), protector, new SmbDeployTransport(protector), new LocalDeploySourceReader());
+        return new(new(root, publisher), new(root, publisher), new(root), protector, new SmbDeployTransport(protector), new LocalDeploySourceReader(),
+            new DeployAccountIniFile(root, protector));
     }
 }
 
@@ -55,6 +57,8 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
     private IReadOnlyList<string> profileWarnings = [], accountWarnings = [], extraNotices = [];
     private Dictionary<Guid, DeployAccount> accounts = [];
     private long accountsRevision = -1;
+    private DeployIniAccounts ini = DeployIniAccounts.None;
+    private IReadOnlyList<string> iniNotices = [];
     private DeployProfileRow? selectedProfile;
     private DeployItemRow? selectedItem;
     private DeployTargetRow? selectedTarget;
@@ -82,7 +86,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
         RemoveItemCommand = Command(() => { RemoveItem(SelectedItem); return Task.CompletedTask; }, () => CanEdit && SelectedItem is not null);
         AddTargetCommand = Command(() => { AddTarget(); return Task.CompletedTask; }, () => CanEdit);
         RemoveTargetCommand = new RelayCommand(p => RemoveTarget(p as DeployTargetRow ?? SelectedTarget), p => CanEdit && (p as DeployTargetRow ?? SelectedTarget) is not null);
-        RecheckCommand = Command(() => { RecheckAll(); return Task.CompletedTask; }, () => CanEdit && Targets.Count > 0);
+        RecheckCommand = Command(async () => { await LoadIniAsync(); RecheckAll(); }, () => CanEdit && Targets.Count > 0);
         RecheckTargetCommand = new RelayCommand(p => { if ((p as DeployTargetRow ?? SelectedTarget) is { } row) _ = CheckTargetAsync(row, false); }, _ => CanEdit);
         ManageAccountsCommand = Command(ManageAccountsAsync, () => IsIdle);
         PreviewCommand = Command(async () => await PreviewAsync(null), () => CanEdit);
@@ -139,7 +143,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
 
     public string Status { get => status; private set { status = value; Changed(); } }
     public string Summary { get => summary; private set { summary = value; Changed(); } }
-    public IReadOnlyList<string> Notices => [.. profileWarnings, .. accountWarnings, .. extraNotices];
+    public IReadOnlyList<string> Notices => [.. profileWarnings, .. accountWarnings, .. iniNotices, .. extraNotices];
     public bool HasNotices => Notices.Count > 0;
     public bool CanSetAsideProfiles => profilesStatus == DeployDocumentStatus.Corrupt;
     public bool IsBusy { get => isBusy; private set { isBusy = value; StateChanged(); } }
@@ -178,6 +182,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
     public async Task LoadAsync(Guid? profileId = null)
     {
         await LoadAccountsAsync();
+        await LoadIniAsync();
         var load = await deps.Profiles.LoadAsync();
         if (!load.IsSuccess)
         {
@@ -217,6 +222,41 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
         }
         RebuildAccountChoices();
         NoticesChanged();
+    }
+
+    /// <summary>Reads account.ini again. A changed file makes the current preview stale.</summary>
+    private async Task LoadIniAsync()
+    {
+        var next = await deps.AccountIni.ReadAsync();
+        if (next.Version != ini.Version) preview = null;
+        ini = next;
+        iniNotices = [.. next.Problems.Concat(next.Warnings).Select(p => "account.ini: " + p)];
+        foreach (var row in Targets) RefreshAccountNote(row);
+        NoticesChanged();
+    }
+
+    /// <summary>
+    /// The target as it connects: one left on "(account.ini/현재 로그온)" takes the account.ini section of its host, if any.
+    /// An explicitly chosen saved account always wins. The profile itself is not changed.
+    /// </summary>
+    private DeployTarget EffectiveTarget(DeployTarget target) =>
+        target.AccountId is null && DeploymentRules.ValidateHost(target.Host) is { IsSuccess: true } host && ini.For(host.Value!) is { } account
+            ? target with { AccountId = account.Id } : target;
+
+    private IReadOnlyDictionary<Guid, DeployAccount> EffectiveAccounts()
+    {
+        var all = new Dictionary<Guid, DeployAccount>(accounts);
+        foreach (var account in ini.ByHost.Values) all[account.Id] = account;
+        return all;
+    }
+
+    private void RefreshAccountNote(DeployTargetRow row)
+    {
+        var host = DeploymentRules.ValidateHost(row.Host);
+        var fromIni = host.IsSuccess ? ini.For(host.Value!) : null;
+        row.SetAccountNote(fromIni is null ? null
+            : row.AccountId is not null ? "저장된 계정 사용(account.ini 항목 무시)"
+            : "account.ini: " + fromIni.UserName + (fromIni.ProtectedPassword is null ? " (비밀번호 없음)" : ""));
     }
 
     private void ApplyProfiles(DeployDocumentLoad<DeployProfilesDocument> load)
@@ -477,6 +517,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
     {
         var row = new DeployTargetRow(target, OnTargetChanged);
         row.RefreshUnc(destinationPath);
+        RefreshAccountNote(row);
         return row;
     }
 
@@ -507,6 +548,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
         if (loadingFields) return;
         Touch();
         if (property == nameof(DeployTargetRow.Host)) { row.RefreshUnc(destinationPath); Changed(nameof(DestinationHint)); }
+        RefreshAccountNote(row);
         _ = CheckTargetAsync(row, debounce: property == nameof(DeployTargetRow.Host));
     }
 
@@ -554,7 +596,8 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
 
     private async Task<DeployTargetCheck> CheckAsync(DeployProfile profile, DeployTarget target, CancellationToken token)
     {
-        var connection = DeploymentRunner.ConnectionFor(Guid.NewGuid(), profile, target, accounts);
+        target = EffectiveTarget(target);
+        var connection = DeploymentRunner.ConnectionFor(Guid.NewGuid(), profile, target, EffectiveAccounts());
         if (!connection.IsSuccess) return DeploymentRunner.InputCheck(target, connection.Error!);
         try
         {
@@ -573,8 +616,10 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
     {
         dialogs.ManageAccounts();
         long before = accountsRevision;
+        var iniBefore = ini.Version;
         await LoadAccountsAsync();
-        if (accountsRevision != before) RecheckAll();
+        await LoadIniAsync();
+        if (accountsRevision != before || ini.Version != iniBefore) RecheckAll();
     }
 
     private void RebuildAccountChoices()
@@ -603,9 +648,11 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
     {
         if (!CanEdit) return null;
         if (IsDirty && !await SaveAsync()) return null;
+        await LoadIniAsync();
         var profile = selectedProfile!.Profile;
         if (profile.Items.Count == 0) { Status = "배포 항목을 먼저 추가하세요."; return null; }
-        var targets = profile.Targets.Where(t => t.Enabled && (only is null || only.Contains(t.Id))).ToArray();
+        var targets = profile.Targets.Where(t => t.Enabled && (only is null || only.Contains(t.Id))).Select(EffectiveTarget).ToArray();
+        var runAccounts = EffectiveAccounts();
         if (targets.Length == 0) { Status = "사용하는 대상이 없습니다. 대상을 추가하거나 '사용'을 켜세요."; return null; }
         CancelChecks();
         IsBusy = true;
@@ -629,14 +676,14 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
                 try
                 {
                     DeployTargetPreview result;
-                    try { result = await Task.Run(() => runner.PreviewAsync(profile, t, layout.Value!, accounts, cts.Token), cts.Token); }
+                    try { result = await Task.Run(() => runner.PreviewAsync(profile, t, layout.Value!, runAccounts, cts.Token), cts.Token); }
                     catch (Exception e) when (e is not OperationCanceledException) { result = new(t, new(DeployTargetState.Blocked, "확인 실패: " + e.Message, e.HResult), null); }
                     Row(t.Id)?.ApplyPreview(result);
                     return result;
                 }
                 finally { slots.Release(); }
             }));
-            preview = new(profile, layout.Value!, previews, only is not null);
+            preview = new(profile, layout.Value!, previews, only is not null, runAccounts);
             int ready = previews.Count(p => p.Plan is { IsBlocked: false } && p.Check.State == DeployTargetState.Ready);
             Status = $"미리보기 완료: 배포 가능 대상 {ready}/{previews.Length}대 · 복사할 파일 {previews.Where(p => p.Plan is not null).Sum(p => p.Plan!.Entries.Count(e => e.WillCopy))}개";
             RefreshDetails();
@@ -669,6 +716,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
     public async Task DeployAsync(IReadOnlySet<Guid>? only)
     {
         if (!CanEdit) return;
+        await LoadIniAsync(); // a changed account.ini drops the preview, so the deploy previews again
         var state = only is null && !IsDirty && preview is { Partial: false } current && current.Profile == selectedProfile!.Profile ? current : await PreviewCoreAsync(only);
         if (state is null) return;
         var chosen = state.Previews.Where(p => only is null || only.Contains(p.Target.Id)).ToArray();
@@ -693,7 +741,7 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
         {
             foreach (var p in ready) Row(p.Target.Id)?.BeginRun();
             Status = $"배포 중… 대상 {ready.Length}대";
-            var request = new DeployRunRequest(runId, state.Profile, state.Layout, ready.Select(p => p.Target).ToArray(), accounts);
+            var request = new DeployRunRequest(runId, state.Profile, state.Layout, ready.Select(p => p.Target).ToArray(), state.Accounts);
             var progress = new Progress<DeployRunProgress>(p => Row(p.TargetId)?.ApplyProgress(p));
             record = await Task.Run(() => runner.RunAsync(request, progress, cts.Token));
             // Targets left out after the preview are part of the run record too, so "redeploy failed" can find them.
@@ -859,7 +907,9 @@ public sealed class DeploymentViewModel : ObservableObject, IDisposable
         catch (Exception e) { System.Windows.MessageBox.Show(e.Message, "배포 작업 오류"); }
     }, _ => canExecute());
 
-    private sealed record PreviewState(DeployProfile Profile, DeployLayout Layout, IReadOnlyList<DeployTargetPreview> Previews, bool Partial);
+    /// <param name="Accounts">Saved and account.ini accounts the preview connected with; the run uses the same ones.</param>
+    private sealed record PreviewState(DeployProfile Profile, DeployLayout Layout, IReadOnlyList<DeployTargetPreview> Previews, bool Partial,
+        IReadOnlyDictionary<Guid, DeployAccount> Accounts);
 }
 
 public sealed class DeployProfileRow(DeployProfile profile) : ObservableObject
@@ -874,7 +924,7 @@ public sealed class DeployProfileRow(DeployProfile profile) : ObservableObject
 /// <summary>Account picker entry. <see cref="Guid.Empty"/> stands for the current Windows logon (no saved account).</summary>
 public sealed record DeployAccountChoice(Guid Id, string Text)
 {
-    public static DeployAccountChoice CurrentLogon { get; } = new(Guid.Empty, "(현재 로그온)");
+    public static DeployAccountChoice CurrentLogon { get; } = new(Guid.Empty, "(account.ini/로그온)");
     public override string ToString() => Text;
 }
 
@@ -942,7 +992,18 @@ public sealed class DeployTargetRow : ObservableObject
     public bool Enabled { get => enabled; set { if (value == enabled) return; enabled = value; Changed(); changed(this, nameof(Enabled)); } }
     public DeployTargetState State { get => state; private set { state = value; Changed(); } }
     public string StateText { get => stateText; private set { stateText = value; Changed(); } }
-    public string UncText { get => unc; private set { unc = value; Changed(); } }
+    public string UncText { get => unc; private set { unc = value; Changed(); Changed(nameof(PathLine)); } }
+    /// <summary>Where account.ini comes in for this row (null when it has no section for the host).</summary>
+    public string? AccountNote { get; private set; }
+    /// <summary>Full path plus the account.ini note, shown on the first line of the result column.</summary>
+    public string PathLine => AccountNote is null ? UncText : UncText.Length == 0 ? AccountNote : UncText + "  · " + AccountNote;
+
+    public void SetAccountNote(string? note)
+    {
+        if (note == AccountNote) return;
+        AccountNote = note;
+        Changed(nameof(AccountNote)); Changed(nameof(PathLine));
+    }
     /// <summary>Preview counts, run progress or run outcome.</summary>
     public string InfoText { get => info; private set { info = value; Changed(); } }
     public bool InfoIsProblem { get => infoIsProblem; private set { infoIsProblem = value; Changed(); } }
