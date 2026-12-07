@@ -34,6 +34,8 @@ public sealed class UiStateValidator(IPathRules paths) : IStateValidator<UiState
         if (d is null || d.SchemaVersion != 1 || d.Revision < 1 || d.WorkspaceId == Guid.Empty || d.ExpandedPathsByProject is null || d.LastPathsByProject is null || d.Layout is null) { Bad(); return e; }
         if (d.SelectedProjectId == Guid.Empty || !Valid(d.SelectedRelativePath) || (d.SelectedProjectId is null && d.SelectedRelativePath != "")) Bad();
         if (d.ExpandedPathsByProject.Any(x => x.Key == Guid.Empty || x.Value is null || x.Value.Length > 200 || x.Value.Any(p => !Valid(p))) || d.ExpandedPathsByProject.Sum(x => x.Value?.Length ?? 0) > 2000 || d.LastPathsByProject.Any(x => x.Key == Guid.Empty || !Valid(x.Value))) Bad();
+        if (d.Tabs is null || d.Tabs.Length > UiTabState.Limit || d.ActiveTab < 0 || (d.Tabs.Length > 0 && d.ActiveTab >= d.Tabs.Length) || (d.Tabs.Length == 0 && d.ActiveTab != 0)
+            || d.Tabs.Any(t => t is null || t.ProjectId == Guid.Empty || !Valid(t.RelativePath) || t.Filter is null || t.Filter.Length > UiTabState.FilterLimit || t.Filter.Any(char.IsControl))) Bad();
         var l = d.Layout;
         if (!double.IsFinite(l.WindowWidthDip) || l.WindowWidthDip <= 0 || !double.IsFinite(l.WindowHeightDip) || l.WindowHeightDip <= 0 || !double.IsFinite(l.LeftPanelWidthDip) || l.LeftPanelWidthDip < 180 || l.LeftPanelWidthDip > 600 || l.ViewMode != "details" || l.SortColumn is not ("name" or "type" or "size" or "modified")) Bad();
         return e;
@@ -47,6 +49,7 @@ public sealed class UiStateSanitizer(IPathRules paths)
         if (state.WorkspaceId != workspace.Workspace.Id) return new UiStateDocument { WorkspaceId = workspace.Workspace.Id };
         var ids = workspace.Projects.Select(p => p.Id).ToHashSet();
         string Clean(string? p) => p is not null && p.Length <= 32000 && paths.NormalizeRelative(p).IsSuccess ? paths.NormalizeRelative(p).Value! : "";
+        static string CleanFilter(string? f) => f is null || f.Length > UiTabState.FilterLimit || f.Any(char.IsControl) ? "" : f;
         var selected = state.SelectedProjectId is Guid id && ids.Contains(id) ? id : (Guid?)null;
         var active = selected is null ? "" : Clean(state.SelectedRelativePath);
         var expanded = new Dictionary<Guid, string[]>(); var remaining = 2000;
@@ -56,6 +59,12 @@ public sealed class UiStateSanitizer(IPathRules paths)
             expanded[item.Key] = values; remaining -= values.Length;
         }
         var l = state.Layout ?? new UiLayout();
-        return state with { SelectedProjectId = selected, SelectedRelativePath = active, ExpandedPathsByProject = expanded, LastPathsByProject = (state.LastPathsByProject ?? []).Where(x => ids.Contains(x.Key)).ToDictionary(x => x.Key, x => Clean(x.Value)), Layout = l with { WindowWidthDip = double.IsFinite(l.WindowWidthDip) && l.WindowWidthDip > 0 ? l.WindowWidthDip : 1200, WindowHeightDip = double.IsFinite(l.WindowHeightDip) && l.WindowHeightDip > 0 ? l.WindowHeightDip : 800, LeftPanelWidthDip = double.IsFinite(l.LeftPanelWidthDip) ? Math.Clamp(l.LeftPanelWidthDip, 180, 600) : 300, ViewMode = "details", SortColumn = l.SortColumn is "name" or "type" or "size" or "modified" ? l.SortColumn : "name" } };
+        // Tabs of projects that are no longer registered are dropped; the active index follows the tab it pointed at.
+        var savedTabs = state.Tabs ?? [];
+        var activeTab = state.ActiveTab >= 0 && state.ActiveTab < savedTabs.Length ? savedTabs[state.ActiveTab] : null;
+        var kept = savedTabs.Where(t => t is not null && ids.Contains(t.ProjectId)).Take(UiTabState.Limit).ToArray();
+        var tabs = kept.Select(t => t with { RelativePath = Clean(t.RelativePath), Filter = CleanFilter(t.Filter) }).ToArray();
+        int activeIndex = Math.Max(0, Array.FindIndex(kept, t => ReferenceEquals(t, activeTab)));
+        return state with { Tabs = tabs, ActiveTab = activeIndex, SelectedProjectId = selected, SelectedRelativePath = active, ExpandedPathsByProject = expanded, LastPathsByProject = (state.LastPathsByProject ?? []).Where(x => ids.Contains(x.Key)).ToDictionary(x => x.Key, x => Clean(x.Value)), Layout = l with { WindowWidthDip = double.IsFinite(l.WindowWidthDip) && l.WindowWidthDip > 0 ? l.WindowWidthDip : 1200, WindowHeightDip = double.IsFinite(l.WindowHeightDip) && l.WindowHeightDip > 0 ? l.WindowHeightDip : 800, LeftPanelWidthDip = double.IsFinite(l.LeftPanelWidthDip) ? Math.Clamp(l.LeftPanelWidthDip, 180, 600) : 300, ViewMode = "details", SortColumn = l.SortColumn is "name" or "type" or "size" or "modified" ? l.SortColumn : "name" } };
     }
 }

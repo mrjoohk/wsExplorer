@@ -73,6 +73,43 @@
             </Border>
             <GridSplitter Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
             <DockPanel Grid.Column="2" Margin="6,0,0,0">
+                <!-- Tabs: a vertical list left of the file list; new tabs are added at the bottom (B2-02). -->
+                <Border x:Name="TabPanel" DockPanel.Dock="Left" Width="164" Margin="0,0,8,0" Padding="6" Background="{StaticResource Pwe.Surface}" BorderBrush="{StaticResource Pwe.Border}" BorderThickness="1">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="탭" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Pwe.Text}" Margin="2,0,0,6"/>
+                        <Button DockPanel.Dock="Bottom" Content="+ 새 탭" Command="{Binding NewTabCommand}" IsEnabled="{Binding CanAddTab}" Style="{StaticResource Pwe.Button}" Margin="0,6,0,0"
+                                ToolTip="지금 보는 폴더를 새 탭으로 엽니다 (Ctrl+T). 새 탭은 목록 맨 아래에 추가됩니다.&#x0a;탭 전환: Ctrl+Tab / Ctrl+Shift+Tab · 닫기: Ctrl+W 또는 가운데 클릭"/>
+                        <ListBox x:Name="TabList" ItemsSource="{Binding Tabs}" SelectedItem="{Binding ActiveTab, Mode=OneWay}" SelectionChanged="OnTabSelectionChanged"
+                                 BorderThickness="0" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled" AutomationProperties.Name="탭">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/><Setter Property="Margin" Value="0,0,0,2"/><Setter Property="MinHeight" Value="30"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                                    <EventSetter Event="MouseUp" Handler="OnTabMouseUp"/>
+                                    <EventSetter Event="ContextMenuOpening" Handler="OnTabContextMenuOpening"/>
+                                    <Setter Property="ContextMenu"><Setter.Value><ContextMenu/></Setter.Value></Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid ToolTip="{Binding ToolTip}" MinHeight="28">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <Rectangle Width="4" Margin="0,4,6,4" Fill="{Binding Color}"/>
+                                        <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis">
+                                            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsActive}" Value="True"><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                                            </Style.Triggers></Style></TextBlock.Style>
+                                        </TextBlock>
+                                        <Button Grid.Column="2" Content="✕" Command="{Binding DataContext.CloseTabCommand, RelativeSource={RelativeSource AncestorType=ListBox}}" CommandParameter="{Binding}"
+                                                Style="{StaticResource Pwe.SubtleButton}" Padding="4,0" MinHeight="0" Margin="2,0,0,0" FontSize="11" VerticalAlignment="Center"
+                                                ToolTip="탭 닫기 (Ctrl+W)" AutomationProperties.Name="탭 닫기"/>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
                 <StackPanel DockPanel.Dock="Top">
                     <WrapPanel Margin="0,0,0,4">
                         <Button Style="{StaticResource Pwe.IconButton}" Command="{Binding BackCommand}" ToolTip="뒤로 (Alt+왼쪽)" AutomationProperties.Name="뒤로"><Image Source="{StaticResource Pwe.Icon.Back}" Width="16" Height="16"/></Button>
@@ -101,7 +138,7 @@
                 </StackPanel>
                 <Grid>
                     <ListView x:Name="Files" ItemsSource="{Binding Entries}" SelectedItem="{Binding TreeSelectedFile, Mode=OneWay}" SelectionMode="Extended" SelectionChanged="OnSelectionChanged" MouseDoubleClick="OnDoubleClick" PreviewMouseRightButtonDown="OnRightClick" ContextMenuOpening="OnFilesContextMenuOpening" Style="{StaticResource Pwe.ListView}" ItemContainerStyle="{StaticResource Pwe.ListViewItem}" VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
-                        <ListView.ContextMenu><views:ExplorerAppContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"><MenuItem Header="열기" Command="{Binding OpenCommand}"/><Separator/><MenuItem Header="복사" Command="{Binding CopyCommand}"/><MenuItem Header="잘라내기" Command="{Binding CutCommand}"/><MenuItem Header="붙여넣기" Command="{Binding PasteCommand}"/><MenuItem Header="이름 변경" Command="{Binding RenameCommand}"/><MenuItem Header="새 폴더" Command="{Binding NewFolderCommand}"/><MenuItem Header="휴지통 삭제 (현재 미지원)" IsEnabled="False"/><Separator/><MenuItem Header="경로 복사" Command="{Binding CopyPathCommand}"/><MenuItem Header="탐색기에서 위치 열기" Command="{Binding ExplorerCommand}"/><MenuItem Header="속성" Command="{Binding PropertiesCommand}"/><Separator/><MenuItem x:Name="AddToDeploymentItem" Header="배포 프로필에 추가…" Click="OnAddToDeployment" ToolTip="선택한 파일·폴더를 네트워크 배포 창의 선택한 프로필에 추가합니다."/></views:ExplorerAppContextMenu></ListView.ContextMenu>
+                        <ListView.ContextMenu><views:ExplorerAppContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}"><MenuItem Header="열기" Command="{Binding OpenCommand}"/><Separator/><MenuItem Header="복사" Command="{Binding CopyCommand}"/><MenuItem Header="잘라내기" Command="{Binding CutCommand}"/><MenuItem Header="붙여넣기" Command="{Binding PasteCommand}"/><MenuItem Header="이름 변경" Command="{Binding RenameCommand}"/><MenuItem Header="새 폴더" Command="{Binding NewFolderCommand}"/><MenuItem Header="휴지통 삭제 (현재 미지원)" IsEnabled="False"/><Separator/><MenuItem Header="경로 복사" Command="{Binding CopyPathCommand}"/><MenuItem Header="탐색기에서 위치 열기" Command="{Binding ExplorerCommand}"/><MenuItem Header="속성" Command="{Binding PropertiesCommand}"/><Separator/><MenuItem x:Name="OpenInNewTabItem" Header="새 탭에서 열기" Click="OnOpenInNewTab" ToolTip="선택한 폴더를 탭 목록 맨 아래의 새 탭으로 엽니다."/><MenuItem x:Name="AddToDeploymentItem" Header="배포 프로필에 추가…" Click="OnAddToDeployment" ToolTip="선택한 파일·폴더를 네트워크 배포 창의 선택한 프로필에 추가합니다."/></views:ExplorerAppContextMenu></ListView.ContextMenu>
                         <ListView.View><GridView ColumnHeaderContainerStyle="{StaticResource Pwe.GridHeader}">
                             <GridViewColumn Width="300"><GridViewColumn.Header><GridViewColumnHeader Content="이름" Tag="name" Click="OnSort"/></GridViewColumn.Header><GridViewColumn.CellTemplate><DataTemplate><StackPanel Orientation="Horizontal"><Rectangle Width="16" Height="16" Margin="0,0,8,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ListViewItem}}}"><Rectangle.OpacityMask><ImageBrush ImageSource="{Binding Kind, Converter={StaticResource EntryIcon}}" Stretch="Uniform"/></Rectangle.OpacityMask></Rectangle><TextBlock Text="{Binding Name}" VerticalAlignment="Center"/></StackPanel></DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
                             <GridViewColumn Width="120" DisplayMemberBinding="{Binding Type}"><GridViewColumnHeader Content="유형" Tag="type" Click="OnSort"/></GridViewColumn>

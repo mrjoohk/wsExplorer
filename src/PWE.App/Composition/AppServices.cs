@@ -62,7 +62,8 @@ public sealed class AppServices : IDisposable
         var executor = new ShellFileOperationExecutor(ShellRuntime, ownerWindow);
         var operations = new FileOperationService(paths, Journal, executor, Registry);
         ViewModel = new(Registry, Navigation, reader, paths, Monitor, operations,
-            new ShellLauncher(ShellRuntime), new ClipboardBridge(), workspace, ui, new UiStateSanitizer(rules), FolderSizes);
+            new ShellLauncher(ShellRuntime), new ClipboardBridge(), workspace, ui, new UiStateSanitizer(rules), FolderSizes,
+            () => new NavigationController(reader, paths));
         ViewModel.OperationCompleted += result=>Diagnostics.Write("operation.completed",result.Error,result.OperationId);
         Registry.Changed += _=>Diagnostics.Write("workspace.changed");
     }

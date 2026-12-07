@@ -23,6 +23,31 @@ public partial class ExplorerView : UserControl
         };
     }
     private MainViewModel? Model => DataContext as MainViewModel;
+    private void OnTabSelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // The list follows ActiveTab one way; a user's pick (click, arrow keys) switches tabs.
+        if (Model is { } vm && e.AddedItems.Count==1 && e.AddedItems[0] is ExplorerTabViewModel tab && !ReferenceEquals(tab,vm.ActiveTab))
+            vm.ActivateTabCommand.Execute(tab);
+    }
+    private void OnTabMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ChangedButton!=MouseButton.Middle || Model is not { } vm || sender is not ListBoxItem { DataContext: ExplorerTabViewModel tab }) return;
+        vm.CloseTabCommand.Execute(tab);
+        e.Handled=true;
+    }
+    private void OnTabContextMenuOpening(object sender, ContextMenuEventArgs e)
+    {
+        if (Model is not { } vm || sender is not ListBoxItem { DataContext: ExplorerTabViewModel tab, ContextMenu: { } menu }) return;
+        menu.Items.Clear();
+        menu.Items.Add(new MenuItem { Header="새 탭 (지금 폴더)", Command=vm.NewTabCommand, IsEnabled=vm.CanAddTab });
+        menu.Items.Add(new MenuItem { Header="닫기", Command=vm.CloseTabCommand, CommandParameter=tab, IsEnabled=vm.Tabs.Count>1 });
+        menu.Items.Add(new MenuItem { Header="다른 탭 모두 닫기", Command=vm.CloseOtherTabsCommand, CommandParameter=tab });
+    }
+    private void OnOpenInNewTab(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm || Files.SelectedItems.Count!=1 || Files.SelectedItems[0] is not FileEntry { Kind:EntryKind.Directory } folder) return;
+        MainViewModel.Cmd(()=>vm.NewTabAsync(folder.Location)).Execute(null);
+    }
     private void ScrollToSelectedFile(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName!=nameof(MainViewModel.TreeSelectedFile) || Model?.TreeSelectedFile is not { } file) return;
@@ -43,6 +68,7 @@ public partial class ExplorerView : UserControl
             menu.IncludeExternalCommands = (e.CursorLeft == -1 && e.CursorTop == -1) ||
                 (e.OriginalSource is DependencyObject source && ItemsControl.ContainerFromElement(Files, source) is ListViewItem);
         AddToDeploymentItem.IsEnabled = Files.SelectedItems.Count > 0;
+        OpenInNewTabItem.IsEnabled = Model?.CanAddTab==true && Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory };
     }
     private void OnProjectContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
@@ -101,7 +127,10 @@ public partial class ExplorerView : UserControl
             if (!node.IsLink) Add(node.IsFile ? "열기" : "파일 목록에서 열기",MainViewModel.Cmd(()=>vm.OpenTreeItemAsync(node)));
             Add("탐색기에서 열기",MainViewModel.Cmd(()=>vm.ShowTreeItemInExplorerAsync(node)));
             if (!node.IsFile && !node.IsLink && !node.IsNotice)
+            {
+                Add("새 탭에서 열기",MainViewModel.Cmd(()=>vm.NewTabAsync(new Location(node.Project.Id,node.RelativePath))),vm.CanAddTab);
                 Add("이 폴더에서 찾기…",MainViewModel.Cmd(() => { OpenSearch(vm,new Location(node.Project.Id,node.RelativePath)); return Task.CompletedTask; }));
+            }
         }
         Add(nodes.Count>1 ? "선택한 경로 복사" : "경로 복사",MainViewModel.Cmd(() => { CopyTreePaths(nodes); return Task.CompletedTask; }));
         if (nodes.All(node=>!node.IsLink && !node.IsNotice))
@@ -181,6 +210,19 @@ public partial class ExplorerView : UserControl
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         var pressedKey=e.Key==Key.System ? e.SystemKey : e.Key;
+        // Tab shortcuts work wherever focus is, including the name filter.
+        if (Model is { } tabs)
+        {
+            ICommand? tabCommand = (pressedKey,Keyboard.Modifiers) switch
+            {
+                (Key.T,ModifierKeys.Control) => tabs.NewTabCommand,
+                (Key.W,ModifierKeys.Control) => tabs.CloseTabCommand,
+                (Key.Tab,ModifierKeys.Control) => MainViewModel.Cmd(()=>tabs.CycleTabAsync(1)),
+                (Key.Tab,ModifierKeys.Control|ModifierKeys.Shift) => MainViewModel.Cmd(()=>tabs.CycleTabAsync(-1)),
+                _ => null
+            };
+            if (tabCommand is not null) { tabCommand.Execute(null); e.Handled=true; return; }
+        }
         if (pressedKey==Key.F && Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift))
         { if (Model is { } searchModel) OpenSearch(searchModel,null); e.Handled=true; return; }
         if (pressedKey==Key.F && Keyboard.Modifiers==ModifierKeys.Control)

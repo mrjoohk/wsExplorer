@@ -12,7 +12,19 @@ namespace PWE.App.ViewModels;
 
 public sealed class MainViewModel : ObservableObject, IDisposable
 {
-    private readonly IProjectRegistry registry; private readonly INavigationController navigation; private readonly IDirectoryReader reader; private readonly IPathPolicy pathPolicy;
+    private readonly IProjectRegistry registry; private readonly IDirectoryReader reader; private readonly IPathPolicy pathPolicy;
+    /// <summary>The active tab's controller. Every navigation command and listing check goes through it.</summary>
+    private INavigationController navigation;
+    private readonly Func<INavigationController>? newNavigation;
+    private ExplorerTabViewModel? activeTab;
+    /// <summary>Open tabs, top to bottom (B2-02).</summary>
+    public ObservableCollection<ExplorerTabViewModel> Tabs { get; } = [];
+    public ExplorerTabViewModel? ActiveTab => activeTab;
+    public bool CanAddTab => newNavigation is not null && Tabs.Count < UiTabState.Limit;
+    public ICommand NewTabCommand { get; private set; } = null!;
+    public ICommand CloseTabCommand { get; private set; } = null!;
+    public ICommand CloseOtherTabsCommand { get; private set; } = null!;
+    public ICommand ActivateTabCommand { get; private set; } = null!;
     private readonly IChangeMonitor monitor; private readonly IFileOperationService operations; private readonly IShellLauncher launcher; private readonly IClipboardBridge clipboard;
     private readonly IStateStore<WorkspaceDocument> workspaceStore; private readonly IStateStore<UiStateDocument> uiStore; private readonly UiStateSanitizer sanitizer;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher; private readonly DispatcherTimer saveTimer, refreshTimer, filterTimer; private readonly SemaphoreSlim saveGate = new(1,1);
@@ -50,7 +62,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public bool HasOperationIssues => OperationRows.Any(x => x.Status != "완료");
     public ICommand CancelOperationCommand { get; }
     public event Action<FileOperationResult>? OperationCompleted;
-    public string Filter { get => filter; set { filter = value ?? ""; Changed(); NotifyListingState(); ++projectionId; filterTimer.Stop(); filterTimer.Start(); } }
+    public string Filter { get => filter; set { filter = value ?? ""; Changed(); NotifyListingState(); ++projectionId; filterTimer.Stop(); filterTimer.Start(); SaveTabs(); } }
     public string Status { get => status; private set { status = value; Changed(); } }
     public string CurrentPath => snapshot?.AbsolutePath ?? "";
     public bool IsFileOperationRunning { get => isRunning; private set { isRunning = value; Changed(); UpdateFolderSizePause(); CommandManager.InvalidateRequerySuggested(); } }
@@ -124,15 +136,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
     private void SetLayout(Func<UiLayout,UiLayout> update) { if (uiState is null) return; uiState=uiState with { Layout=update(uiState.Layout) }; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending)); QueueSave(); }
 
-    public MainViewModel(IProjectRegistry registry, INavigationController navigation, IDirectoryReader reader, IPathPolicy pathPolicy, IChangeMonitor monitor, IFileOperationService operations, IShellLauncher launcher, IClipboardBridge clipboard, IStateStore<WorkspaceDocument> workspaceStore, IStateStore<UiStateDocument> uiStore, UiStateSanitizer sanitizer, IFolderSizeService? folderSizes = null)
+    /// <param name="navigation">The first tab's controller.</param>
+    /// <param name="newNavigation">Creates a controller for each further tab; null allows only the first tab.</param>
+    public MainViewModel(IProjectRegistry registry, INavigationController navigation, IDirectoryReader reader, IPathPolicy pathPolicy, IChangeMonitor monitor, IFileOperationService operations, IShellLauncher launcher, IClipboardBridge clipboard, IStateStore<WorkspaceDocument> workspaceStore, IStateStore<UiStateDocument> uiStore, UiStateSanitizer sanitizer, IFolderSizeService? folderSizes = null, Func<INavigationController>? newNavigation = null)
     {
         this.registry=registry; this.navigation=navigation; this.reader=reader; this.pathPolicy=pathPolicy; this.monitor=monitor; this.operations=operations; this.launcher=launcher; this.clipboard=clipboard; this.workspaceStore=workspaceStore; this.uiStore=uiStore; this.sanitizer=sanitizer; this.folderSizes=folderSizes;
+        this.newNavigation=newNavigation;
         if (folderSizes is IProjectFolderSizeService projectSizes) projectSizes.StatusChanged+=FolderSizeStatusChanged;
         filterTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; filterTimer.Tick += (_, _) => { filterTimer.Stop(); _ = ProjectAsync(); };
         saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(750) }; saveTimer.Tick += async (_, _) => { saveTimer.Stop(); await SaveStateAsync(); };
-        refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if(CurrentPath.Length>0)folderSizes?.Invalidate(CurrentPath); await navigation.RefreshAsync(); };
-        navigation.StateChanged += NavigationChanged; registry.Changed += RegistryChanged;
-        RegisterCommand = Cmd(RegisterAsync); BackCommand=Cmd(() => navigation.BackAsync()); ForwardCommand=Cmd(() => navigation.ForwardAsync()); UpCommand=Cmd(() => navigation.UpAsync()); RefreshCommand=Cmd(RefreshCurrentAsync);
+        refreshTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) }; refreshTimer.Tick += async (_, _) => { refreshTimer.Stop(); if(CurrentPath.Length>0)folderSizes?.Invalidate(CurrentPath); await this.navigation.RefreshAsync(); };
+        activeTab=AddTab(navigation,ownsNavigation:false); activeTab.IsActive=true;
+        registry.Changed += RegistryChanged;
+        NewTabCommand=Cmd(() => NewTabAsync(null));
+        CloseTabCommand=new RelayCommand(async p => { try { await CloseTabAsync(p as ExplorerTabViewModel ?? activeTab); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } });
+        CloseOtherTabsCommand=new RelayCommand(async p => { try { await CloseOtherTabsAsync(p as ExplorerTabViewModel ?? activeTab); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } }, _ => Tabs.Count>1);
+        ActivateTabCommand=new RelayCommand(async p => { try { if (p is ExplorerTabViewModel tab) await ActivateTabAsync(tab); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } });
+        RegisterCommand = Cmd(RegisterAsync);
+        // "this." matters: the constructor parameter of the same name is the first tab's controller, not the active one.
+        BackCommand=Cmd(() => this.navigation.BackAsync()); ForwardCommand=Cmd(() => this.navigation.ForwardAsync()); UpCommand=Cmd(() => this.navigation.UpAsync()); RefreshCommand=Cmd(RefreshCurrentAsync);
         NewFolderCommand=WriteCmd(NewFolderAsync); RenameCommand=WriteCmd(RenameAsync); CopyCommand=new RelayCommand(_ => Copy(false)); CutCommand=new RelayCommand(_ => Copy(true)); PasteCommand=WriteCmd(PasteAsync); OpenCommand=Cmd(OpenAsync);
         PropertiesCommand=Cmd(() => LaunchAsync(path => launcher.ShowProperties(path))); ExplorerCommand=Cmd(() => LaunchAsync(launcher.ShowInExplorer)); CopyPathCommand=new RelayCommand(_ => { var text=SelectedEntries.Count>0 ? string.Join(Environment.NewLine,SelectedEntries.Select(x=>x.FullPath)) : CurrentPath; if(text.Length>0) Clipboard.SetText(text); });
         CopyCurrentPathCommand=new RelayCommand(_ => { if(CurrentPath.Length>0) Clipboard.SetText(CurrentPath); });
@@ -159,6 +181,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         else { Show(loaded.Error); uiState = new() { WorkspaceId = workspace.Value!.Workspace.Id }; }
         Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending));
         RebuildProjects(workspace.Value!);
+        if (await RestoreTabsAsync()) return;
         var project = workspace.Value!.Projects.FirstOrDefault(p => p.Id == uiState?.SelectedProjectId) ?? workspace.Value.Projects.OrderBy(p => p.Order).FirstOrDefault();
         if (project is not null) await navigation.NavigateAsync(new(project, project.Id == uiState?.SelectedProjectId ? uiState.SelectedRelativePath : "", ShowHidden, NavigationKind.Restore));
     }
@@ -207,6 +230,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             RebuildProjects(document);
             if (snapshot is not null) UpdateBreadcrumbs(snapshot);
+            PruneTabs();
             return;
         }
 
@@ -237,6 +261,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             if (snapshot is { } current && !retained.Contains(current.Location.ProjectId)) ClearDisplayedProject();
         }
         finally { restoring=false; }
+        PruneTabs();
         QueueSave();
     });
     private TreeFolderNodeViewModel CreateProjectRoot(ProjectRegistration project) =>
@@ -550,6 +575,145 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         else await navigation.NavigateAsync(new(project,parentRelative,ShowHidden));
     }
     internal Result<Unit> LaunchPath(string path,bool showInExplorer) => showInExplorer ? launcher.ShowInExplorer(path) : launcher.Open(path);
+
+    // ── Tabs (B2-02) ───────────────────────────────────────────────────────────
+
+    private ExplorerTabViewModel AddTab(INavigationController controller,bool ownsNavigation)
+    {
+        var tab=new ExplorerTabViewModel(controller,ownsNavigation);
+        tab.Handler=state => OnTabState(tab,state);
+        controller.StateChanged+=tab.Handler;
+        Tabs.Add(tab);
+        Changed(nameof(CanAddTab));
+        return tab;
+    }
+
+    /// <summary>Every tab keeps its title current; only the active tab drives the file list.</summary>
+    private void OnTabState(ExplorerTabViewModel tab,NavigationState state)
+    {
+        if (ReferenceEquals(tab,activeTab)) NavigationChanged(state);
+        dispatcher.BeginInvoke(() =>
+        {
+            if (disposed || !Tabs.Contains(tab) || tab.Navigation.State.Snapshot is not { } shown) return;
+            if (tab.SetLocation(shown.Location,RegisteredProject(shown.Location.ProjectId))) SaveTabs();
+        });
+    }
+
+    /// <summary>Opens a tab at the end of the list: at <paramref name="at"/>, or where the active tab is.</summary>
+    internal async Task NewTabAsync(Location? at)
+    {
+        if (newNavigation is null) return;
+        if (Tabs.Count>=UiTabState.Limit) { Status=$"탭은 {UiTabState.Limit}개까지 열 수 있습니다."; return; }
+        var target=at ?? snapshot?.Location ?? activeTab?.Location;
+        var tab=AddTab(newNavigation(),ownsNavigation:true);
+        tab.SetLocation(target,target is null ? null : RegisteredProject(target.ProjectId));
+        await ActivateTabAsync(tab);
+    }
+
+    internal async Task ActivateTabAsync(ExplorerTabViewModel tab,bool force=false)
+    {
+        if (disposed || !Tabs.Contains(tab) || (!force && ReferenceEquals(tab,activeTab))) return;
+        if (activeTab is { } previous) { previous.Filter=filter; previous.IsActive=false; }
+        activeTab=tab; tab.IsActive=true; navigation=tab.Navigation;
+        Changed(nameof(ActiveTab));
+        ++userNavigation; ++treeSyncVersion; pendingTreeFile=null;
+        filter=tab.Filter; Changed(nameof(Filter)); filterTimer.Stop();
+        ClearDisplayedProject();
+        SaveTabs();
+        UpdateFolderSizePause();
+        CommandManager.InvalidateRequerySuggested();
+        var state=navigation.State;
+        if (state.Snapshot is { } cached && RegisteredProject(cached.Location.ProjectId) is { } project)
+        {
+            // Show the list the tab had at once; it was not watched while inactive, so read it again.
+            NavigationChanged(state);
+            if (!state.IsLoading) await navigation.NavigateAsync(new(project,cached.Location.RelativePath,ShowHidden,NavigationKind.Refresh));
+        }
+        else if (tab.Location is { } target && RegisteredProject(target.ProjectId) is { } targetProject)
+            await navigation.NavigateAsync(new(targetProject,target.RelativePath,ShowHidden,NavigationKind.Restore));
+        else NotifyListingState();
+    }
+
+    internal async Task CloseTabAsync(ExplorerTabViewModel? tab)
+    {
+        if (tab is null || !Tabs.Contains(tab)) return;
+        if (Tabs.Count<=1) { Status="마지막 탭은 닫을 수 없습니다."; return; }
+        int index=Tabs.IndexOf(tab);
+        if (ReferenceEquals(tab,activeTab)) await ActivateTabAsync(Tabs[index+1<Tabs.Count ? index+1 : index-1]);
+        RemoveTab(tab);
+        SaveTabs();
+    }
+
+    internal async Task CloseOtherTabsAsync(ExplorerTabViewModel? keep)
+    {
+        if (keep is null || !Tabs.Contains(keep)) return;
+        if (!ReferenceEquals(keep,activeTab)) await ActivateTabAsync(keep);
+        foreach (var tab in Tabs.Where(t => !ReferenceEquals(t,keep)).ToArray()) RemoveTab(tab);
+        SaveTabs();
+    }
+
+    /// <summary>Moves to the next (+1) or previous (-1) tab, wrapping around.</summary>
+    internal Task CycleTabAsync(int step)
+    {
+        if (Tabs.Count<2 || activeTab is null) return Task.CompletedTask;
+        int index=(Tabs.IndexOf(activeTab)+step+Tabs.Count)%Tabs.Count;
+        return ActivateTabAsync(Tabs[index]);
+    }
+
+    private void RemoveTab(ExplorerTabViewModel tab)
+    {
+        if (tab.Handler is { } handler) tab.Navigation.StateChanged-=handler;
+        Tabs.Remove(tab);
+        if (tab.OwnsNavigation) tab.Navigation.Dispose();
+        Changed(nameof(CanAddTab));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Closes tabs of projects that are no longer registered and refreshes names and colours.</summary>
+    private void PruneTabs()
+    {
+        foreach (var tab in Tabs.ToArray())
+        {
+            if (tab.Location is not { } location) continue;
+            if (RegisteredProject(location.ProjectId) is { } project) { tab.SetLocation(location,project); continue; }
+            if (Tabs.Count==1) { tab.SetLocation(null,null); continue; }
+            if (ReferenceEquals(tab,activeTab)) { int index=Tabs.IndexOf(tab); _=ActivateTabAsync(Tabs[index+1<Tabs.Count ? index+1 : index-1]); }
+            RemoveTab(tab);
+        }
+        SaveTabs();
+    }
+
+    /// <summary>Records the open tabs in the UI state (saved with the usual debounce).</summary>
+    private void SaveTabs()
+    {
+        if (uiState is null || activeTab is null) return;
+        var saved=new List<UiTabState>(); int active=0;
+        foreach (var tab in Tabs)
+        {
+            if (tab.Location is not { } location) continue;
+            var text=ReferenceEquals(tab,activeTab) ? filter : tab.Filter;
+            if (text.Length>UiTabState.FilterLimit || text.Any(char.IsControl)) text="";
+            if (ReferenceEquals(tab,activeTab)) active=saved.Count;
+            saved.Add(new(location.ProjectId,location.RelativePath,text));
+        }
+        uiState=uiState with { Tabs=saved.ToArray(), ActiveTab=saved.Count==0 ? 0 : Math.Min(active,saved.Count-1) };
+        QueueSave();
+    }
+
+    /// <summary>Reopens saved tabs. Only the active one reads its folder now; the others read theirs when first shown.</summary>
+    private async Task<bool> RestoreTabsAsync()
+    {
+        var saved=uiState?.Tabs ?? [];
+        if (saved.Length==0 || newNavigation is null || activeTab is null) return false;
+        for (int i=0; i<saved.Length; i++)
+        {
+            var tab=i==0 ? Tabs[0] : AddTab(newNavigation(),ownsNavigation:true);
+            tab.SetLocation(new(saved[i].ProjectId,saved[i].RelativePath),RegisteredProject(saved[i].ProjectId));
+            tab.Filter=saved[i].Filter;
+        }
+        await ActivateTabAsync(Tabs[Math.Clamp(uiState!.ActiveTab,0,Tabs.Count-1)],force:true);
+        return true;
+    }
     private async Task LaunchTreeItemAsync(string path,Func<string,Result<Unit>> action)
     {
         var result=await Task.Run(()=>action(path));
@@ -593,7 +757,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private async Task LaunchAsync(Func<string,Result<Unit>> action) { var path=SelectedEntries.Count==1 ? SelectedEntries[0].FullPath : CurrentPath; if (path.Length==0) return; var r=await Task.Run(() => action(path)); if (!r.IsSuccess) Show(r.Error); }
     private static FileItemRef Ref(FileEntry e) => new(e.FullPath,e.IsDirectory,e.Location.ProjectId);
     private static void Show(AppError? error) { if (error is not null) MessageBox.Show(error.UserMessage,"알림"); }
-    public void Dispose() { if (disposed) return; disposed=true; saveTimer.Stop(); refreshTimer.Stop(); filterTimer.Stop(); operationCancel?.Cancel(); lease?.Dispose(); navigation.StateChanged-=NavigationChanged; registry.Changed-=RegistryChanged; if(folderSizes is IProjectFolderSizeService projectSizes)projectSizes.StatusChanged-=FolderSizeStatusChanged; foreach (var project in Projects) project.Dispose(); }
+    public void Dispose() { if (disposed) return; disposed=true; saveTimer.Stop(); refreshTimer.Stop(); filterTimer.Stop(); operationCancel?.Cancel(); lease?.Dispose(); foreach (var tab in Tabs.ToArray()) { if (tab.Handler is { } handler) tab.Navigation.StateChanged-=handler; if (tab.OwnsNavigation) tab.Navigation.Dispose(); } registry.Changed-=RegistryChanged; if(folderSizes is IProjectFolderSizeService projectSizes)projectSizes.StatusChanged-=FolderSizeStatusChanged; foreach (var project in Projects) project.Dispose(); }
 }
 
 

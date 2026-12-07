@@ -27,6 +27,11 @@ public sealed class ExplorerUsabilityTests
         AssertWithin(view, filter);
         AssertWithin(view, files);
         Assert.True(files.ActualWidth > 100 && files.ActualHeight > 100);
+        // The vertical tab list sits left of the file list, with its add button reachable at both sizes.
+        var tabs = Assert.IsType<Border>(view.FindName("TabPanel"));
+        AssertWithin(view, tabs);
+        Assert.True(tabs.TransformToAncestor(view).Transform(new Point()).X + tabs.ActualWidth <= files.TransformToAncestor(view).Transform(new Point()).X + 1);
+        AssertWithin(view, Assert.Single(Visuals<Button>(view), b => b.Content as string == "+ 새 탭"));
         Assert.True(VirtualizingStackPanel.GetIsVirtualizing(files));
         Assert.NotNull(files.FocusVisualStyle);
         foreach (string label in new[] { "뒤로", "앞으로", "상위 폴더", "새로 고침" })

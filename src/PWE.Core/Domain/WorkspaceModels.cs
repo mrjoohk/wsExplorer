@@ -52,7 +52,17 @@ public sealed record UiStateDocument
     public Dictionary<Guid, string[]> ExpandedPathsByProject { get; init; } = [];
     public Dictionary<Guid, string> LastPathsByProject { get; init; } = [];
     public UiLayout Layout { get; init; } = new();
+    /// <summary>Open tabs top to bottom (B2-02). Empty in documents written before tabs; the selected location is then the only tab.</summary>
+    public UiTabState[] Tabs { get; init; } = [];
+    /// <summary>Index into <see cref="Tabs"/> of the tab shown when the app starts.</summary>
+    public int ActiveTab { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extensions { get; init; }
+}
+/// <summary>One saved tab: where it was and its name filter. Back/forward history is not saved.</summary>
+public sealed record UiTabState(Guid ProjectId, string RelativePath, string Filter = "")
+{
+    public const int Limit = 20;
+    public const int FilterLimit = 1000;
 }
 public enum StateReadState { Missing, Loaded, NeedsRecovery, UnsupportedSchema }
 public sealed record StateVersion(long Revision, string ContentSha256, bool IsMissing = false)

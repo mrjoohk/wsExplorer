@@ -1,0 +1,289 @@
+using System.Collections.Concurrent;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using System.Windows.Threading;
+using PWE.App.ViewModels;
+using PWE.Core.Abstractions;
+using PWE.Core.Application.Navigation;
+using PWE.Core.Application.Paths;
+using PWE.Core.Application.StateValidation;
+using PWE.Core.Domain;
+
+namespace PWE.UiTests.Presentation;
+
+/// <summary>Vertical tabs (B2-02) over real navigation controllers: per-tab history and filter, switching, closing, saving.</summary>
+public sealed class TabTests
+{
+    private static readonly ProjectRegistration Alpha = new() { DisplayName = "alpha", Path = @"C:\alpha", Color = "#10B981", Order = 0 };
+    private static readonly ProjectRegistration Beta = new() { DisplayName = "beta", Path = @"C:\beta", Color = "#F59E0B", Order = 1 };
+
+    [Fact]
+    public Task EachTabKeepsItsOwnHistoryAndFilter() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        var first = Assert.Single(vm.Tabs);
+        Assert.Same(first, vm.ActiveTab);
+        Assert.True(first.IsActive);
+        Assert.Equal("alpha", first.Title);
+
+        await vm.RevealAsync(Alpha.Id, "a", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && first.Title == "a");
+        vm.Filter = "x";
+
+        await vm.NewTabAsync(null);                       // opens where the active tab is, at the bottom
+        var second = vm.Tabs[1];
+        Assert.Same(second, vm.ActiveTab);
+        Assert.False(first.IsActive);
+        Assert.Equal("", vm.Filter);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a");
+        await vm.RevealAsync(Beta.Id, "b", true);
+        await Until(() => vm.CurrentPath == @"C:\beta\b" && second.Title == "b");
+        Assert.Equal(Beta.Color, second.Color);
+        Assert.Contains(@"C:\beta\b", second.ToolTip);
+
+        vm.BackCommand.Execute(null);                     // the second tab's own history
+        await Until(() => vm.CurrentPath == @"C:\alpha\a");
+        vm.ForwardCommand.Execute(null);
+        await Until(() => vm.CurrentPath == @"C:\beta\b");
+
+        await Until(() => vm.SelectedTreeNode is { RelativePath: "b" } node && node.Project.Id == Beta.Id); // the tree follows the active tab
+        int readsBefore = f.Reads(@"C:\alpha\a");
+        await vm.ActivateTabAsync(first);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a");
+        await Until(() => vm.SelectedTreeNode is { RelativePath: "a" } node && node.Project.Id == Alpha.Id);
+        Assert.Equal("x", vm.Filter);                     // the first tab's filter came back
+        await Until(() => f.Reads(@"C:\alpha\a") > readsBefore); // re-read, it was not watched while inactive
+        vm.BackCommand.Execute(null);                     // the first tab's history: root → a
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+
+        await vm.CycleTabAsync(1);
+        Assert.Same(second, vm.ActiveTab);
+        await Until(() => vm.CurrentPath == @"C:\beta\b");
+        await vm.CycleTabAsync(1);                        // wraps around
+        Assert.Same(first, vm.ActiveTab);
+
+        await vm.NewTabAsync(new(Beta.Id, ""));           // "새 탭에서 열기"
+        Assert.Equal(3, vm.Tabs.Count);
+        await Until(() => vm.CurrentPath == @"C:\beta");
+        await vm.CloseTabAsync(vm.ActiveTab);             // the last tab closes to the one above
+        Assert.Same(second, vm.ActiveTab);
+        await Until(() => vm.CurrentPath == @"C:\beta\b");
+        await vm.CloseOtherTabsAsync(second);
+        Assert.Same(second, Assert.Single(vm.Tabs));
+        await vm.CloseTabAsync(second);
+        Assert.Single(vm.Tabs);
+        Assert.Equal("마지막 탭은 닫을 수 없습니다.", vm.Status);
+    });
+
+    [Fact]
+    public Task TabsAreSavedAndRestoredLazily() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using (var vm = f.Create())
+        {
+            await vm.InitializeAsync();
+            await Until(() => vm.CurrentPath == @"C:\alpha");
+            await vm.NewTabAsync(new(Alpha.Id, "a"));
+            await Until(() => vm.CurrentPath == @"C:\alpha\a");
+            vm.Filter = "*.cs";
+            await vm.NewTabAsync(new(Beta.Id, "b"));
+            await Until(() => vm.CurrentPath == @"C:\beta\b");
+            await vm.ActivateTabAsync(vm.Tabs[1]);
+            await Until(() => vm.CurrentPath == @"C:\alpha\a");
+            await vm.SaveStateAsync();
+        }
+        var saved = f.Ui.Saved!;
+        Assert.Equal([new UiTabState(Alpha.Id, ""), new UiTabState(Alpha.Id, "a", "*.cs"), new UiTabState(Beta.Id, "b")], saved.Tabs);
+        Assert.Equal(1, saved.ActiveTab);
+        Assert.True(new UiStateValidator(new WindowsPathRules()).Validate(saved).Count == 0);
+
+        var g = new Fakes(saved);
+        using var restored = g.Create();
+        await restored.InitializeAsync();
+        Assert.Equal(["alpha", "a", "b"], restored.Tabs.Select(t => t.Title));
+        Assert.Same(restored.Tabs[1], restored.ActiveTab);
+        await Until(() => restored.CurrentPath == @"C:\alpha\a");
+        Assert.Equal("*.cs", restored.Filter);
+        Assert.Equal(0, g.Reads(@"C:\beta\b"));            // inactive tabs read their folder when first shown
+        await restored.ActivateTabAsync(restored.Tabs[2]);
+        await Until(() => restored.CurrentPath == @"C:\beta\b");
+        Assert.Equal("", restored.Filter);
+    });
+
+    [Fact]
+    public Task UnregisteringAProjectClosesItsTabs() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        await vm.NewTabAsync(new(Beta.Id, "b"));
+        await Until(() => vm.CurrentPath == @"C:\beta\b");
+        await vm.NewTabAsync(new(Beta.Id, ""));
+        await Until(() => vm.CurrentPath == @"C:\beta");
+
+        f.Unregister(Beta);
+        await Until(() => vm.Tabs.Count == 1);
+        Assert.Same(vm.Tabs[0], vm.ActiveTab);
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+
+        f.Rename(Alpha with { DisplayName = "renamed", Color = "#EF4444" });
+        await Until(() => vm.Tabs[0].Title == "renamed");
+        Assert.Equal("#EF4444", vm.Tabs[0].Color);
+    });
+
+    [Fact]
+    public Task TabCountIsLimited() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        while (vm.CanAddTab) await vm.NewTabAsync(null);
+        Assert.Equal(UiTabState.Limit, vm.Tabs.Count);
+        await vm.NewTabAsync(null);
+        Assert.Equal(UiTabState.Limit, vm.Tabs.Count);
+        Assert.Contains("20개까지", vm.Status);
+    });
+
+    [Theory]
+    [InlineData(900, 600)]
+    [InlineData(1200, 800)]
+    public Task TabListShowsTabsTopToBottom(int width, int height) => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        await vm.NewTabAsync(new(Alpha.Id, "a"));
+        await vm.NewTabAsync(new(Beta.Id, "b"));
+        await Until(() => vm.CurrentPath == @"C:\beta\b");
+        var view = new PWE.App.Views.ExplorerView { DataContext = vm };
+        view.Measure(new System.Windows.Size(width - 16, height - 39));
+        view.Arrange(new System.Windows.Rect(0, 0, width - 16, height - 39));
+        view.UpdateLayout();
+        await Until(() => true);
+        view.UpdateLayout();
+        var list = (System.Windows.Controls.ListBox)view.FindName("TabList");
+        var rows = Enumerable.Range(0, vm.Tabs.Count).Select(i => (System.Windows.FrameworkElement)list.ItemContainerGenerator.ContainerFromIndex(i)).ToArray();
+        Assert.All(rows, r => Assert.True(r is not null && r.ActualHeight >= 28));
+        var tops = rows.Select(r => r.TranslatePoint(new System.Windows.Point(0, 0), view).Y).ToArray();
+        Assert.Equal(tops.Order(), tops);                 // first tab on top, newest at the bottom
+        Assert.Same(vm.Tabs[2], list.SelectedItem);
+        if (Environment.GetEnvironmentVariable("PWE_UI_SNAPSHOT_DIR") is { Length: > 0 } folder)
+        {
+            Directory.CreateDirectory(folder);
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap(width - 16, height - 39, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using var stream = File.Create(Path.Combine(folder, $"tabs-{width}x{height}.png"));
+            encoder.Save(stream);
+        }
+    });
+
+    // ── Helpers ────────────────────────────────────────────────────────────────
+
+    private static async Task Until(Func<bool> condition, int timeoutMs = 10000)
+    {
+        var clock = Stopwatch.StartNew();
+        while (!condition())
+        {
+            if (clock.ElapsedMilliseconds > timeoutMs) throw new TimeoutException("Condition not met in time.");
+            await Task.Delay(10);
+            await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+        }
+    }
+
+    private static Task Sta(Func<Task> action)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var thread = new Thread(() =>
+        {
+            var dispatcher = Dispatcher.CurrentDispatcher;
+            SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(dispatcher));
+            dispatcher.BeginInvoke(async () => { try { await action(); done.SetResult(); } catch (Exception e) { done.SetException(e); } finally { dispatcher.BeginInvokeShutdown(DispatcherPriority.Background); } });
+            Dispatcher.Run();
+        }) { IsBackground = true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        return done.Task.WaitAsync(TimeSpan.FromSeconds(60));
+    }
+
+    private sealed class Fakes : IProjectRegistry, IPathPolicy, IChangeMonitor, IFileOperationService, IShellLauncher, IClipboardBridge, IDirectoryReader
+    {
+        private readonly ConcurrentDictionary<string, int> reads = new(StringComparer.OrdinalIgnoreCase);
+        public Fakes(UiStateDocument? ui = null)
+        {
+            Current = new WorkspaceDocument { Projects = [Alpha, Beta] };
+            Ui = new(ui ?? new UiStateDocument { WorkspaceId = Current.Workspace.Id, SelectedProjectId = Alpha.Id });
+            if (ui is not null) Current = Current with { Workspace = Current.Workspace with { Id = ui.WorkspaceId } };
+        }
+        public UiStore Ui { get; }
+        public int Reads(string path) => reads.TryGetValue(path, out var n) ? n : 0;
+
+        public MainViewModel Create() => new(this, new NavigationController(this, this), this, this, this, this, this, this,
+            new WorkspaceStore(Current!), Ui, new UiStateSanitizer(new WindowsPathRules()), null, () => new NavigationController(this, this));
+
+        public void Unregister(ProjectRegistration project) { Current = Current! with { Projects = Current.Projects.Where(p => p.Id != project.Id).ToArray() }; Changed?.Invoke(Current); }
+        public void Rename(ProjectRegistration project) { Current = Current! with { Projects = Current.Projects.Select(p => p.Id == project.Id ? project : p).ToArray() }; Changed?.Invoke(Current); }
+
+        public async IAsyncEnumerable<DirectoryBatch> EnumerateAsync(DirectoryQuery query, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+        {
+            await Task.Yield();
+            if (!query.FoldersOnly) reads.AddOrUpdate(query.AbsolutePath, 1, (_, n) => n + 1);
+            FileEntry[] entries = query.Location.RelativePath.Length == 0
+                ? new[] { "a", "b" }.Select(name => new FileEntry(new(query.Location.ProjectId, name), name, Path.Combine(query.AbsolutePath, name), EntryKind.Directory, null, null, FileAttributes.Directory)).ToArray()
+                : [];
+            yield return new(query.Generation, entries, true);
+        }
+
+        public WorkspaceDocument? Current { get; private set; }
+        public event Action<WorkspaceDocument>? Changed;
+        public Task<Result<WorkspaceDocument>> LoadAsync(CancellationToken cancellationToken = default) => Task.FromResult(Result<WorkspaceDocument>.Success(Current!));
+        public Task<Result<ProjectRegistration>> RegisterAsync(RegisterProjectRequest request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Result<ProjectBatchRegistration>> RegisterBatchAsync(IReadOnlyList<RegisterProjectRequest> requests, bool skipUnconfirmedNested = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Result<Unit>> UnregisterAsync(Guid projectId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Result<Unit>> UnregisterBatchAsync(IReadOnlyList<Guid> projectIds, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Result<Unit>> UpdateAsync(ProjectUpdate request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<Result<Unit>> SetDefaultRootAsync(string? root, CancellationToken cancellationToken = default) => Task.FromResult(Result<Unit>.Success(Unit.Value));
+        public Task<Result<ResolvedLocation>> ResolveAsync(ProjectRegistration project, string relativePath, PathIntent intent, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result<ResolvedLocation>.Success(new(new(project.Id, relativePath), relativePath.Length == 0 ? project.Path : Path.Combine(project.Path, relativePath))));
+        public Task<Result<ValidatedOperation>> ValidateOperationAsync(FileOperationRequest request, IReadOnlyList<ProjectRegistration> projects, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public IWatchLease Watch(WatchRequest request, Action<DirectoryInvalidation> onInvalidated) => new Lease();
+        public Task<FileOperationResult> ExecuteAsync(FileOperationRequest request, IProgress<FileOperationProgress>? progress = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Result<Unit> Open(string absolutePath) => throw new NotSupportedException();
+        public Result<Unit> ShowInExplorer(string absolutePath) => throw new NotSupportedException();
+        public Result<Unit> ShowProperties(string absolutePath, nint ownerWindow = default) => throw new NotSupportedException();
+        public Result<Unit> SetFiles(IReadOnlyList<FileItemRef> files, bool move) => throw new NotSupportedException();
+        public Result<ClipboardFiles> ReadFiles() => throw new NotSupportedException();
+        public Result<Unit> CompletePaste(ClipboardFiles original, FileOperationResult result) => throw new NotSupportedException();
+        public void Dispose() { }
+        private sealed class Lease : IWatchLease { public Guid Id { get; } = Guid.NewGuid(); public void Dispose() { } }
+    }
+
+    private sealed class WorkspaceStore(WorkspaceDocument document) : IStateStore<WorkspaceDocument>
+    {
+        public Task<Result<LoadedState<WorkspaceDocument>>> LoadAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result<LoadedState<WorkspaceDocument>>.Success(new(StateReadState.Loaded, document, new(1, "fixture"), [], true, [])));
+        public Task<Result<SaveReceipt>> SaveAsync(WorkspaceDocument value, StateVersion expectedVersion, CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result<SaveReceipt>.Success(new(new(expectedVersion.Revision + 1, "fixture"))));
+        public Task<Result<SaveReceipt>> RestoreAsync(RecoverySelection selection, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+
+    private sealed class UiStore(UiStateDocument document) : IStateStore<UiStateDocument>
+    {
+        public UiStateDocument? Saved { get; private set; }
+        public Task<Result<LoadedState<UiStateDocument>>> LoadAsync(CancellationToken cancellationToken = default) =>
+            Task.FromResult(Result<LoadedState<UiStateDocument>>.Success(new(StateReadState.Loaded, document, new(1, "fixture"), [], true, [])));
+        public Task<Result<SaveReceipt>> SaveAsync(UiStateDocument value, StateVersion expectedVersion, CancellationToken cancellationToken = default)
+        {
+            Saved = value;
+            return Task.FromResult(Result<SaveReceipt>.Success(new(new(expectedVersion.Revision + 1, "fixture"))));
+        }
+        public Task<Result<SaveReceipt>> RestoreAsync(RecoverySelection selection, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+}
