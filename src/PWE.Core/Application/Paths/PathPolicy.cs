@@ -3,7 +3,11 @@ using PWE.Core.Domain;
 
 namespace PWE.Core.Application.Paths;
 
-public sealed class PathPolicy(IPathRules rules, IProjectPathProbe probe) : IPathPolicy
+/// <summary>
+/// Path and operation policy. Folder copy is allowed only when a subtree inspector is supplied and finds the subtree safe;
+/// folder move, rename and recycle stay blocked.
+/// </summary>
+public sealed class PathPolicy(IPathRules rules, IProjectPathProbe probe, IDirectoryTreeInspector? trees = null) : IPathPolicy
 {
     private static Result<T> Fail<T>(ErrorCode code, string message) => Result<T>.Failure(new(code, message));
     private async Task<AppError?> CheckChain(string path, CancellationToken ct)
@@ -69,8 +73,13 @@ public sealed class PathPolicy(IPathRules rules, IProjectPathProbe probe) : IPat
             var e = await CheckChain(s.Value!, cancellationToken); if (e is not null) return Result<ValidatedOperation>.Failure(e);
             var sp = await probe.ProbeAsync(s.Value!, cancellationToken);
             if (sp.IsDirectory != source.IsDirectory) return Fail<ValidatedOperation>(ErrorCode.Conflict, "Source type changed.");
-            if (sp.IsDirectory && request.Kind is FileOperationKind.Copy or FileOperationKind.Move or FileOperationKind.Recycle or FileOperationKind.Rename) return Fail<ValidatedOperation>(ErrorCode.UnsupportedReparse, "Directory subtree safety cannot be established.");
             if (destination is not null && (rules.IsSameOrDescendant(s.Value!, destination) || string.Equals(Parent(s.Value!), destination, StringComparison.OrdinalIgnoreCase))) return Fail<ValidatedOperation>(ErrorCode.Conflict, "Source and destination overlap.");
+            if (sp.IsDirectory && request.Kind is FileOperationKind.Copy && trees is not null)
+            {
+                var tree = await trees.InspectAsync(s.Value!, cancellationToken);
+                if (!tree.IsSuccess) return Result<ValidatedOperation>.Failure(tree.Error!);
+            }
+            else if (sp.IsDirectory && request.Kind is FileOperationKind.Copy or FileOperationKind.Move or FileOperationKind.Recycle or FileOperationKind.Rename) return Fail<ValidatedOperation>(ErrorCode.UnsupportedReparse, "Directory subtree safety cannot be established.");
         }
         return Result<ValidatedOperation>.Success(new(request));
     }

@@ -35,7 +35,8 @@ public sealed class UiStateValidator(IPathRules paths) : IStateValidator<UiState
         if (d.SelectedProjectId == Guid.Empty || !Valid(d.SelectedRelativePath) || (d.SelectedProjectId is null && d.SelectedRelativePath != "")) Bad();
         if (d.ExpandedPathsByProject.Any(x => x.Key == Guid.Empty || x.Value is null || x.Value.Length > 200 || x.Value.Any(p => !Valid(p))) || d.ExpandedPathsByProject.Sum(x => x.Value?.Length ?? 0) > 2000 || d.LastPathsByProject.Any(x => x.Key == Guid.Empty || !Valid(x.Value))) Bad();
         if (d.Tabs is null || d.Tabs.Length > UiTabState.Limit || d.ActiveTab < 0 || (d.Tabs.Length > 0 && d.ActiveTab >= d.Tabs.Length) || (d.Tabs.Length == 0 && d.ActiveTab != 0)
-            || d.Tabs.Any(t => t is null || t.ProjectId == Guid.Empty || !Valid(t.RelativePath) || t.Filter is null || t.Filter.Length > UiTabState.FilterLimit || t.Filter.Any(char.IsControl))) Bad();
+            || d.Tabs.Any(t => !ValidTab(t)) || (d.SecondPane is not null && !ValidTab(d.SecondPane))) Bad();
+        bool ValidTab(UiTabState? t) => t is not null && t.ProjectId != Guid.Empty && Valid(t.RelativePath) && t.Filter is not null && t.Filter.Length <= UiTabState.FilterLimit && !t.Filter.Any(char.IsControl);
         var l = d.Layout;
         if (!double.IsFinite(l.WindowWidthDip) || l.WindowWidthDip <= 0 || !double.IsFinite(l.WindowHeightDip) || l.WindowHeightDip <= 0 || !double.IsFinite(l.LeftPanelWidthDip) || l.LeftPanelWidthDip < 180 || l.LeftPanelWidthDip > 600 || l.ViewMode != "details" || l.SortColumn is not ("name" or "type" or "size" or "modified")) Bad();
         return e;
@@ -65,6 +66,7 @@ public sealed class UiStateSanitizer(IPathRules paths)
         var kept = savedTabs.Where(t => t is not null && ids.Contains(t.ProjectId)).Take(UiTabState.Limit).ToArray();
         var tabs = kept.Select(t => t with { RelativePath = Clean(t.RelativePath), Filter = CleanFilter(t.Filter) }).ToArray();
         int activeIndex = Math.Max(0, Array.FindIndex(kept, t => ReferenceEquals(t, activeTab)));
-        return state with { Tabs = tabs, ActiveTab = activeIndex, SelectedProjectId = selected, SelectedRelativePath = active, ExpandedPathsByProject = expanded, LastPathsByProject = (state.LastPathsByProject ?? []).Where(x => ids.Contains(x.Key)).ToDictionary(x => x.Key, x => Clean(x.Value)), Layout = l with { WindowWidthDip = double.IsFinite(l.WindowWidthDip) && l.WindowWidthDip > 0 ? l.WindowWidthDip : 1200, WindowHeightDip = double.IsFinite(l.WindowHeightDip) && l.WindowHeightDip > 0 ? l.WindowHeightDip : 800, LeftPanelWidthDip = double.IsFinite(l.LeftPanelWidthDip) ? Math.Clamp(l.LeftPanelWidthDip, 180, 600) : 300, ViewMode = "details", SortColumn = l.SortColumn is "name" or "type" or "size" or "modified" ? l.SortColumn : "name" } };
+        var second = state.SecondPane is { } pane && ids.Contains(pane.ProjectId) ? pane with { RelativePath = Clean(pane.RelativePath), Filter = CleanFilter(pane.Filter) } : null;
+        return state with { Tabs = tabs, ActiveTab = activeIndex, SecondPane = second, SelectedProjectId = selected, SelectedRelativePath = active, ExpandedPathsByProject = expanded, LastPathsByProject = (state.LastPathsByProject ?? []).Where(x => ids.Contains(x.Key)).ToDictionary(x => x.Key, x => Clean(x.Value)), Layout = l with { WindowWidthDip = double.IsFinite(l.WindowWidthDip) && l.WindowWidthDip > 0 ? l.WindowWidthDip : 1200, WindowHeightDip = double.IsFinite(l.WindowHeightDip) && l.WindowHeightDip > 0 ? l.WindowHeightDip : 800, LeftPanelWidthDip = double.IsFinite(l.LeftPanelWidthDip) ? Math.Clamp(l.LeftPanelWidthDip, 180, 600) : 300, ViewMode = "details", SortColumn = l.SortColumn is "name" or "type" or "size" or "modified" ? l.SortColumn : "name" } };
     }
 }

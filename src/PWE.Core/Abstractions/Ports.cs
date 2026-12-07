@@ -23,6 +23,12 @@ public interface IPathRules
     Result<Unit> ValidateLeafName(string name);
 }
 public interface IProjectPathProbe { Task<PathProbeResult> ProbeAsync(string path, CancellationToken cancellationToken = default); }
+/// <summary>
+/// Walks a directory subtree before a folder copy. Succeeds only when no entry is a reparse point (junction, symbolic link,
+/// cloud placeholder), no folder holds two names that differ only by case, every folder could be read and the subtree stays
+/// within the entry limit.
+/// </summary>
+public interface IDirectoryTreeInspector { Task<Result<DirectoryTreeSummary>> InspectAsync(string directory, CancellationToken cancellationToken = default); }
 public interface IPathPolicy
 {
     Task<Result<ResolvedLocation>> ResolveAsync(ProjectRegistration project, string relativePath, PathIntent intent, CancellationToken cancellationToken = default);

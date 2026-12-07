@@ -37,6 +37,21 @@ public sealed class UiStateTabsTests
     }
 
     [Fact]
+    public void SecondPaneIsValidatedAndDroppedWithItsProject()
+    {
+        var validator = new UiStateValidator(Rules);
+        var sanitizer = new UiStateSanitizer(Rules);
+        var on = State([]) with { DualPane = true, SecondPane = new(B.Id, "docs", "*.md") };
+        Assert.Empty(validator.Validate(on));
+        Assert.NotEmpty(validator.Validate(on with { SecondPane = new(B.Id, @"..\x") }));
+        Assert.NotEmpty(validator.Validate(on with { SecondPane = new(Guid.Empty, "") }));
+        Assert.Equal(new UiTabState(B.Id, @"src\x", ""), sanitizer.Sanitize(Workspace, on with { SecondPane = new(B.Id, "src/x", "a\tb") }).SecondPane);
+        var gone = sanitizer.Sanitize(Workspace, on with { SecondPane = new(Guid.NewGuid(), "") });
+        Assert.Null(gone.SecondPane);
+        Assert.True(gone.DualPane);     // opens at the left pane's folder instead
+    }
+
+    [Fact]
     public void SanitizerDropsTabsOfRemovedProjectsAndKeepsTheActiveOne()
     {
         var gone = Guid.NewGuid();

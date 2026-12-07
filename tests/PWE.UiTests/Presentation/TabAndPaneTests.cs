@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
 using System.Windows.Threading;
@@ -11,8 +11,8 @@ using PWE.Core.Domain;
 
 namespace PWE.UiTests.Presentation;
 
-/// <summary>Vertical tabs (B2-02) over real navigation controllers: per-tab history and filter, switching, closing, saving.</summary>
-public sealed class TabTests
+/// <summary>Vertical tabs (B2-02) and the two-pane view (B2-06) over real navigation controllers.</summary>
+public sealed class TabAndPaneTests
 {
     private static readonly ProjectRegistration Alpha = new() { DisplayName = "alpha", Path = @"C:\alpha", Color = "#10B981", Order = 0 };
     private static readonly ProjectRegistration Beta = new() { DisplayName = "beta", Path = @"C:\beta", Color = "#F59E0B", Order = 1 };
@@ -185,6 +185,132 @@ public sealed class TabTests
         }
     });
 
+    [Fact]
+    public Task TwoPanesBrowseSeparatelyAndTransferThroughTheQueue() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        Assert.True(vm.CanDualPane);
+        Assert.Null(vm.SecondPane);
+
+        vm.IsDualPane = true;                              // opens at the left pane's folder
+        var pane = vm.SecondPane!;
+        await Until(() => pane.CurrentPath == @"C:\alpha");
+        await pane.NavigateAsync(new(Beta.Id, "b"));
+        await Until(() => pane.CurrentPath == @"C:\beta\b");
+        Assert.Equal(["beta", "b"], pane.Breadcrumbs.Select(b => b.Name));
+        Assert.Equal(@"C:\alpha", vm.CurrentPath);         // the left pane did not move
+
+        await vm.RevealAsync(Alpha.Id, "a", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && vm.Entries.Count == 2);
+        vm.SelectedEntries.AddRange(vm.Entries);
+        vm.SelectionChanged();
+        Assert.True(vm.CopyToOtherPaneCommand.CanExecute(null));
+        await vm.TransferAsync(vm.SelectedEntries.ToArray(), pane.CurrentPathIfWritable, move: false);
+        var copy = Assert.Single(f.Operations);
+        Assert.Equal((FileOperationKind.Copy, @"C:\beta\b"), (copy.Kind, copy.DestinationDirectory));
+        Assert.Equal([@"C:\alpha\a\x.txt", @"C:\alpha\a\y.txt"], copy.Sources.Select(s => s.AbsolutePath));
+
+        // Right to left into the folder the files are already in is refused; folders can be copied but not moved, and
+        // never into themselves.
+        await pane.NavigateAsync(new(Alpha.Id, "a"));
+        await Until(() => pane.CurrentPath == @"C:\alpha\a" && pane.Entries.Count == 2);
+        pane.SelectionChanged(pane.Entries);
+        await vm.TransferAsync(pane.SelectedEntries.ToArray(), vm.CurrentPathIfWritable, move: true);
+        Assert.Equal("원본과 대상이 같은 폴더입니다.", vm.Status);
+        var parent = new FileEntry(new(Alpha.Id, ""), "alpha", @"C:\alpha", EntryKind.Directory, null, null, FileAttributes.Directory);
+        await vm.TransferAsync([parent], pane.CurrentPathIfWritable, move: false);
+        Assert.Equal(MainViewModel.FolderIntoItself, vm.Status);
+        await vm.TransferAsync([parent with { Kind = EntryKind.ReparseDirectory }], pane.CurrentPathIfWritable, move: false);
+        Assert.Equal("링크 폴더는 복사하지 않습니다.", vm.Status);
+        await vm.RevealAsync(Beta.Id, "", true);
+        await Until(() => vm.CurrentPath == @"C:\beta" && vm.Entries.Count == 2);
+        await vm.TransferAsync([vm.Entries[1]], pane.CurrentPathIfWritable, move: true);
+        Assert.Equal(MainViewModel.FolderMoveBlocked, vm.Status);
+        Assert.Single(f.Operations);
+        await vm.TransferAsync([vm.Entries[1]], pane.CurrentPathIfWritable, move: false);   // folder, left to right
+        var folderCopy = f.Operations.Last();
+        Assert.Equal((FileOperationKind.Copy, @"C:\alpha\a"), (folderCopy.Kind, folderCopy.DestinationDirectory));
+        Assert.Equal(new FileItemRef(@"C:\beta\b", true, Beta.Id), Assert.Single(folderCopy.Sources));
+        pane.MoveToLeftCommand.Execute(null);
+        await Until(() => f.Operations.Count == 3);
+        Assert.Equal((FileOperationKind.Move, @"C:\beta"), (f.Operations.Last().Kind, f.Operations.Last().DestinationDirectory));
+        await pane.NavigateAsync(new(Alpha.Id, ""));                                        // folder, right to left
+        await Until(() => pane.CurrentPath == @"C:\alpha" && pane.Entries.Count == 2);
+        pane.SelectionChanged([pane.Entries[1]]);
+        pane.CopyToLeftCommand.Execute(null);
+        await Until(() => f.Operations.Count == 4);
+        Assert.Equal((FileOperationKind.Copy, @"C:\beta"), (f.Operations.Last().Kind, f.Operations.Last().DestinationDirectory));
+        Assert.Equal(new FileItemRef(@"C:\alpha\b", true, Alpha.Id), Assert.Single(f.Operations.Last().Sources));
+
+        pane.BackCommand.Execute(null);                   // the right pane's own history
+        await Until(() => pane.CurrentPath == @"C:\alpha\a");
+        pane.BackCommand.Execute(null);
+        await Until(() => pane.CurrentPath == @"C:\beta\b");
+        pane.Filter = "zz";
+
+        vm.IsDualPane = false;                            // remembered while off
+        Assert.Null(vm.SecondPane);
+        vm.IsDualPane = true;
+        await Until(() => vm.SecondPane?.CurrentPath == @"C:\beta\b");
+        Assert.Equal("zz", vm.SecondPane!.Filter);
+        await vm.SaveStateAsync();
+        var saved = f.Ui.Saved!;
+        Assert.True(saved.DualPane);
+        Assert.Equal(new UiTabState(Beta.Id, "b", "zz"), saved.SecondPane);
+        Assert.Empty(new UiStateValidator(new WindowsPathRules()).Validate(saved));
+
+        var g = new Fakes(saved);
+        using var restored = g.Create();
+        await restored.InitializeAsync();
+        Assert.NotNull(restored.SecondPane);
+        await Until(() => restored.SecondPane!.CurrentPath == @"C:\beta\b");
+
+        f.Unregister(Beta);                               // the right pane's project goes away
+        await Until(() => vm.SecondPane!.CurrentPath.Length == 0);
+        Assert.Contains("등록이 해제", vm.SecondPane!.Status);
+    });
+
+    [Theory]
+    [InlineData(900, 600)]
+    [InlineData(1200, 800)]
+    public Task TwoPaneLayoutKeepsBothListsUsable(int width, int height) => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await vm.RevealAsync(Alpha.Id, "a", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a");
+        await vm.OpenSecondPaneAsync(new(Beta.Id, ""));
+        await Until(() => vm.SecondPane?.CurrentPath == @"C:\beta");
+        var view = new PWE.App.Views.ExplorerView { DataContext = vm };
+        var size = new System.Windows.Size(width - 16, height - 39);
+        view.Measure(size); view.Arrange(new System.Windows.Rect(size)); view.UpdateLayout();
+        var left = (System.Windows.FrameworkElement)view.FindName("Files");
+        var right = (System.Windows.FrameworkElement)view.FindName("SecondPaneHost");
+        Assert.Equal(System.Windows.Visibility.Visible, right.Visibility);
+        double leftX = left.TranslatePoint(new(0, 0), view).X, rightX = right.TranslatePoint(new(0, 0), view).X;
+        Assert.True(rightX >= leftX + left.ActualWidth, "the right pane overlaps the left list");
+        double least = width >= 1200 ? 300 : 160;
+        Assert.True(left.ActualWidth >= least && right.ActualWidth >= least, $"lists too narrow: {left.ActualWidth} / {right.ActualWidth}");
+        Assert.True(rightX + right.ActualWidth <= size.Width + 0.5, "the right pane is cut off");
+        if (Environment.GetEnvironmentVariable("PWE_UI_SNAPSHOT_DIR") is { Length: > 0 } folder)
+        {
+            Directory.CreateDirectory(folder);
+            var bitmap = new System.Windows.Media.Imaging.RenderTargetBitmap((int)size.Width, (int)size.Height, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var encoder = new System.Windows.Media.Imaging.PngBitmapEncoder();
+            encoder.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(bitmap));
+            using var stream = File.Create(Path.Combine(folder, $"panes-{width}x{height}.png"));
+            encoder.Save(stream);
+        }
+        vm.IsDualPane = false;
+        view.UpdateLayout();
+        Assert.Equal(System.Windows.Visibility.Collapsed, right.Visibility);
+    });
+
     // ── Helpers ────────────────────────────────────────────────────────────────
 
     private static async Task Until(Func<bool> condition, int timeoutMs = 10000)
@@ -237,7 +363,9 @@ public sealed class TabTests
             if (!query.FoldersOnly) reads.AddOrUpdate(query.AbsolutePath, 1, (_, n) => n + 1);
             FileEntry[] entries = query.Location.RelativePath.Length == 0
                 ? new[] { "a", "b" }.Select(name => new FileEntry(new(query.Location.ProjectId, name), name, Path.Combine(query.AbsolutePath, name), EntryKind.Directory, null, null, FileAttributes.Directory)).ToArray()
-                : [];
+                : query.Location.RelativePath == "a" && !query.FoldersOnly
+                    ? new[] { "x.txt", "y.txt" }.Select(name => new FileEntry(new(query.Location.ProjectId, @"a\" + name), name, Path.Combine(query.AbsolutePath, name), EntryKind.File, 10, DateTimeOffset.UnixEpoch, FileAttributes.Normal)).ToArray()
+                    : [];
             yield return new(query.Generation, entries, true);
         }
 
@@ -254,7 +382,13 @@ public sealed class TabTests
             Task.FromResult(Result<ResolvedLocation>.Success(new(new(project.Id, relativePath), relativePath.Length == 0 ? project.Path : Path.Combine(project.Path, relativePath))));
         public Task<Result<ValidatedOperation>> ValidateOperationAsync(FileOperationRequest request, IReadOnlyList<ProjectRegistration> projects, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public IWatchLease Watch(WatchRequest request, Action<DirectoryInvalidation> onInvalidated) => new Lease();
-        public Task<FileOperationResult> ExecuteAsync(FileOperationRequest request, IProgress<FileOperationProgress>? progress = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public ConcurrentQueue<FileOperationRequest> Operations { get; } = new();
+        public Task<FileOperationResult> ExecuteAsync(FileOperationRequest request, IProgress<FileOperationProgress>? progress = null, CancellationToken cancellationToken = default)
+        {
+            Operations.Enqueue(request);
+            return Task.FromResult(new FileOperationResult(request.OperationId, OperationStatus.Succeeded,
+                request.Sources.Select(s => new OperationItemResult(s.AbsolutePath, Path.Combine(request.DestinationDirectory!, Path.GetFileName(s.AbsolutePath)), OperationItemStatus.Succeeded)).ToArray()));
+        }
         public Result<Unit> Open(string absolutePath) => throw new NotSupportedException();
         public Result<Unit> ShowInExplorer(string absolutePath) => throw new NotSupportedException();
         public Result<Unit> ShowProperties(string absolutePath, nint ownerWindow = default) => throw new NotSupportedException();

@@ -47,7 +47,7 @@ public sealed class AppServices : IDisposable
         Deployment = DeploymentDependencies.Create(DataRoot);
         var rules = new WindowsPathRules();
         var probe = new WindowsPathProbe(rules);
-        var paths = new PathPolicy(rules, probe);
+        var paths = new PathPolicy(rules, probe, new DirectoryTreeInspector());
         FolderSizes = new(paths, index:new SqliteFolderSizeIndex(DataRoot));
         FolderSizes.SetEnabled(false); // Read the saved setting before scheduling projects.
         var publisher = new AtomicJsonPublisher();

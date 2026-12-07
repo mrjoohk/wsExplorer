@@ -25,6 +25,7 @@
 - `workspace.json`: 사용자 등록 정보와 Workspace 기본 설정. 사용자 명령이 성공할 때 저장한다.
 - `ui-state.json`: 폐기 가능한 UI 복원 정보. 750ms 디바운스, 종료 시 최대 2초 flush를 시도한다.
   - 탭(2026-12-07): `"tabs":[{"projectId":"…","relativePath":"src\\ui","filter":"*.cs"}, …]`(위에서 아래 순서, 최대 20개, 필터 1,000자·제어 문자 없음)와 `"activeTab":<인덱스>`. 없는 이전 문서는 빈 목록으로 읽고 선택 위치 하나를 탭으로 연다. 등록에서 빠진 프로젝트의 탭은 읽을 때 버리고 `activeTab`은 원래 가리키던 탭을 따라간다(그 탭이 없으면 0). schemaVersion은 1 그대로다(선택 필드 추가).
+  - 양쪽 패널(2026-12-07): `"dualPane":true|false`와 `"secondPane":{"projectId":"…","relativePath":"…","filter":"…"}|null`(탭과 같은 검증). 등록에서 빠진 프로젝트를 가리키면 `secondPane`만 버리고 켜짐 여부는 둔다(다시 열 때 왼쪽 폴더에서 시작).
 - `canonical-sync.json`: `{"schemaVersion":1,"libraryRoot":"<절대 경로>|null","extraSkillFolders":{"<프로젝트 ID>":["<절대 경로>", ...]}}`. 정본 비교 창에서 바꿀 때만 임시 파일을 거쳐 저장한다. 읽지 못하면 기본값(자동 탐색, 추가 폴더 없음)으로 비교하고 창에 알린다. 프로젝트당 추가 폴더는 20개까지다.
 - `operations/<operationId>.json`: 변경 전 요청과 완료 결과. 앱 종료로 결과가 불명확한 작업을 찾는 용도다. 복구/Undo 엔진이 아니다.
 - 개발·통합 테스트는 주입한 전용 임시 AppData 루트를 사용한다. 실제 사용자의 앱 데이터와 fixture를 공유하지 않는다.

@@ -25,6 +25,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public ICommand CloseTabCommand { get; private set; } = null!;
     public ICommand CloseOtherTabsCommand { get; private set; } = null!;
     public ICommand ActivateTabCommand { get; private set; } = null!;
+    private SecondPaneViewModel? secondPane;
+    /// <summary>The right file list while the two-pane view is on (B2-06).</summary>
+    public SecondPaneViewModel? SecondPane => secondPane;
+    public bool CanDualPane => newNavigation is not null;
+    public bool IsDualPane { get => secondPane is not null; set { if (value) _=OpenSecondPaneAsync(null); else CloseSecondPane(); } }
+    public ICommand CopyToOtherPaneCommand { get; private set; } = null!;
+    public ICommand MoveToOtherPaneCommand { get; private set; } = null!;
     private readonly IChangeMonitor monitor; private readonly IFileOperationService operations; private readonly IShellLauncher launcher; private readonly IClipboardBridge clipboard;
     private readonly IStateStore<WorkspaceDocument> workspaceStore; private readonly IStateStore<UiStateDocument> uiStore; private readonly UiStateSanitizer sanitizer;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher; private readonly DispatcherTimer saveTimer, refreshTimer, filterTimer; private readonly SemaphoreSlim saveGate = new(1,1);
@@ -78,7 +85,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public double WindowHeight { get => uiState?.Layout.WindowHeightDip ?? 800; set => SetLayout(l => l with { WindowHeightDip=value }); }
     public double LeftPanelWidth { get => uiState?.Layout.LeftPanelWidthDip ?? 300; set => SetLayout(l => l with { LeftPanelWidthDip=Math.Clamp(value,180,600) }); }
     public bool IsMaximized { get => uiState?.Layout.IsMaximized ?? false; set => SetLayout(l => l with { IsMaximized=value }); }
-    public bool ShowHidden { get => uiState?.Layout.ShowHidden ?? false; set { if (uiState is null || uiState.Layout.ShowHidden==value) return; SetLayout(l => l with { ShowHidden=value }); if (registry.Current is { } doc) RebuildProjects(doc); if (snapshot is { } current && registry.Current?.Projects.FirstOrDefault(p=>p.Id==current.Location.ProjectId) is { } project) _=navigation.NavigateAsync(new(project,current.Location.RelativePath,value,NavigationKind.Refresh)); } }
+    public bool ShowHidden { get => uiState?.Layout.ShowHidden ?? false; set { if (uiState is null || uiState.Layout.ShowHidden==value) return; SetLayout(l => l with { ShowHidden=value }); if (registry.Current is { } doc) RebuildProjects(doc); if (snapshot is { } current && registry.Current?.Projects.FirstOrDefault(p=>p.Id==current.Location.ProjectId) is { } project) _=navigation.NavigateAsync(new(project,current.Location.RelativePath,value,NavigationKind.Refresh)); if (secondPane is { } pane) _=pane.RefreshAsync(); } }
     public bool TreeSizeDescending
     {
         get => uiState?.Layout.TreeSizeDescending ?? false;
@@ -152,6 +159,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         CloseTabCommand=new RelayCommand(async p => { try { await CloseTabAsync(p as ExplorerTabViewModel ?? activeTab); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } });
         CloseOtherTabsCommand=new RelayCommand(async p => { try { await CloseOtherTabsAsync(p as ExplorerTabViewModel ?? activeTab); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } }, _ => Tabs.Count>1);
         ActivateTabCommand=new RelayCommand(async p => { try { if (p is ExplorerTabViewModel tab) await ActivateTabAsync(tab); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } });
+        CopyToOtherPaneCommand=new RelayCommand(async _ => { try { await TransferAsync(SelectedEntries.ToArray(),secondPane?.CurrentPathIfWritable,move:false); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } }, _ => secondPane is not null && SelectedEntries.Count>0);
+        MoveToOtherPaneCommand=new RelayCommand(async _ => { try { await TransferAsync(SelectedEntries.ToArray(),secondPane?.CurrentPathIfWritable,move:true); } catch (Exception e) { MessageBox.Show(e.Message,"작업 오류"); } }, _ => secondPane is not null && SelectedEntries.Count>0);
         RegisterCommand = Cmd(RegisterAsync);
         // "this." matters: the constructor parameter of the same name is the first tab's controller, not the active one.
         BackCommand=Cmd(() => this.navigation.BackAsync()); ForwardCommand=Cmd(() => this.navigation.ForwardAsync()); UpCommand=Cmd(() => this.navigation.UpAsync()); RefreshCommand=Cmd(RefreshCurrentAsync);
@@ -181,6 +190,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         else { Show(loaded.Error); uiState = new() { WorkspaceId = workspace.Value!.Workspace.Id }; }
         Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending));
         RebuildProjects(workspace.Value!);
+        if (uiState?.DualPane==true) await OpenSecondPaneAsync(null);
         if (await RestoreTabsAsync()) return;
         var project = workspace.Value!.Projects.FirstOrDefault(p => p.Id == uiState?.SelectedProjectId) ?? workspace.Value.Projects.OrderBy(p => p.Order).FirstOrDefault();
         if (project is not null) await navigation.NavigateAsync(new(project, project.Id == uiState?.SelectedProjectId ? uiState.SelectedRelativePath : "", ShowHidden, NavigationKind.Restore));
@@ -576,6 +586,72 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
     internal Result<Unit> LaunchPath(string path,bool showInExplorer) => showInExplorer ? launcher.ShowInExplorer(path) : launcher.Open(path);
 
+    // ── Two panes (B2-06) ──────────────────────────────────────────────────────
+
+    internal ProjectRegistration? Project(Guid id) => RegisteredProject(id);
+    /// <summary>The left pane's folder when a transfer may land in it (listing complete, nothing loading or running).</summary>
+    internal string? CurrentPathIfWritable => CanWriteCurrentFolder ? snapshot!.AbsolutePath : null;
+
+    /// <summary>Turns the right pane on and opens <paramref name="at"/>, or the saved or left pane's folder.</summary>
+    internal async Task OpenSecondPaneAsync(Location? at)
+    {
+        if (newNavigation is null) return;
+        bool created=secondPane is null;
+        if (created)
+        {
+            secondPane=new SecondPaneViewModel(this,newNavigation(),monitor);
+            if (uiState?.SecondPane is { } saved) secondPane.Filter=saved.Filter;
+            Changed(nameof(SecondPane)); Changed(nameof(IsDualPane));
+            CommandManager.InvalidateRequerySuggested();
+        }
+        var target=at ?? (created ? SavedSecondPaneLocation() ?? snapshot?.Location : null);
+        if (target is not null) await secondPane!.NavigateAsync(target,at is null ? NavigationKind.Restore : NavigationKind.Normal);
+        SecondPaneChanged();
+    }
+
+    internal void CloseSecondPane()
+    {
+        if (secondPane is not { } pane) return;
+        SecondPaneChanged();   // remember where it was for the next time it opens
+        secondPane=null;
+        pane.Dispose();
+        if (uiState is not null) { uiState=uiState with { DualPane=false }; QueueSave(); }
+        Changed(nameof(SecondPane)); Changed(nameof(IsDualPane));
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private Location? SavedSecondPaneLocation() =>
+        uiState?.SecondPane is { } saved && RegisteredProject(saved.ProjectId) is not null ? new(saved.ProjectId,saved.RelativePath) : null;
+
+    /// <summary>Records the right pane (on/off, folder, filter) in the UI state.</summary>
+    internal void SecondPaneChanged()
+    {
+        if (uiState is null) return;
+        if (secondPane is { } pane)
+        {
+            var text=pane.Filter.Length>UiTabState.FilterLimit || pane.Filter.Any(char.IsControl) ? "" : pane.Filter;
+            uiState=uiState with { DualPane=true, SecondPane=pane.Location is { } at ? new UiTabState(at.ProjectId,at.RelativePath,text) : uiState.SecondPane };
+        }
+        QueueSave();
+    }
+
+    /// <summary>
+    /// Copies or moves items to the other pane's folder through the single file operation queue. Folders may be copied (the
+    /// path policy inspects the subtree first) but not moved; a transfer into the folder the items are already in, or a folder
+    /// copied into itself, is refused.
+    /// </summary>
+    internal async Task TransferAsync(IReadOnlyList<FileEntry> items, string? destination, bool move)
+    {
+        if (items.Count==0) { Status="옮길 파일을 고르세요."; return; }
+        if (destination is null) { Status="대상 패널의 폴더가 아직 열리지 않았거나 읽는 중입니다."; return; }
+        if (isRunning) { Status="다른 파일 작업이 끝난 뒤 다시 하세요."; return; }
+        if (FolderCopyProblem(items,move,destination) is { } problem) { Status=problem; return; }
+        if (items.All(e=>string.Equals(System.IO.Path.GetDirectoryName(e.FullPath)?.TrimEnd('\\'),destination.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase)))
+        { Status="원본과 대상이 같은 폴더입니다."; return; }
+        var result=await ExecuteAsync(new(Guid.NewGuid(),move ? FileOperationKind.Move : FileOperationKind.Copy,items.Select(Ref).ToArray(),destination));
+        if (result is not null && secondPane is { } pane) await pane.RefreshAsync();
+    }
+
     // ── Tabs (B2-02) ───────────────────────────────────────────────────────────
 
     private ExplorerTabViewModel AddTab(INavigationController controller,bool ownsNavigation)
@@ -672,6 +748,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     /// <summary>Closes tabs of projects that are no longer registered and refreshes names and colours.</summary>
     private void PruneTabs()
     {
+        secondPane?.ProjectsChanged();
         foreach (var tab in Tabs.ToArray())
         {
             if (tab.Location is not { } location) continue;
@@ -722,8 +799,8 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     private async Task DefaultRootAsync() { var dialog=new OpenFolderDialog { Title="기본 루트 선택" }; if (dialog.ShowDialog()!=true) return; var path=dialog.FolderName; var r=await Task.Run(()=>registry.SetDefaultRootAsync(path)); if (!r.IsSuccess) Show(r.Error); }
     private async Task NewFolderAsync() { var current=snapshot;if(current is null)return; var name=Views.TextPrompt.Show("새 폴더 이름", "새 폴더"); if (name is not null) await ExecuteAsync(new(Guid.NewGuid(), FileOperationKind.CreateDirectory, [], current.AbsolutePath, name)); }
     private async Task RenameAsync() { if (SelectedEntries.Count!=1) return; var item=SelectedEntries[0]; if (item.IsDirectory) { Status="폴더 이름 변경은 현재 지원하지 않습니다."; return; } var name=Views.TextPrompt.Show("새 이름", item.Name); if (name is not null) await ExecuteAsync(new(Guid.NewGuid(), FileOperationKind.Rename, [Ref(item)], NewLeafName:name)); }
-    private void Copy(bool move) { if (SelectedEntries.Count==0) return; if (SelectedEntries.Any(e=>e.IsDirectory)) { Status="폴더 복사 및 이동은 현재 지원하지 않습니다."; return; } var r=clipboard.SetFiles(SelectedEntries.Select(Ref).ToArray(),move); if (!r.IsSuccess) Show(r.Error); }
-    private async Task PasteAsync() { var current=snapshot;if(current is null)return; var content=clipboard.ReadFiles(); if (!content.IsSuccess) { Show(content.Error); return; } var data=content.Value!; if (data.IsMove && !data.OwnedByApplication) { Status="외부 잘라내기는 지원하지 않습니다."; return; } if (data.Items.Any(x=>x.IsDirectory)) { Status="폴더 복사 및 이동은 현재 지원하지 않습니다."; return; } var result=await ExecuteAsync(new(Guid.NewGuid(),data.IsMove ? FileOperationKind.Move : FileOperationKind.Copy,data.Items,current.AbsolutePath,Origin:"Clipboard",ClipboardSessionId:data.SessionId)); if (result is not null) { var r=clipboard.CompletePaste(data,result); if (!r.IsSuccess) Show(r.Error); } }
+    private void Copy(bool move) { if (SelectedEntries.Count==0) return; if (FolderCopyProblem(SelectedEntries,move,null) is { } problem) { Status=problem; return; } var r=clipboard.SetFiles(SelectedEntries.Select(Ref).ToArray(),move); if (!r.IsSuccess) Show(r.Error); }
+    private async Task PasteAsync() { var current=snapshot;if(current is null)return; var content=clipboard.ReadFiles(); if (!content.IsSuccess) { Show(content.Error); return; } var data=content.Value!; if (data.IsMove && !data.OwnedByApplication) { Status="외부 잘라내기는 지원하지 않습니다."; return; } if (data.IsMove && data.Items.Any(x=>x.IsDirectory)) { Status=FolderMoveBlocked; return; } if (!data.IsMove && data.Items.FirstOrDefault(x=>x.IsDirectory && IsSameOrInside(current.AbsolutePath,x.AbsolutePath)) is not null) { Status=FolderIntoItself; return; } var result=await ExecuteAsync(new(Guid.NewGuid(),data.IsMove ? FileOperationKind.Move : FileOperationKind.Copy,data.Items,current.AbsolutePath,Origin:"Clipboard",ClipboardSessionId:data.SessionId)); if (result is not null) { var r=clipboard.CompletePaste(data,result); if (!r.IsSuccess) Show(r.Error); } }
     private async Task<FileOperationResult?> ExecuteAsync(FileOperationRequest request)
     {
         if (isRunning) return null;
@@ -755,9 +832,26 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public void CancelOperations() => operationCancel?.Cancel();
     public async Task OpenAsync() { if (SelectedEntries.Count!=1) { if (SelectedEntries.Count>1) Status="한 번에 하나의 항목만 열 수 있습니다."; return; } var item=SelectedEntries[0]; if (item.Kind==EntryKind.ReparseDirectory) { Status="링크 폴더는 탐색기에서 여세요."; return; } if (item.IsDirectory) { var project=registry.Current?.Projects.FirstOrDefault(p=>p.Id==item.Location.ProjectId); if (project is not null) await navigation.NavigateAsync(new(project,item.Location.RelativePath,ShowHidden)); } else { var r=await Task.Run(() => launcher.Open(item.FullPath)); if (!r.IsSuccess) Show(r.Error); } }
     private async Task LaunchAsync(Func<string,Result<Unit>> action) { var path=SelectedEntries.Count==1 ? SelectedEntries[0].FullPath : CurrentPath; if (path.Length==0) return; var r=await Task.Run(() => action(path)); if (!r.IsSuccess) Show(r.Error); }
+    internal const string FolderMoveBlocked="폴더 이동과 잘라내기는 현재 지원하지 않습니다. 폴더는 복사만 할 수 있습니다.";
+    internal const string FolderIntoItself="폴더를 그 폴더 안으로 복사할 수 없습니다.";
+    /// <summary>Front-end checks for folders in a copy or move; the path policy still validates the subtree.</summary>
+    private static string? FolderCopyProblem(IEnumerable<FileEntry> items,bool move,string? destination)
+    {
+        var folders=items.Where(e=>e.IsDirectory).ToArray();
+        if (folders.Length==0) return null;
+        if (move) return FolderMoveBlocked;
+        if (folders.Any(e=>e.Kind==EntryKind.ReparseDirectory)) return "링크 폴더는 복사하지 않습니다.";
+        if (destination is not null && folders.Any(e=>IsSameOrInside(destination,e.FullPath))) return FolderIntoItself;
+        return null;
+    }
+    private static bool IsSameOrInside(string path,string folder)
+    {
+        var p=path.TrimEnd('\\'); var f=folder.TrimEnd('\\');
+        return string.Equals(p,f,StringComparison.OrdinalIgnoreCase) || p.StartsWith(f+"\\",StringComparison.OrdinalIgnoreCase);
+    }
     private static FileItemRef Ref(FileEntry e) => new(e.FullPath,e.IsDirectory,e.Location.ProjectId);
     private static void Show(AppError? error) { if (error is not null) MessageBox.Show(error.UserMessage,"알림"); }
-    public void Dispose() { if (disposed) return; disposed=true; saveTimer.Stop(); refreshTimer.Stop(); filterTimer.Stop(); operationCancel?.Cancel(); lease?.Dispose(); foreach (var tab in Tabs.ToArray()) { if (tab.Handler is { } handler) tab.Navigation.StateChanged-=handler; if (tab.OwnsNavigation) tab.Navigation.Dispose(); } registry.Changed-=RegistryChanged; if(folderSizes is IProjectFolderSizeService projectSizes)projectSizes.StatusChanged-=FolderSizeStatusChanged; foreach (var project in Projects) project.Dispose(); }
+    public void Dispose() { if (disposed) return; disposed=true; saveTimer.Stop(); refreshTimer.Stop(); filterTimer.Stop(); operationCancel?.Cancel(); lease?.Dispose(); secondPane?.Dispose(); foreach (var tab in Tabs.ToArray()) { if (tab.Handler is { } handler) tab.Navigation.StateChanged-=handler; if (tab.OwnsNavigation) tab.Navigation.Dispose(); } registry.Changed-=RegistryChanged; if(folderSizes is IProjectFolderSizeService projectSizes)projectSizes.StatusChanged-=FolderSizeStatusChanged; foreach (var project in Projects) project.Dispose(); }
 }
 
 

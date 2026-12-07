@@ -56,6 +56,10 @@ public sealed record UiStateDocument
     public UiTabState[] Tabs { get; init; } = [];
     /// <summary>Index into <see cref="Tabs"/> of the tab shown when the app starts.</summary>
     public int ActiveTab { get; init; }
+    /// <summary>Whether the two-pane view is on (B2-06).</summary>
+    public bool DualPane { get; init; }
+    /// <summary>The right pane's last folder and filter, kept while the two-pane view is off.</summary>
+    public UiTabState? SecondPane { get; init; }
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extensions { get; init; }
 }
 /// <summary>One saved tab: where it was and its name filter. Back/forward history is not saved.</summary>

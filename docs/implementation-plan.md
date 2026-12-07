@@ -109,7 +109,7 @@ Phase 0의 초기 성능 임계값이 실측에 따라 바뀌었으면 최초 �
 | B2-03 | 프로젝트/전체 이름 검색·확장자·취소 | 별도 SearchService, 소속 ID와 상대 경로 결과 — **구현됨**(2026-12-07, 사용자 요청으로 선행): `FileSearchService`, 찾기 창. AT-025는 자동 테스트로 확인, 큰 실제 저장소·네트워크 프로젝트 속도는 미측정 |
 | B2-04 | 프로젝트 정렬 드래그·파일 드롭 | 기존 Shell/Clipboard 정책을 사용, 별도 작업 엔진 금지 |
 | B2-05 | 즐겨찾기·정렬 옵션·격자 뷰 | versioned UI/settings 모델, 가상화 재검증 |
-| B2-06 | 양쪽 패널 | 두 NavigationSession, 단일 파일 작업 큐 |
+| B2-06 | 양쪽 패널 | 두 NavigationSession, 단일 파일 작업 큐 — **구현됨**(2026-12-07, 사용자 요청으로 선행): 오른쪽 `SecondPaneViewModel`, 패널 간 파일 복사·이동, 폴더 복사(하위 트리 검사 뒤, 이동은 제외) |
 | B2-07 | 네트워크 배포(SMB 우선) | 별도 DeploymentService·배포 큐, 탐색 원격 슬롯과 분리. 단계 D1~D5는 [네트워크 배포 설계](network-deployment-design.md) |
 | Phase 3 | VS Code/Codex/Terminal/Git 등 도구 연동 | 실제 CLI 버전 확인 후 명시적 실행 어댑터 |
 | Phase 4 | 내용 색인·차이 비교·다중 Workspace | 실제 수요/데이터 규모와 인덱스 위치 정책부터 검토 |

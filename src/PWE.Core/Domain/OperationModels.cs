@@ -12,6 +12,7 @@ public sealed record FileOperationResult(Guid OperationId, OperationStatus Overa
     IReadOnlyList<OperationItemResult> Items, bool WasAborted = false, bool ReconciliationRequired = false, AppError? Error = null);
 public sealed record FileOperationProgress(Guid OperationId, uint EstimatedCompleted, uint EstimatedTotal, string? Message = null);
 public sealed record ValidatedOperation(FileOperationRequest Request);
+public sealed record DirectoryTreeSummary(int Files, int Directories, long Bytes);
 public sealed record JournalRecord
 {
     public Guid OperationId { get; init; }

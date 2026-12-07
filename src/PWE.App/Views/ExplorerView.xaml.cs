@@ -20,6 +20,7 @@ public partial class ExplorerView : UserControl
         {
             if (e.OldValue is MainViewModel old) old.PropertyChanged-=ScrollToSelectedFile;
             if (e.NewValue is MainViewModel vm) vm.PropertyChanged+=ScrollToSelectedFile;
+            UpdatePaneLayout();
         };
     }
     private MainViewModel? Model => DataContext as MainViewModel;
@@ -43,6 +44,22 @@ public partial class ExplorerView : UserControl
         menu.Items.Add(new MenuItem { Header="닫기", Command=vm.CloseTabCommand, CommandParameter=tab, IsEnabled=vm.Tabs.Count>1 });
         menu.Items.Add(new MenuItem { Header="다른 탭 모두 닫기", Command=vm.CloseOtherTabsCommand, CommandParameter=tab });
     }
+    private void OnOpenInSecondPane(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm || Files.SelectedItems.Count!=1 || Files.SelectedItems[0] is not FileEntry { Kind:EntryKind.Directory } folder) return;
+        MainViewModel.Cmd(()=>vm.OpenSecondPaneAsync(folder.Location)).Execute(null);
+    }
+    /// <summary>Gives the right pane its share of the width only while the two-pane view is on.</summary>
+    private void UpdatePaneLayout()
+    {
+        bool on=Model?.IsDualPane==true;
+        PaneGrid.ColumnDefinitions[1].Width=new GridLength(on ? 6 : 0);
+        PaneGrid.ColumnDefinitions[2].Width=on ? new GridLength(1,GridUnitType.Star) : new GridLength(0);
+        // At the 900 DIP minimum window both lists still fit; narrowing the tree gives them more room.
+        PaneGrid.ColumnDefinitions[2].MinWidth=on ? 170 : 0;
+        PaneSplitter.Visibility=SecondPaneHost.Visibility=on ? Visibility.Visible : Visibility.Collapsed;
+        TabPanel.Width=on ? 124 : 164;
+    }
     private void OnOpenInNewTab(object sender, RoutedEventArgs e)
     {
         if (Model is not { } vm || Files.SelectedItems.Count!=1 || Files.SelectedItems[0] is not FileEntry { Kind:EntryKind.Directory } folder) return;
@@ -50,6 +67,7 @@ public partial class ExplorerView : UserControl
     }
     private void ScrollToSelectedFile(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
+        if (e.PropertyName==nameof(MainViewModel.IsDualPane)) { UpdatePaneLayout(); return; }
         if (e.PropertyName!=nameof(MainViewModel.TreeSelectedFile) || Model?.TreeSelectedFile is not { } file) return;
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,() => { if (Files.Items.Contains(file)) Files.ScrollIntoView(file); });
     }
@@ -69,6 +87,8 @@ public partial class ExplorerView : UserControl
                 (e.OriginalSource is DependencyObject source && ItemsControl.ContainerFromElement(Files, source) is ListViewItem);
         AddToDeploymentItem.IsEnabled = Files.SelectedItems.Count > 0;
         OpenInNewTabItem.IsEnabled = Model?.CanAddTab==true && Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory };
+        OpenInSecondPaneItem.IsEnabled = Model?.CanDualPane==true && Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory };
+        CopyToPaneItem.Visibility = MoveToPaneItem.Visibility = Model?.IsDualPane==true ? Visibility.Visible : Visibility.Collapsed;
     }
     private void OnProjectContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
@@ -129,6 +149,7 @@ public partial class ExplorerView : UserControl
             if (!node.IsFile && !node.IsLink && !node.IsNotice)
             {
                 Add("새 탭에서 열기",MainViewModel.Cmd(()=>vm.NewTabAsync(new Location(node.Project.Id,node.RelativePath))),vm.CanAddTab);
+                Add("오른쪽 패널에서 열기",MainViewModel.Cmd(()=>vm.OpenSecondPaneAsync(new Location(node.Project.Id,node.RelativePath))),vm.CanDualPane);
                 Add("이 폴더에서 찾기…",MainViewModel.Cmd(() => { OpenSearch(vm,new Location(node.Project.Id,node.RelativePath)); return Task.CompletedTask; }));
             }
         }
@@ -219,6 +240,7 @@ public partial class ExplorerView : UserControl
                 (Key.W,ModifierKeys.Control) => tabs.CloseTabCommand,
                 (Key.Tab,ModifierKeys.Control) => MainViewModel.Cmd(()=>tabs.CycleTabAsync(1)),
                 (Key.Tab,ModifierKeys.Control|ModifierKeys.Shift) => MainViewModel.Cmd(()=>tabs.CycleTabAsync(-1)),
+                (Key.D,ModifierKeys.Control|ModifierKeys.Shift) when tabs.CanDualPane => new RelayCommand(_ => tabs.IsDualPane=!tabs.IsDualPane),
                 _ => null
             };
             if (tabCommand is not null) { tabCommand.Execute(null); e.Handled=true; return; }
@@ -229,6 +251,8 @@ public partial class ExplorerView : UserControl
         { NameFilterBox.Focus(); NameFilterBox.SelectAll(); e.Handled=true; return; }
         if (pressedKey==Key.Escape && NameFilterBox.IsKeyboardFocusWithin)
         { NameFilterBox.Clear(); if (Model is { } filterModel) filterModel.Filter=""; e.Handled=true; return; }
+        // Keys typed in the right pane are its own (Enter opens there, Backspace goes up there).
+        if (SecondPaneHost.IsKeyboardFocusWithin) return;
         if (Keyboard.FocusedElement is TextBoxBase or ButtonBase or MenuItem) return;
         if (Model is not { } vm) return;
         var key=e.Key==Key.System ? e.SystemKey : e.Key;
