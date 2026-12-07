@@ -1,0 +1,71 @@
+<Window x:Class="PWE.App.Views.SearchWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="찾기 — 하위 폴더까지" Width="980" Height="640" MinWidth="680" MinHeight="420"
+        WindowStartupLocation="CenterOwner" FontFamily="Segoe UI, Malgun Gothic" FontSize="13"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
+        Background="{DynamicResource Pwe.Background}">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries><ResourceDictionary Source="/PWE.App;component/Themes/ExplorerTheme.xaml"/></ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="VisibleIfTrue"/>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="16,12,16,12">
+        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                    <Button Content="찾기" Command="{Binding SearchCommand}" Style="{StaticResource Pwe.PrimaryButton}" Margin="6,0,0,0" MinWidth="64"/>
+                    <Button Content="취소" Command="{Binding CancelCommand}" Style="{StaticResource Pwe.Button}" Margin="4,0,0,0" ToolTip="검색을 멈춥니다 (Esc)."/>
+                </StackPanel>
+                <TextBlock Text="이름" VerticalAlignment="Center" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,0,8,0"/>
+                <TextBox x:Name="QueryBox" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource Pwe.TextBox}" KeyDown="OnQueryKeyDown"
+                         AutomationProperties.Name="찾을 이름"
+                         ToolTip="Enter로 찾기. 이름 필터와 같은 구문입니다.&#x0a;문자: 이름에 포함  ·  *.cs, test?.log: 와일드카드&#x0a;ext:pdf,docx: 확장자(파일만)  ·  a;b: 하나라도 일치  ·  !*.bak: 제외&#x0a;!bin, !node_modules 처럼 제외한 폴더 안으로는 들어가지 않습니다."/>
+            </DockPanel>
+            <WrapPanel Margin="0,8,0,0">
+                <TextBlock Text="범위" VerticalAlignment="Center" Foreground="{StaticResource Pwe.TextSecondary}" Margin="0,0,8,0"/>
+                <ComboBox ItemsSource="{Binding ScopeChoices}" SelectedValuePath="Kind" SelectedValue="{Binding Scope}" DisplayMemberPath="Text" Width="190"
+                          AutomationProperties.Name="검색 범위" Margin="0,0,12,0"/>
+                <CheckBox Content="폴더 이름도 찾기" IsChecked="{Binding IncludeFolders}" Style="{StaticResource Pwe.CheckBox}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <TextBlock Text="{Binding ScopeText}" ToolTip="{Binding ScopeText}" Foreground="{StaticResource Pwe.TextSecondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="520"/>
+            </WrapPanel>
+            <TextBlock Text="숨김 파일은 메인 창의 '숨김 항목 보기' 설정을 따릅니다. 링크·Junction 폴더 안으로는 들어가지 않습니다." FontSize="12"
+                       Foreground="{StaticResource Pwe.TextMuted}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Content="위치 열기" Command="{Binding RevealCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,4,0" ToolTip="메인 창에서 이 항목이 있는 폴더를 열고 선택합니다 (Enter, 더블클릭)."/>
+                <Button Content="파일 열기" Command="{Binding OpenCommand}" Style="{StaticResource Pwe.Button}" Margin="0,0,4,0"/>
+                <Button Content="탐색기에서 보기" Command="{Binding ShowInExplorerCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="0,0,4,0"/>
+                <Button Content="경로 복사" Command="{Binding CopyPathCommand}" Style="{StaticResource Pwe.SubtleButton}" Margin="0,0,8,0"/>
+                <Button Content="닫기" Click="OnClose" Style="{StaticResource Pwe.Button}"/>
+            </StackPanel>
+            <TextBlock Text="{Binding Status}" ToolTip="{Binding Status}" Foreground="{StaticResource Pwe.TextSecondary}" VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis" AutomationProperties.Name="검색 상태" AutomationProperties.LiveSetting="Polite"/>
+        </DockPanel>
+        <ListView x:Name="ResultList" ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" MouseDoubleClick="OnResultDoubleClick" KeyDown="OnResultKeyDown"
+                  Style="{StaticResource Pwe.ListView}" ItemContainerStyle="{StaticResource Pwe.ListViewItem}" AutomationProperties.Name="검색 결과"
+                  VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True">
+            <ListView.View><GridView ColumnHeaderContainerStyle="{StaticResource Pwe.GridHeader}">
+                <GridViewColumn Header="이름" Width="260"><GridViewColumn.CellTemplate><DataTemplate>
+                    <TextBlock Text="{Binding Name}" ToolTip="{Binding ToolTip}" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="종류" Width="48" DisplayMemberBinding="{Binding KindText}"/>
+                <GridViewColumn Header="프로젝트" Width="120"><GridViewColumn.CellTemplate><DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                        <Rectangle Width="4" Height="14" Fill="{Binding ProjectColor}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding ProjectName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="위치(프로젝트 기준)" Width="240"><GridViewColumn.CellTemplate><DataTemplate>
+                    <TextBlock Text="{Binding Folder}" ToolTip="{Binding ToolTip}" Foreground="{StaticResource Pwe.TextSecondary}" TextTrimming="CharacterEllipsis"/>
+                </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="크기 (B)" Width="80"><GridViewColumn.CellTemplate><DataTemplate>
+                    <TextBlock Text="{Binding SizeText}" TextAlignment="Right" HorizontalAlignment="Stretch" FontFamily="Consolas"/>
+                </DataTemplate></GridViewColumn.CellTemplate></GridViewColumn>
+                <GridViewColumn Header="수정 시각" Width="136" DisplayMemberBinding="{Binding ModifiedText}"/>
+            </GridView></ListView.View>
+        </ListView>
+    </DockPanel>
+</Window>

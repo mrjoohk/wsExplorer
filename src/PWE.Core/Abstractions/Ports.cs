@@ -41,6 +41,14 @@ public interface IProjectRegistry
     Task<Result<Unit>> SetDefaultRootAsync(string? root, CancellationToken cancellationToken = default);
 }
 public interface IDirectoryReader { IAsyncEnumerable<DirectoryBatch> EnumerateAsync(DirectoryQuery query, CancellationToken cancellationToken = default); }
+/// <summary>
+/// Recursive name search over registered projects (B2-03). Hits arrive in batches through <paramref name="batches"/>; the
+/// summary says whether the search finished, hit the limit or was cancelled. Cancellation returns a summary, not an exception.
+/// </summary>
+public interface IFileSearchService
+{
+    Task<SearchSummary> SearchAsync(SearchRequest request, IProgress<SearchBatch>? batches = null, CancellationToken cancellationToken = default);
+}
 public interface INavigationController : IDisposable
 {
     NavigationState State { get; }

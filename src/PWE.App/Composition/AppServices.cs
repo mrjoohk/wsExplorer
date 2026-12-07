@@ -35,6 +35,8 @@ public sealed class AppServices : IDisposable
     public PWE.Windows.FileSystem.Canonical.CanonicalSyncSettingsStore CanonicalSettings { get; }
     /// <summary>Network deployment stores and SMB transport under &lt;data root&gt;/deploy.</summary>
     public DeploymentDependencies Deployment { get; }
+    /// <summary>Recursive name search for the "찾기" window.</summary>
+    public PWE.Windows.FileSystem.Search.FileSearchService Search { get; } = new();
 
     public AppServices(string dataRoot, Func<nint> ownerWindow)
     {

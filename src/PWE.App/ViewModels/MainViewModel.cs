@@ -531,6 +531,25 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         await navigation.NavigateAsync(new(project,node.RelativePath,ShowHidden));
     }
     internal Task ShowTreeItemInExplorerAsync(TreeFolderNodeViewModel node) => LaunchTreeItemAsync(node.NameToolTip,launcher.ShowInExplorer);
+    /// <summary>Registered projects in tree order, for the search window.</summary>
+    internal IReadOnlyList<ProjectRegistration> RegisteredProjects => registry.Current?.Projects.OrderBy(p=>p.Order).ToArray() ?? [];
+    internal Location? CurrentLocation => snapshot?.Location;
+    /// <summary>
+    /// Shows a search hit in the file list: a folder is opened, a file's folder is opened and the file selected. The name filter
+    /// is cleared for a file so the selected file is not hidden by it.
+    /// </summary>
+    internal async Task RevealAsync(Guid projectId, string relativePath, bool isDirectory)
+    {
+        if (RegisteredProject(projectId) is not { } project) { Status="프로젝트 등록이 바뀌어 이 위치를 열 수 없습니다."; return; }
+        ++userNavigation; ++treeSyncVersion;
+        if (isDirectory) { pendingTreeFile=null; await navigation.NavigateAsync(new(project,relativePath,ShowHidden)); return; }
+        var parentRelative=System.IO.Path.GetDirectoryName(relativePath) ?? "";
+        pendingTreeFile=(projectId,relativePath);
+        if (filter.Length>0) { filter=""; Changed(nameof(Filter)); filterTimer.Stop(); }
+        if (snapshot is {IsComplete:true} && !navigation.State.IsLoading && snapshot.Location==new Location(projectId,parentRelative)) await ProjectAsync();
+        else await navigation.NavigateAsync(new(project,parentRelative,ShowHidden));
+    }
+    internal Result<Unit> LaunchPath(string path,bool showInExplorer) => showInExplorer ? launcher.ShowInExplorer(path) : launcher.Open(path);
     private async Task LaunchTreeItemAsync(string path,Func<string,Result<Unit>> action)
     {
         var result=await Task.Run(()=>action(path));

@@ -37,7 +37,7 @@ MVP는 하나의 Workspace, 프로젝트별 폴더 트리, 상세 목록, 탐색
 
 - 프로젝트 별칭과 식별 색상은 Phase 1에 포함한다. 색상은 기본 팔레트 선택으로 제한하며 사용자 테마 편집은 후속 작업이다. 초안 3·4장의 필수 기능과 11장의 Phase 2 색상 항목 충돌을 이 기준으로 해소한다.
 - 프로젝트 순서는 위/아래 이동 명령으로 Phase 1에 제공한다. 드래그 정렬은 Phase 2다.
-- MVP의 이름 필터는 현재 폴더의 직계 파일·폴더에만 적용한다. 재귀 검색이 아니다.
+- MVP의 이름 필터는 현재 폴더의 직계 파일·폴더에만 적용한다. 재귀 검색이 아니다. 재귀 검색은 같은 구문을 쓰는 별도 찾기 창이다(10절).
 - UNC/매핑 네트워크 드라이브는 등록·제한적 탐색 대상이다. 지연 시간, 감시, 파일 쓰기는 작업별 검증 결과를 표시한다. 로컬 SSD 성능 기준을 적용하지 않는다.
 - 중첩 프로젝트는 경고를 확인한 뒤 등록할 수 있다. 동일 실체 중복은 거부한다. 탐색 컨텍스트는 사용자가 선택한 프로젝트 ID를 유지한다.
 - 탭, 같은 상대 경로 전환, 즐겨찾기, 전체 프로젝트 검색, 분할 패널, 드래그 앤 드롭은 Phase 2다. 이번 설계에서는 확장 접점만 둔다.
@@ -349,7 +349,10 @@ IFileOperation의 Undo/Recycle 관련 플래그는 요청 의미이며 모든 �
 
 - 같은 상대 경로 전환: `Location(ProjectId, RelativePath)`의 ProjectId만 바꾼 후보를 같은 경로 정책에 전달한다. 없으면 루트 이동을 제안한다.
 - 탭: `NavigationSession` 단위로 generation, history, filter, snapshot을 분리한다. 현재는 단일 세션이다. 파일 작업 큐와 프로젝트 등록은 공유한다.
-- 전체 검색: `ISearchService`가 ProjectId+RelativePath 결과와 취소/진행 상태를 반환한다. 현재 폴더 필터를 재귀 파일시스템 호출로 확장하지 않는다.
+- 전체 검색(B2-03, 구현됨 2026-12-07): `IFileSearchService.SearchAsync(SearchRequest, IProgress<SearchBatch>, token)` → `SearchSummary`. 요청은 범위 목록(`SearchScope` = 프로젝트+상대 폴더)·`NameFilter` 구문 검색어·폴더 포함·숨김 포함·결과 상한(5,000). 결과 `SearchHit`은 ProjectId+프로젝트 기준 RelativePath와 전체 경로·크기·수정 시각이다. 현재 폴더 필터를 재귀 파일시스템 호출로 확장하지 않고 별도 서비스(`FileSearchService`, Windows)와 별도 창(`SearchWindow`/`SearchViewModel`)으로 둔다.
+  - 순회: 범위마다 너비 우선, reparse point는 결과에만 넣고 들어가지 않음, `!` 조건에 맞는 폴더는 들어가지 않음, 숨김·시스템은 요청 시에만. 범위가 겹치면 다른 범위의 루트 폴더는 그 범위에 맡겨 결과가 한 번만, 가장 안쪽 프로젝트 소속으로 나온다. 같은 루트가 두 번 등록되면 한 번만 찾는다. 프로젝트 밖으로 벗어나는 범위는 거부한다.
+  - 결과 전달: 200개 또는 150ms마다 묶어 보낸다(결과가 없어도 진행 수치를 보냄). 취소·상한·완료는 예외가 아니라 요약으로 돌려준다. 읽지 못한 폴더·건너뛴 링크·찾지 못한 프로젝트를 요약에 센다.
+  - 화면: 새 검색은 이전 검색을 취소하고 세대 번호로 이전 검색의 늦은 묶음을 버린다(AT-025 stale 방지). 결과 열기는 `MainViewModel.RevealAsync`가 폴더는 그 폴더로, 파일은 부모 폴더로 이동한 뒤 선택한다(이름 필터 해제). 링크 폴더는 파일처럼 부모에서 선택한다.
 - 네트워크 배포: `IDeployTransport`/`IDeploySession`(SMB 구현 하나)과 `DeploymentRunner`의 대상별 병렬 실행으로 등록 프로젝트 밖 원격 공유에 쓴다. 기존 `FileOperationService`·`PathPolicy` 경계를 넓히지 않는다. 화면은 별도 `DeploymentWindow`(한 개만 열림)와 모달 `DeployAccountsWindow`이며, 프로젝트 관리 메뉴 **네트워크 배포…**와 트리·파일 목록 우클릭 **배포 프로필에 추가…**로 연다. [네트워크 배포 설계](network-deployment-design.md).
 - 도구 연동: 명시된 실행 파일과 인수 배열을 사용하는 어댑터로 추가한다. 현재 버전을 확인하지 않은 외부 CLI 규약은 미리 고정하지 않는다.
 

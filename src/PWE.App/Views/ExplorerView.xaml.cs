@@ -15,8 +15,19 @@ public partial class ExplorerView : UserControl
     {
         InitializeComponent();
         ProjectTree.BrowseReselected+=async node => { if (Model is { } vm) await vm.SelectNodeAsync(node); };
+        // A file chosen from the tree or a search result may be far down the list.
+        DataContextChanged+=(_,e) =>
+        {
+            if (e.OldValue is MainViewModel old) old.PropertyChanged-=ScrollToSelectedFile;
+            if (e.NewValue is MainViewModel vm) vm.PropertyChanged+=ScrollToSelectedFile;
+        };
     }
     private MainViewModel? Model => DataContext as MainViewModel;
+    private void ScrollToSelectedFile(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName!=nameof(MainViewModel.TreeSelectedFile) || Model?.TreeSelectedFile is not { } file) return;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,() => { if (Files.Items.Contains(file)) Files.ScrollIntoView(file); });
+    }
     private async void OnTreeSelected(object sender, RoutedPropertyChangedEventArgs<object> e) { if (Model is { } vm) await vm.SelectNodeAsync(e.NewValue as TreeFolderNodeViewModel); }
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) { if (Model is not { } vm) return; vm.SelectedEntries.Clear(); vm.SelectedEntries.AddRange(Files.SelectedItems.Cast<FileEntry>()); vm.SelectionChanged(); }
     private async void OnDoubleClick(object sender, MouseButtonEventArgs e) { if (Model is { } vm) await vm.OpenAsync(); }
@@ -89,6 +100,8 @@ public partial class ExplorerView : UserControl
             var node=nodes[0];
             if (!node.IsLink) Add(node.IsFile ? "열기" : "파일 목록에서 열기",MainViewModel.Cmd(()=>vm.OpenTreeItemAsync(node)));
             Add("탐색기에서 열기",MainViewModel.Cmd(()=>vm.ShowTreeItemInExplorerAsync(node)));
+            if (!node.IsFile && !node.IsLink && !node.IsNotice)
+                Add("이 폴더에서 찾기…",MainViewModel.Cmd(() => { OpenSearch(vm,new Location(node.Project.Id,node.RelativePath)); return Task.CompletedTask; }));
         }
         Add(nodes.Count>1 ? "선택한 경로 복사" : "경로 복사",MainViewModel.Cmd(() => { CopyTreePaths(nodes); return Task.CompletedTask; }));
         if (nodes.All(node=>!node.IsLink && !node.IsNotice))
@@ -145,6 +158,13 @@ public partial class ExplorerView : UserControl
             });
         new CanonicalSyncWindow(model) { Owner=Application.Current.MainWindow }.Show();
     }
+    /// <summary>Opens the "찾기" window with the name filter's text. A folder pins its scope; otherwise it follows the file list.</summary>
+    private static void OpenSearch(MainViewModel vm, Location? folder)
+    {
+        if ((Application.Current.MainWindow as MainWindow)?.Services is not { } services) return;
+        SearchWindow.Open(services.Search,new ExplorerSearchHost(vm),vm.Filter,folder);
+    }
+    private void OnSearchClick(object sender, RoutedEventArgs e) { if (Model is { } vm) OpenSearch(vm,null); }
     /// <summary>Opens the deployment window; with paths, adds them to its selected profile (creating one when there is none).</summary>
     private static async Task OpenDeploymentAsync(IReadOnlyList<string>? paths)
     {
@@ -161,6 +181,8 @@ public partial class ExplorerView : UserControl
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         var pressedKey=e.Key==Key.System ? e.SystemKey : e.Key;
+        if (pressedKey==Key.F && Keyboard.Modifiers==(ModifierKeys.Control|ModifierKeys.Shift))
+        { if (Model is { } searchModel) OpenSearch(searchModel,null); e.Handled=true; return; }
         if (pressedKey==Key.F && Keyboard.Modifiers==ModifierKeys.Control)
         { NameFilterBox.Focus(); NameFilterBox.SelectAll(); e.Handled=true; return; }
         if (pressedKey==Key.Escape && NameFilterBox.IsKeyboardFocusWithin)
