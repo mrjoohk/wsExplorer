@@ -12,6 +12,7 @@ public partial class SecondPaneView : UserControl
     public SecondPaneView()
     {
         InitializeComponent();
+        dragDrop = new FileListDragDrop(PaneFiles, () => Model?.Owner, () => Model?.CurrentPathIfWritable);
         // The name column takes what the size and time columns leave, so a narrow pane scrolls less.
         PaneFiles.SizeChanged += (_, _) =>
         {
@@ -21,6 +22,7 @@ public partial class SecondPaneView : UserControl
         };
     }
 
+    private readonly FileListDragDrop dragDrop; // B2-04
     private SecondPaneViewModel? Model => DataContext as SecondPaneViewModel;
 
     private void OnSelectionChanged(object sender, SelectionChangedEventArgs e) => Model?.SelectionChanged(PaneFiles.SelectedItems.Cast<FileEntry>());

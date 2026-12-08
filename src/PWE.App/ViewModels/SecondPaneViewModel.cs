@@ -16,6 +16,7 @@ namespace PWE.App.ViewModels;
 public sealed class SecondPaneViewModel : ObservableObject, IDisposable
 {
     private readonly MainViewModel owner;
+    internal MainViewModel Owner => owner;
     private readonly INavigationController navigation;
     private readonly IChangeMonitor monitor;
     private readonly Dispatcher dispatcher = Dispatcher.CurrentDispatcher;

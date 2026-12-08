@@ -324,6 +324,86 @@ public sealed class TabAndPaneTests
         Assert.Contains("등록이 해제", vm.SecondPane!.Status);
     });
 
+    [Fact]
+    public Task DroppedFilesGoThroughTheQueueAndProjectsReorder() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await vm.RevealAsync(Alpha.Id, "a", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && vm.Entries.Count == 2);
+        FileItemRef[] files = [new(@"C:\alpha\a\x.txt", false, Alpha.Id), new(@"C:\alpha\a\y.txt", false, Alpha.Id)];
+
+        await vm.DropAsync(files, @"C:\beta\b", move: false, fromOutside: false);      // left-button drop: copy
+        var copy = Assert.Single(f.Operations);
+        Assert.Equal((FileOperationKind.Copy, @"C:\beta\b", "DragDrop"), (copy.Kind, copy.DestinationDirectory, copy.Origin));
+        Assert.Equal(files, copy.Sources);
+        await vm.DropAsync(files, @"C:\beta", move: true, fromOutside: false);          // right-button drop: move
+        Assert.Equal((FileOperationKind.Move, @"C:\beta"), (f.Operations.Last().Kind, f.Operations.Last().DestinationDirectory));
+
+        // Items from another program are copied only; folders are never moved; a drop into the items' own folder does
+        // nothing, and a folder never goes into itself.
+        FileItemRef[] outside = [new(@"D:\in\photo.png", false), new(@"D:\in\docs", true)];
+        await vm.DropAsync(outside, @"C:\alpha\a", move: true, fromOutside: true);
+        Assert.Equal(MainViewModel.DropFromOutsideCopyOnly, vm.Status);
+        await vm.DropAsync(outside, @"C:\alpha\a", move: false, fromOutside: true);
+        Assert.Equal((FileOperationKind.Copy, "DropFromOutside", 3), (f.Operations.Last().Kind, f.Operations.Last().Origin, f.Operations.Count));
+        FileItemRef folder = new(@"C:\beta\b", true, Beta.Id);
+        await vm.DropAsync([folder], @"C:\alpha\a", move: true, fromOutside: false);
+        Assert.Equal(MainViewModel.FolderMoveBlocked, vm.Status);
+        await vm.DropAsync([folder], @"C:\beta\b\deeper", move: false, fromOutside: false);
+        Assert.Equal(MainViewModel.FolderIntoItself, vm.Status);
+        Assert.Equal("", MainViewModel.DropProblem(files, @"C:\alpha\a\"));
+        Assert.Contains("이미 이 폴더", MainViewModel.DropProblem([files[0], folder], @"C:\alpha\a"));
+        Assert.Null(MainViewModel.DropProblem([folder], @"C:\beta\bb"));               // a sibling with a longer name is not inside
+        await vm.DropAsync(files, @"C:\alpha\a", move: false, fromOutside: false);
+        await vm.DropAsync(files, null, move: false, fromOutside: false);
+        Assert.Contains("아직 열리지", vm.Status);
+        Assert.Equal(3, f.Operations.Count);
+
+        // A project row dropped on another takes its place.
+        await vm.MoveProjectToAsync(Beta.Id, Alpha.Id);
+        Assert.Equal(new ProjectUpdate(Beta.Id, Order: 0), Assert.Single(f.Updates));
+        await vm.MoveProjectToAsync(Beta.Id, Beta.Id);
+        Assert.Single(f.Updates);
+
+        // The lists and the tree accept drops.
+        var view = new PWE.App.Views.ExplorerView { DataContext = vm };
+        Assert.True(((System.Windows.UIElement)view.FindName("Files")).AllowDrop);
+        Assert.True(((System.Windows.UIElement)view.FindName("ProjectTree")).AllowDrop);
+        Assert.True(((System.Windows.UIElement)new PWE.App.Views.SecondPaneView().FindName("PaneFiles")).AllowDrop);
+    });
+
+    [Fact]
+    public Task DropDataAcceptsRealFilesOnly() => Sta(() =>
+    {
+        var root = Directory.CreateTempSubdirectory("pwe-drop-");
+        try
+        {
+            var file = Path.Combine(root.FullName, "f.txt");
+            File.WriteAllText(file, "x");
+            var folder = Directory.CreateDirectory(Path.Combine(root.FullName, "sub")).FullName;
+            var data = new System.Windows.DataObject();
+            data.SetFileDropList([file, folder]);
+            var payload = PWE.App.Views.DragData.Read(data, out var problem);
+            Assert.Null(problem);
+            Assert.True(payload!.FromOutside);
+            Assert.Equal([(file, false), (folder, true)], payload.Items.Select(i => (i.AbsolutePath, i.IsDirectory)));
+
+            Assert.Null(PWE.App.Views.DragData.Read(new System.Windows.DataObject(System.Windows.DataFormats.UnicodeText, file), out problem));
+            Assert.Equal("파일이나 폴더만 끌어 놓을 수 있습니다.", problem);
+            var gone = new System.Windows.DataObject();
+            gone.SetFileDropList([Path.Combine(root.FullName, "missing.txt")]);
+            Assert.Null(PWE.App.Views.DragData.Read(gone, out problem));
+            Assert.Contains("읽을 수 없습니다", problem);
+            var project = new System.Windows.DataObject(PWE.App.Views.DragData.ProjectFormat, Beta.Id.ToString("D"));
+            Assert.Equal(Beta.Id, PWE.App.Views.DragData.Project(project));
+            Assert.Null(PWE.App.Views.DragData.Peek(project));
+        }
+        finally { root.Delete(true); }
+        return Task.CompletedTask;
+    });
+
     [Theory]
     [InlineData(900, 600)]
     [InlineData(1200, 800)]
@@ -427,7 +507,8 @@ public sealed class TabAndPaneTests
         public Task<Result<ProjectBatchRegistration>> RegisterBatchAsync(IReadOnlyList<RegisterProjectRequest> requests, bool skipUnconfirmedNested = false, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Result<Unit>> UnregisterAsync(Guid projectId, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Result<Unit>> UnregisterBatchAsync(IReadOnlyList<Guid> projectIds, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public Task<Result<Unit>> UpdateAsync(ProjectUpdate request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public ConcurrentQueue<ProjectUpdate> Updates { get; } = new();
+        public Task<Result<Unit>> UpdateAsync(ProjectUpdate request, CancellationToken cancellationToken = default) { Updates.Enqueue(request); return Task.FromResult(Result<Unit>.Success(Unit.Value)); }
         public Task<Result<Unit>> SetDefaultRootAsync(string? root, CancellationToken cancellationToken = default) => Task.FromResult(Result<Unit>.Success(Unit.Value));
         public HashSet<string> Missing { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Task<Result<ResolvedLocation>> ResolveAsync(ProjectRegistration project, string relativePath, PathIntent intent, CancellationToken cancellationToken = default) =>

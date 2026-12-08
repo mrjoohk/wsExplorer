@@ -14,6 +14,8 @@ public partial class ExplorerView : UserControl
     public ExplorerView()
     {
         InitializeComponent();
+        filesDragDrop=new FileListDragDrop(Files,()=>Model,()=>Model?.CurrentPathIfWritable);
+        treeDragDrop=new ProjectTreeDragDrop(ProjectTree,()=>Model);
         ProjectTree.BrowseReselected+=async node => { if (Model is { } vm) await vm.SelectNodeAsync(node); };
         // A file chosen from the tree or a search result may be far down the list.
         DataContextChanged+=(_,e) =>
@@ -23,6 +25,8 @@ public partial class ExplorerView : UserControl
             UpdatePaneLayout();
         };
     }
+    // Drag and drop (B2-04): drag files out of and into the list and the tree, drag project rows to reorder.
+    private readonly FileListDragDrop filesDragDrop; private readonly ProjectTreeDragDrop treeDragDrop;
     private MainViewModel? Model => DataContext as MainViewModel;
     private void OnTabSelectionChanged(object sender, SelectionChangedEventArgs e)
     {

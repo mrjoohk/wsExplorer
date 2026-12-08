@@ -732,6 +732,44 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (result is not null && secondPane is { } pane) await pane.RefreshAsync();
     }
 
+    // ── Drag and drop (B2-04) ──────────────────────────────────────────────────
+
+    internal const string DropFromOutsideCopyOnly="다른 프로그램에서 끌어온 항목은 복사만 할 수 있습니다.";
+    internal void ReportStatus(string text) => Status=text;
+    /// <summary>
+    /// Why items cannot be dropped on a folder: null when they can, "" when the drop is a silent no-op (every item is
+    /// already in that folder, as in Explorer), otherwise a message. A folder dropped on itself or inside itself is refused.
+    /// </summary>
+    internal static string? DropProblem(IReadOnlyList<FileItemRef> items, string destination)
+    {
+        if (items.Count==0) return "";
+        if (items.Any(i=>IsSameOrInside(destination,i.AbsolutePath))) return FolderIntoItself;
+        int already=items.Count(i=>string.Equals(System.IO.Path.GetDirectoryName(i.AbsolutePath.TrimEnd('\\'))?.TrimEnd('\\'),destination.TrimEnd('\\'),StringComparison.OrdinalIgnoreCase));
+        if (already==items.Count) return "";
+        return already>0 ? "일부 항목이 이미 이 폴더에 있습니다. 다른 항목만 골라 다시 끌어 놓으세요." : null;
+    }
+    /// <summary>
+    /// Copies or moves dropped items into a folder through the single file operation queue, like Paste. Items dragged in
+    /// from another program are copied only, and folders are copied, never moved; the path policy validates everything again.
+    /// </summary>
+    internal async Task DropAsync(IReadOnlyList<FileItemRef> items, string? destination, bool move, bool fromOutside)
+    {
+        if (destination is null) { Status="대상 폴더가 아직 열리지 않았거나 읽는 중입니다."; return; }
+        if (isRunning) { Status="다른 파일 작업이 끝난 뒤 다시 하세요."; return; }
+        if (move && fromOutside) { Status=DropFromOutsideCopyOnly; return; }
+        if (move && items.Any(i=>i.IsDirectory)) { Status=FolderMoveBlocked; return; }
+        if (DropProblem(items,destination) is { } problem) { if (problem.Length>0) Status=problem; return; }
+        var result=await ExecuteAsync(new(Guid.NewGuid(),move ? FileOperationKind.Move : FileOperationKind.Copy,items,destination,Origin:fromOutside ? "DropFromOutside" : "DragDrop"));
+        if (result is not null && secondPane is { } pane) await pane.RefreshAsync();
+    }
+    /// <summary>Puts a project in another project's place in the tree, as dragging a project row onto another does.</summary>
+    internal async Task MoveProjectToAsync(Guid id, Guid targetId)
+    {
+        if (id==targetId || RegisteredProject(id) is not { } project || RegisteredProject(targetId) is not { } target) return;
+        var r=await Task.Run(()=>registry.UpdateAsync(new ProjectUpdate(project.Id,Order:target.Order)));
+        if (!r.IsSuccess) Show(r.Error); else Status=$"'{project.DisplayName}'을(를) '{target.DisplayName}' 자리로 옮겼습니다.";
+    }
+
     // ── Tabs (B2-02) ───────────────────────────────────────────────────────────
 
     private ExplorerTabViewModel AddTab(INavigationController controller,bool ownsNavigation)
