@@ -86,6 +86,26 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public double LeftPanelWidth { get => uiState?.Layout.LeftPanelWidthDip ?? 300; set => SetLayout(l => l with { LeftPanelWidthDip=Math.Clamp(value,180,600) }); }
     public bool IsMaximized { get => uiState?.Layout.IsMaximized ?? false; set => SetLayout(l => l with { IsMaximized=value }); }
     public bool ShowHidden { get => uiState?.Layout.ShowHidden ?? false; set { if (uiState is null || uiState.Layout.ShowHidden==value) return; SetLayout(l => l with { ShowHidden=value }); if (registry.Current is { } doc) RebuildProjects(doc); if (snapshot is { } current && registry.Current?.Projects.FirstOrDefault(p=>p.Id==current.Location.ProjectId) is { } project) _=navigation.NavigateAsync(new(project,current.Location.RelativePath,value,NavigationKind.Refresh)); if (secondPane is { } pane) _=pane.RefreshAsync(); } }
+    // ── Sort options and view mode (B2-05) ─────────────────────────────────────
+    /// <summary>Folders before files in both file lists.</summary>
+    public bool FoldersFirst { get => uiState?.Layout.FoldersFirst ?? true; set { if (uiState is null || FoldersFirst==value) return; SetLayout(l=>l with { FoldersFirst=value }); ListingOrderChanged(); } }
+    /// <summary>Numbers in names by value ("file2" before "file10"), in both file lists.</summary>
+    public bool NaturalSort { get => uiState?.Layout.NaturalSort ?? true; set { if (uiState is null || NaturalSort==value) return; SetLayout(l=>l with { NaturalSort=value }); ListingOrderChanged(); foreach (var root in Projects) root.ResortNames(); } }
+    /// <summary>Tiles instead of columns in the left file list.</summary>
+    public bool IsIconView { get => uiState?.Layout.ViewMode=="icons"; set { if (uiState is null || IsIconView==value) return; SetLayout(l=>l with { ViewMode=value ? "icons" : "details" }); } }
+    internal ListingOrder ListingOrder => new(FoldersFirst,NaturalSort);
+    public string SortColumn => sortColumn;
+    public bool SortDescending => descending;
+    /// <summary>Sorts by a column in a given direction, as the sort menu does (the column headers toggle instead).</summary>
+    public void SortBy(string column,bool descendingOrder)
+    {
+        if (column is not ("name" or "type" or "size" or "modified")) return;
+        sortColumn=column; descending=descendingOrder;
+        if (uiState is not null) { uiState=uiState with { Layout=uiState.Layout with { SortColumn=column, SortDescending=descendingOrder } }; QueueSave(); }
+        Changed(nameof(SortColumn)); Changed(nameof(SortDescending));
+        _=ProjectAsync();
+    }
+    private void ListingOrderChanged() { _=ProjectAsync(); secondPane?.ListingOrderChanged(); }
     public bool TreeSizeDescending
     {
         get => uiState?.Layout.TreeSizeDescending ?? false;
@@ -141,7 +161,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         else foreach (var path in changed) folderSizes?.Invalidate(path);
     }
-    private void SetLayout(Func<UiLayout,UiLayout> update) { if (uiState is null) return; uiState=uiState with { Layout=update(uiState.Layout) }; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending)); QueueSave(); }
+    private void SetLayout(Func<UiLayout,UiLayout> update) { if (uiState is null) return; uiState=uiState with { Layout=update(uiState.Layout) }; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending)); Changed(nameof(FoldersFirst)); Changed(nameof(NaturalSort)); Changed(nameof(IsIconView)); QueueSave(); }
 
     /// <param name="navigation">The first tab's controller.</param>
     /// <param name="newNavigation">Creates a controller for each further tab; null allows only the first tab.</param>
@@ -185,7 +205,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         {
             var state = loaded.Value!; uiCanWrite = state.CanWrite; uiVersion = state.Version;
             uiState = sanitizer.Sanitize(workspace.Value!, state.Value ?? new UiStateDocument { WorkspaceId = workspace.Value!.Workspace.Id });
-            sortColumn=uiState.Layout.SortColumn; descending=uiState.Layout.SortDescending; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden));
+            sortColumn=uiState.Layout.SortColumn; descending=uiState.Layout.SortDescending; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(FoldersFirst)); Changed(nameof(NaturalSort)); Changed(nameof(IsIconView)); Changed(nameof(SortColumn)); Changed(nameof(SortDescending));
         }
         else { Show(loaded.Error); uiState = new() { WorkspaceId = workspace.Value!.Workspace.Id }; }
         Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending));
@@ -276,7 +296,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     });
     private TreeFolderNodeViewModel CreateProjectRoot(ProjectRegistration project) =>
         new(project,"",project.DisplayName,reader,pathPolicy,false,() => ShowHidden,OnExpanded,treeBudget,
-            folderSizes,() => IsFolderSizeEnabled,false,TreeSizeDescending);
+            folderSizes,() => IsFolderSizeEnabled,false,TreeSizeDescending,naturalNames:() => NaturalSort);
     private void ConfigureFolderSizes(ProjectRegistration[] ordered)
     {
         UpdateFolderSizePause();
@@ -428,9 +448,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         var current=snapshot; var id=++projectionId;
         if (current is null) return;
         var search=filter; var column=sortColumn; var reverse=descending;
-        var value=current.IsComplete && search.Length==0 && column=="name" && !reverse
+        var order=ListingOrder;
+        var value=current.IsComplete && search.Length==0 && column=="name" && !reverse && order==ListingOrder.Default
             ? current.Entries
-            : await Task.Run(() => ListingProjection.Apply(current.Entries, search, column, reverse));
+            : await Task.Run(() => ListingProjection.Apply(current.Entries, search, column, reverse, order));
         if (disposed || id!=projectionId || !ReferenceEquals(snapshot,current)) return;
         Entries=value; ApplyPendingTreeFile();
     }
@@ -445,7 +466,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if(file is not null)SelectedEntries.Add(file);
         SelectionChanged();
     }
-    public void Sort(string column) { descending=sortColumn==column && !descending; sortColumn=column; if (uiState is not null) { uiState=uiState with { Layout=uiState.Layout with { SortColumn=column, SortDescending=descending } }; QueueSave(); } _=ProjectAsync(); }
+    public void Sort(string column) => SortBy(column,sortColumn==column && !descending);
     private async void StartWatch(NavigationSnapshot value)
     {
         var old=lease; lease=null; var epoch=++watchEpoch;

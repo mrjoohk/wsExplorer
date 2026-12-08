@@ -34,12 +34,17 @@ public sealed record UiLayout
     public double WindowHeightDip { get; init; } = 800;
     public bool IsMaximized { get; init; }
     public double LeftPanelWidthDip { get; init; } = 300;
+    /// <summary>"details" (columns) or "icons" (tiles, B2-05) for the left file list.</summary>
     public string ViewMode { get; init; } = "details";
     public bool ShowHidden { get; init; }
     public bool AutoFolderSize { get; init; } = true;
     public bool TreeSizeDescending { get; init; }
     public string SortColumn { get; init; } = "name";
     public bool SortDescending { get; init; }
+    /// <summary>Folders before files in the file lists (B2-05).</summary>
+    public bool FoldersFirst { get; init; } = true;
+    /// <summary>Numbers in names compare by value, "file2" before "file10" (B2-05).</summary>
+    public bool NaturalSort { get; init; } = true;
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extensions { get; init; }
 }
 public sealed record UiStateDocument

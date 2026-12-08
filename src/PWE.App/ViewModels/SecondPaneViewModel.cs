@@ -96,6 +96,9 @@ public sealed class SecondPaneViewModel : ObservableObject, IDisposable
         CommandManager.InvalidateRequerySuggested();
     }
 
+    /// <summary>The shared folder-first or number ordering changed.</summary>
+    internal void ListingOrderChanged() => _ = ProjectAsync();
+
     public void Sort(string column)
     {
         descending = sortColumn == column && !descending;
@@ -140,9 +143,10 @@ public sealed class SecondPaneViewModel : ObservableObject, IDisposable
         var id = ++projectionId;
         if (current is null) return;
         var (search, column, reverse) = (filter, sortColumn, descending);
-        var value = current.IsComplete && search.Length == 0 && column == "name" && !reverse
+        var order = owner.ListingOrder;
+        var value = current.IsComplete && search.Length == 0 && column == "name" && !reverse && order == ListingOrder.Default
             ? current.Entries
-            : await Task.Run(() => ListingProjection.Apply(current.Entries, search, column, reverse));
+            : await Task.Run(() => ListingProjection.Apply(current.Entries, search, column, reverse, order));
         if (disposed || id != projectionId || !ReferenceEquals(snapshot, current)) return;
         Entries = value;
         Changed(nameof(EmptyText));

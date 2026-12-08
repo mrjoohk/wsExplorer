@@ -107,7 +107,9 @@
     "showHidden": false,
     "autoFolderSize": true,
     "sortColumn": "name",
-    "sortDescending": false
+    "sortDescending": false,
+    "foldersFirst": true,
+    "naturalSort": true
   }
 }
 ```
@@ -117,7 +119,7 @@
 - 상대 경로는 루트 `""`, 그 외 `reference\papers` 형태다. 절대 경로, 빈 중간 세그먼트, `.`/`..`, 금지 문자를 거부한다. 물리 경로를 조합한 뒤 경계 재검증도 수행한다.
 - 경로마다 최대 32,000 UTF-16 code unit의 파싱 상한을 두되 실제 작업의 지원 길이를 뜻하지 않는다. Shell 지원 여부는 별도 capability다.
 - 프로젝트별 펼침 경로는 최대 200개, 전체 최대 2,000개만 저장한다. 활성 경로의 조상과 최근 사용 순으로 선택한다. 복원은 활성 경로 우선으로 최대 20개 노드씩 나누고 사용자의 새 이동이 오면 중단한다.
-- 창 크기는 유한 양수 DIP, 트리 폭은 180~600 DIP 범위로 보정한다. sortColumn은 name/type/size/modified, viewMode는 details만 허용한다.
+- 창 크기는 유한 양수 DIP, 트리 폭은 180~600 DIP 범위로 보정한다. sortColumn은 name/type/size/modified, viewMode는 details 또는 icons(2026-12-08, 아이콘 보기)만 허용하고 다른 값은 details로 보정한다. foldersFirst·naturalSort(2026-12-08)는 없으면 true다.
 - 필터 문자열, 선택 파일, Back/Forward 기록, 진행 중 탐색 generation, 파일 메타데이터 캐시, 감시 핸들은 영구 저장하지 않는다. 재실행은 마지막 위치의 완전한 재조회로 시작한다.
 
 ## 4. 안전한 저장과 동시 실행

@@ -325,6 +325,88 @@ public sealed class TabAndPaneTests
     });
 
     [Fact]
+    public Task IconViewAndSortOptionsAreSavedAndSwitchTheList() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await vm.RevealAsync(Alpha.Id, "a", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && vm.Entries.Count == 2);
+        var view = new PWE.App.Views.ExplorerView { DataContext = vm };
+        var size = new System.Windows.Size(1184, 761);
+        view.Measure(size); view.Arrange(new System.Windows.Rect(size)); view.UpdateLayout();
+        var files = (System.Windows.Controls.ListView)view.FindName("Files");
+        Assert.IsType<System.Windows.Controls.GridView>(files.View);
+        await vm.RevealAsync(Alpha.Id, "a", true);                // the new view selected the tree root; back to "a"
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && vm.Entries.Count == 2);
+
+        vm.IsIconView = true;                                     // tiles in the virtualizing panel
+        view.UpdateLayout();
+        Assert.Null(files.View);
+        var panel = Find<PWE.App.Views.VirtualizingTilePanel>(files);
+        Assert.NotNull(panel);
+        Assert.Equal(2, panel!.Children.Count);
+
+        vm.SortBy("name", true);                                  // the view menu's sort without column headers
+        await Until(() => vm.Entries.Count == 2 && vm.Entries[0].Name == "y.txt");
+        Assert.Equal(("name", true), (vm.SortColumn, vm.SortDescending));
+        vm.FoldersFirst = false;
+        vm.NaturalSort = false;
+        await vm.SaveStateAsync();
+        var layout = f.Ui.Saved!.Layout;
+        Assert.Equal(("icons", "name", true, false, false), (layout.ViewMode, layout.SortColumn, layout.SortDescending, layout.FoldersFirst, layout.NaturalSort));
+        Assert.Empty(new UiStateValidator(new WindowsPathRules()).Validate(f.Ui.Saved!));
+
+        vm.IsIconView = false;
+        view.UpdateLayout();
+        Assert.IsType<System.Windows.Controls.GridView>(files.View);
+        var g = new Fakes(f.Ui.Saved);                            // restored on the next start
+        using var restored = g.Create();
+        await restored.InitializeAsync();
+        Assert.True(restored.IsIconView);
+        Assert.False(restored.FoldersFirst);
+    });
+
+    [Fact]
+    public Task TilePanelCreatesOnlyTheTilesInView() => Sta(() =>
+    {
+        var factory = new System.Windows.FrameworkElementFactory(typeof(PWE.App.Views.VirtualizingTilePanel));
+        var list = new System.Windows.Controls.ListView
+        {
+            ItemsPanel = new System.Windows.Controls.ItemsPanelTemplate(factory),
+            ItemsSource = Enumerable.Range(0, 10_000).Select(i => $"item{i}").ToList()
+        };
+        System.Windows.Controls.ScrollViewer.SetCanContentScroll(list, true);
+        list.BeginInit(); list.EndInit();                         // picks up the theme template outside a window
+        var size = new System.Windows.Size(540, 400);
+        list.Measure(size); list.Arrange(new System.Windows.Rect(size)); list.UpdateLayout();
+        var panel = Find<PWE.App.Views.VirtualizingTilePanel>(list)!;
+        int columns = panel.Columns;
+        Assert.InRange(columns, 4, 5);
+        Assert.Equal(Math.Ceiling(10_000.0 / columns) * 92, panel.ExtentHeight);
+        Assert.InRange(panel.Children.Count, columns * 4, columns * 7);  // about one screen of rows, not 10,000
+
+        list.ScrollIntoView(list.Items[9_999]);                   // the last tile is created on demand
+        list.UpdateLayout();
+        Assert.NotNull(list.ItemContainerGenerator.ContainerFromIndex(9_999));
+        Assert.Null(list.ItemContainerGenerator.ContainerFromIndex(0));
+        Assert.InRange(panel.Children.Count, columns, columns * 7);
+        Assert.Equal(panel.ExtentHeight - panel.ViewportHeight, panel.VerticalOffset);
+        return Task.CompletedTask;
+    });
+
+    private static T? Find<T>(System.Windows.DependencyObject root) where T : System.Windows.DependencyObject
+    {
+        for (int i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            if (Find<T>(child) is { } found) return found;
+        }
+        return null;
+    }
+
+    [Fact]
     public Task FavoritesAreKeptPerProjectAndOpenWithFallbacks() => Sta(async () =>
     {
         var f = new Fakes();

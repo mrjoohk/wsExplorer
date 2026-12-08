@@ -72,6 +72,21 @@ public sealed class UiStateTabsTests
     }
 
     [Fact]
+    public void ViewModeAndSortOptionsAreKept()
+    {
+        var validator = new UiStateValidator(Rules);
+        var sanitizer = new UiStateSanitizer(Rules);
+        var state = State([]);
+        Assert.True(state.Layout.FoldersFirst && state.Layout.NaturalSort);           // defaults for documents before the options
+        var icons = state with { Layout = state.Layout with { ViewMode = "icons", FoldersFirst = false, NaturalSort = false } };
+        Assert.Empty(validator.Validate(icons));
+        Assert.Equal(icons.Layout, sanitizer.Sanitize(Workspace, icons).Layout);
+        var grid = state with { Layout = state.Layout with { ViewMode = "grid" } };
+        Assert.NotEmpty(validator.Validate(grid));
+        Assert.Equal("details", sanitizer.Sanitize(Workspace, grid).Layout.ViewMode);
+    }
+
+    [Fact]
     public void SanitizerDropsTabsOfRemovedProjectsAndKeepsTheActiveOne()
     {
         var gone = Guid.NewGuid();

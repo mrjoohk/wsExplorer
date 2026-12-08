@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Windows.Input;
 using System.Windows.Threading;
 using PWE.Core.Abstractions;
+using PWE.Core.Application.Listing;
 using PWE.Core.Domain;
 
 namespace PWE.App.ViewModels;
@@ -98,7 +99,14 @@ public sealed class TreeFolderNodeViewModel : ObservableObject, IDisposable
         children.Where(x=>x is not null).OrderBy(x=>x.isNotice ? 1 : 0)
             .ThenBy(x=>treeSizeDescending ? (x.folderResult?.State==FolderSizeState.Complete ? 0 : 1) : (x.IsFile ? 1 : 0))
             .ThenByDescending(x=>treeSizeDescending && x.folderResult?.State==FolderSizeState.Complete ? x.folderResult.LogicalBytes : 0)
-            .ThenBy(x=>x.Name,StringComparer.CurrentCultureIgnoreCase).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray();
+            .ThenBy(x=>x.Name,naturalNames() ? NaturalNameComparer.Instance : (IComparer<string?>)StringComparer.CurrentCultureIgnoreCase).ThenBy(x=>x.Name,StringComparer.Ordinal).ToArray();
+    /// <summary>Numbers in names by value or not, as the file lists (B2-05); re-sorts every loaded level.</summary>
+    public void ResortNames()
+    {
+        foreach (var child in Children.ToArray()) child?.ResortNames();
+        SortChildren();
+    }
+    private readonly Func<bool> naturalNames;
 
     private readonly string sizeRoot;
     private readonly string parentPath;
@@ -165,9 +173,9 @@ public sealed class TreeFolderNodeViewModel : ObservableObject, IDisposable
             else if (!value) { if (projectSizes is null) CancelFolderSize(); ResetChildren(); }
         }
     }
-    public TreeFolderNodeViewModel(ProjectRegistration project, string relativePath, string name, IDirectoryReader reader, IPathPolicy policy, bool isLink = false, Func<bool>? showHidden = null, Action<TreeFolderNodeViewModel,bool>? expansionChanged = null, TreeNodeBudget? budget = null, IFolderSizeService? folderSizes = null, Func<bool>? folderSizesEnabled = null, bool isFile = false, bool treeSizeDescending = false, Action? requestParentSort = null, bool isNotice = false)
+    public TreeFolderNodeViewModel(ProjectRegistration project, string relativePath, string name, IDirectoryReader reader, IPathPolicy policy, bool isLink = false, Func<bool>? showHidden = null, Action<TreeFolderNodeViewModel,bool>? expansionChanged = null, TreeNodeBudget? budget = null, IFolderSizeService? folderSizes = null, Func<bool>? folderSizesEnabled = null, bool isFile = false, bool treeSizeDescending = false, Action? requestParentSort = null, bool isNotice = false, Func<bool>? naturalNames = null)
     {
-        this.treeSizeDescending=treeSizeDescending; this.requestParentSort=requestParentSort; this.isNotice=isNotice;
+        this.treeSizeDescending=treeSizeDescending; this.requestParentSort=requestParentSort; this.isNotice=isNotice; this.naturalNames=naturalNames ?? (()=>true);
         StartInsideCommand=new RelayCommand(_ => StartInsideAnalysis()); CancelInsideCommand=new RelayCommand(_ => CancelInsideAnalysis());
         this.folderSizes=folderSizes; projectSizes=folderSizes as IProjectFolderSizeService; selectiveSizes=folderSizes as ISelectiveFolderSizeService;
         this.folderSizesEnabled=folderSizesEnabled ?? (() => true); uiContext=SynchronizationContext.Current;
@@ -233,7 +241,7 @@ public sealed class TreeFolderNodeViewModel : ObservableObject, IDisposable
                         if (!budget.TryAcquire()) { exhausted=true; break; }
                         // The constructor acquires its own slot; balance the reservation first.
                         budget.Release();
-                        node=new(Project,entry.Location.RelativePath,entry.Name,reader,policy,isLink,showHidden,expansionChanged,budget,folderSizes,folderSizesEnabled,isFile,treeSizeDescending,ScheduleSort);
+                        node=new(Project,entry.Location.RelativePath,entry.Name,reader,policy,isLink,showHidden,expansionChanged,budget,folderSizes,folderSizesEnabled,isFile,treeSizeDescending,ScheduleSort,false,naturalNames);
                         created.Add(node);
                     }
                     nodes.Add(node);
@@ -302,7 +310,7 @@ public sealed class TreeFolderNodeViewModel : ObservableObject, IDisposable
     {
         if (!budget.TryAcquire()) { Availability=name; return; }
         budget.Release();
-        target.Add(new(Project,RelativePath,name,reader,policy,true,showHidden,expansionChanged,budget,folderSizes,folderSizesEnabled,false,treeSizeDescending,ScheduleSort,true));
+        target.Add(new(Project,RelativePath,name,reader,policy,true,showHidden,expansionChanged,budget,folderSizes,folderSizesEnabled,false,treeSizeDescending,ScheduleSort,true,naturalNames));
     }
     public async Task RestoreAsync(HashSet<string> paths, Func<bool> valid)
     {

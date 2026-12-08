@@ -14,6 +14,8 @@ public partial class ExplorerView : UserControl
     public ExplorerView()
     {
         InitializeComponent();
+        detailsView=Files.View; detailsPanel=Files.ItemsPanel; detailsItemStyle=Files.ItemContainerStyle;
+        Files.PreviewKeyDown+=OnTileKeyDown;
         filesDragDrop=new FileListDragDrop(Files,()=>Model,()=>Model?.CurrentPathIfWritable);
         treeDragDrop=new ProjectTreeDragDrop(ProjectTree,()=>Model);
         ProjectTree.BrowseReselected+=async node => { if (Model is { } vm) await vm.SelectNodeAsync(node); };
@@ -22,11 +24,69 @@ public partial class ExplorerView : UserControl
         {
             if (e.OldValue is MainViewModel old) old.PropertyChanged-=ScrollToSelectedFile;
             if (e.NewValue is MainViewModel vm) vm.PropertyChanged+=ScrollToSelectedFile;
-            UpdatePaneLayout();
+            UpdatePaneLayout(); UpdateViewMode();
         };
     }
     // Drag and drop (B2-04): drag files out of and into the list and the tree, drag project rows to reorder.
     private readonly FileListDragDrop filesDragDrop; private readonly ProjectTreeDragDrop treeDragDrop;
+    // View mode (B2-05): the column view as built in XAML, swapped for tiles in the icon view.
+    private readonly ViewBase? detailsView; private readonly ItemsPanelTemplate detailsPanel; private readonly Style detailsItemStyle;
+    private void UpdateViewMode()
+    {
+        bool icons=Model?.IsIconView==true;
+        if (icons==(Files.View is null)) return;
+        Files.View=icons ? null : detailsView;
+        Files.ItemsPanel=icons ? (ItemsPanelTemplate)Resources["TilePanel"] : detailsPanel;
+        Files.ItemContainerStyle=icons ? (Style)Resources["TileItem"] : detailsItemStyle;
+        Files.ItemTemplate=icons ? (DataTemplate)Resources["TileTemplate"] : null;
+    }
+    /// <summary>Arrow keys move between tiles in the icon view: left/right by one, up/down by a row.</summary>
+    private void OnTileKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Model?.IsIconView!=true || Keyboard.Modifiers!=ModifierKeys.None || Files.Items.Count==0) return;
+        if (e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End)) return;
+        int columns=FindTilePanel(Files)?.Columns ?? 1;
+        int current=Keyboard.FocusedElement is ListViewItem focused ? Files.ItemContainerGenerator.IndexFromContainer(focused) : Files.SelectedIndex;
+        if (current<0) current=0;
+        int next=e.Key switch { Key.Left=>current-1, Key.Right=>current+1, Key.Up=>current-columns, Key.Down=>current+columns, Key.Home=>0, _=>Files.Items.Count-1 };
+        next=Math.Clamp(next,0,Files.Items.Count-1);
+        var item=Files.Items[next];
+        Files.SelectedItems.Clear();
+        Files.SelectedItems.Add(item);
+        Files.ScrollIntoView(item);
+        Files.UpdateLayout();
+        (Files.ItemContainerGenerator.ContainerFromIndex(next) as ListViewItem)?.Focus();
+        e.Handled=true;
+    }
+    private static VirtualizingTilePanel? FindTilePanel(DependencyObject root)
+    {
+        for (int i=0;i<System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);i++)
+        {
+            var child=System.Windows.Media.VisualTreeHelper.GetChild(root,i);
+            if (child is VirtualizingTilePanel panel) return panel;
+            if (FindTilePanel(child) is { } found) return found;
+        }
+        return null;
+    }
+    /// <summary>The view menu: details or icons, sort column and direction, folders first, numbers by value.</summary>
+    private void OnViewMenuOpened(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm || !ReferenceEquals(e.OriginalSource,ViewMenu)) return;
+        ViewMenu.Items.Clear();
+        Item("자세히",!vm.IsIconView,()=>vm.IsIconView=false);
+        Item("아이콘",vm.IsIconView,()=>vm.IsIconView=true);
+        ViewMenu.Items.Add(new Separator());
+        foreach (var (column,label) in new[] { ("name","이름"),("type","유형"),("size","크기"),("modified","수정 시각") })
+            Item($"정렬: {label}",vm.SortColumn==column,()=>vm.SortBy(column,vm.SortDescending));
+        Item("오름차순",!vm.SortDescending,()=>vm.SortBy(vm.SortColumn,false));
+        Item("내림차순",vm.SortDescending,()=>vm.SortBy(vm.SortColumn,true));
+        ViewMenu.Items.Add(new Separator());
+        Item("폴더를 먼저 표시",vm.FoldersFirst,()=>vm.FoldersFirst=!vm.FoldersFirst);
+        Item("숫자는 값 순서로 (2 → 10)",vm.NaturalSort,()=>vm.NaturalSort=!vm.NaturalSort);
+
+        void Item(string header,bool isChecked,Action action) =>
+            ViewMenu.Items.Add(new MenuItem { Header=header, IsCheckable=true, IsChecked=isChecked, StaysOpenOnClick=false, Command=new RelayCommand(_ => action()) });
+    }
     private MainViewModel? Model => DataContext as MainViewModel;
     private void OnTabSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
@@ -72,6 +132,7 @@ public partial class ExplorerView : UserControl
     private void ScrollToSelectedFile(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName==nameof(MainViewModel.IsDualPane)) { UpdatePaneLayout(); return; }
+        if (e.PropertyName==nameof(MainViewModel.IsIconView)) { UpdateViewMode(); return; }
         if (e.PropertyName!=nameof(MainViewModel.TreeSelectedFile) || Model?.TreeSelectedFile is not { } file) return;
         Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background,() => { if (Files.Items.Contains(file)) Files.ScrollIntoView(file); });
     }
