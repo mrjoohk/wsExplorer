@@ -586,6 +586,86 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     }
     internal Result<Unit> LaunchPath(string path,bool showInExplorer) => showInExplorer ? launcher.ShowInExplorer(path) : launcher.Open(path);
 
+    // ── Same relative path in another project (B2-01) ──────────────────────────
+
+    /// <summary>Asked when the current relative path cannot be opened in the target project.</summary>
+    internal Func<SamePathPrompt,SamePathFallback> ConfirmSamePathFallback { get; set; } = AskSamePathFallback;
+    /// <summary>Other registered projects, in tree order, the current relative path can be applied to.</summary>
+    internal IReadOnlyList<ProjectRegistration> SamePathTargets =>
+        snapshot is { } current ? RegisteredProjects.Where(p=>p.Id!=current.Location.ProjectId).ToArray() : [];
+    internal string? SamePathRelative => snapshot?.Location.RelativePath;
+
+    /// <summary>Opens the next (delta 1) or previous (-1) project in tree order at the current relative path.</summary>
+    internal Task CycleSamePathAsync(int delta)
+    {
+        var projects=RegisteredProjects;
+        if (snapshot is not { } current || projects.Count<2) { Status="같은 경로로 전환할 다른 프로젝트가 없습니다."; return Task.CompletedTask; }
+        int index=projects.ToList().FindIndex(p=>p.Id==current.Location.ProjectId);
+        var next=projects[((index<0 ? 0 : index)+delta%projects.Count+projects.Count)%projects.Count];
+        return SwitchToSamePathAsync(next.Id);
+    }
+
+    /// <summary>
+    /// Opens the current relative path in another project, in the current tab. A path that cannot be opened there (missing,
+    /// behind a link, unreachable) is offered its nearest openable parent folder or the project root, or the switch is
+    /// cancelled. A single selected file is selected again when the same file exists in the target folder.
+    /// </summary>
+    internal async Task SwitchToSamePathAsync(Guid projectId)
+    {
+        if (snapshot is not { } current) { Status="먼저 폴더를 여세요."; return; }
+        if (current.Location.ProjectId==projectId) return;
+        if (RegisteredProject(projectId) is not { } project) { Status="프로젝트 등록이 바뀌어 전환할 수 없습니다."; return; }
+        var relative=current.Location.RelativePath;
+        var keepFile=SelectedEntries.Count==1 && !SelectedEntries[0].IsDirectory ? SelectedEntries[0].Name : null;
+        var destination=relative;
+        string? fallbackNote=null;
+        if (relative.Length>0 && await Task.Run(()=>pathPolicy.ResolveAsync(project,relative,PathIntent.Browse)) is { IsSuccess:false } failed)
+        {
+            var reason=failed.Error!.Code switch
+            {
+                ErrorCode.NotFound => "이 경로가 없습니다.",
+                ErrorCode.UnsupportedReparse => "경로 중간에 링크 폴더가 있어 열 수 없습니다.",
+                ErrorCode.Offline or ErrorCode.NetworkTimeout => "프로젝트 위치에 연결할 수 없습니다.",
+                ErrorCode.AccessDenied => "이 경로에 접근할 권한이 없습니다.",
+                _ => failed.Error.UserMessage
+            };
+            string? ancestor=null;
+            for (var parent=ParentRelative(relative); parent.Length>0; parent=ParentRelative(parent))
+                if ((await Task.Run(()=>pathPolicy.ResolveAsync(project,parent,PathIntent.Browse))).IsSuccess) { ancestor=parent; break; }
+            var choice=ConfirmSamePathFallback(new(project.DisplayName,relative,ancestor,reason));
+            if (choice==SamePathFallback.Cancel || (choice==SamePathFallback.Ancestor && ancestor is null))
+            { Status="같은 경로 전환을 취소했습니다."; return; }
+            destination=choice==SamePathFallback.Ancestor ? ancestor! : "";
+            fallbackNote=$"'{project.DisplayName}'에 '{relative}'이(가) 없어 {(destination.Length==0 ? "루트" : $"'{destination}'")}(으)로 이동했습니다.";
+        }
+        ++userNavigation; ++treeSyncVersion;
+        pendingTreeFile=keepFile is not null && destination==relative ? (projectId,System.IO.Path.Combine(relative,keepFile)) : null;
+        await navigation.NavigateAsync(new(project,destination,ShowHidden));
+        if (navigation.State.Error is null && snapshot?.Location==new Location(projectId,destination))
+            Status=fallbackNote ?? $"'{project.DisplayName}'의 같은 경로로 전환했습니다.";
+    }
+
+    private static string ParentRelative(string relative)
+    {
+        var index=relative.TrimEnd('\\').LastIndexOf('\\');
+        return index<0 ? "" : relative[..index];
+    }
+
+    private static SamePathFallback AskSamePathFallback(SamePathPrompt prompt)
+    {
+        var text=$"'{prompt.Project}'에서 '{prompt.RelativePath}'을(를) 열 수 없습니다.\n{prompt.Reason}\n\n";
+        if (prompt.Ancestor is null)
+            return MessageBox.Show(text+"프로젝트 루트로 이동할까요?","같은 경로로 전환",MessageBoxButton.OKCancel,MessageBoxImage.Question)==MessageBoxResult.OK
+                ? SamePathFallback.Root : SamePathFallback.Cancel;
+        return MessageBox.Show(text+$"예: 가장 가까운 상위 폴더 '{prompt.Ancestor}'(으)로 이동\n아니요: 프로젝트 루트로 이동\n취소: 전환하지 않음",
+                "같은 경로로 전환",MessageBoxButton.YesNoCancel,MessageBoxImage.Question) switch
+        {
+            MessageBoxResult.Yes => SamePathFallback.Ancestor,
+            MessageBoxResult.No => SamePathFallback.Root,
+            _ => SamePathFallback.Cancel
+        };
+    }
+
     // ── Two panes (B2-06) ──────────────────────────────────────────────────────
 
     internal ProjectRegistration? Project(Guid id) => RegisteredProject(id);
@@ -858,3 +938,5 @@ public sealed class MainViewModel : ObservableObject, IDisposable
 
 public sealed record BreadcrumbItem(string Name, ICommand Command);
 public sealed record OperationRow(string Source, string Status, string Destination, string Details);
+public enum SamePathFallback { Ancestor, Root, Cancel }
+public sealed record SamePathPrompt(string Project, string RelativePath, string? Ancestor, string Reason);

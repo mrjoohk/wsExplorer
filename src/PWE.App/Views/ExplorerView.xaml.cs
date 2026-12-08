@@ -167,6 +167,8 @@ public partial class ExplorerView : UserControl
                 var id=nodes[0].Project.Id;
                 Add("별칭 변경…",MainViewModel.Cmd(()=>vm.AliasAsync(id)));
                 Add("색상 변경",MainViewModel.Cmd(()=>vm.ColorAsync(id)));
+                if (vm.SamePathTargets.Any(p=>p.Id==id) && vm.SamePathRelative is { Length:>0 } relative)
+                    menu.Items.Insert(0,new MenuItem { Header=$"같은 경로로 열기 ({relative})", Command=MainViewModel.Cmd(()=>vm.SwitchToSamePathAsync(id)) });
                 Add("위로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,-1)),vm.CanMoveProject(id,-1));
                 Add("아래로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,1)),vm.CanMoveProject(id,1));
                 Add("경로 재연결…",MainViewModel.Cmd(()=>vm.ReconnectAsync(id)));
@@ -228,6 +230,23 @@ public partial class ExplorerView : UserControl
     }
     private static void CopyTreePaths(IEnumerable<TreeFolderNodeViewModel> nodes) =>
         Clipboard.SetText(string.Join(Environment.NewLine,nodes.Select(node=>node.NameToolTip).Distinct(StringComparer.OrdinalIgnoreCase)));
+    /// <summary>Lists the other projects; choosing one opens the current relative path there (B2-01).</summary>
+    private void OnSamePathClick(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm) return;
+        var menu=new ContextMenu { PlacementTarget=SamePathButton, Placement=PlacementMode.Bottom };
+        var relative=vm.SamePathRelative;
+        menu.Items.Add(new MenuItem { Header=relative is null ? "먼저 폴더를 여세요" : $"같은 경로: {(relative.Length==0 ? "(루트)" : relative)}", IsEnabled=false });
+        menu.Items.Add(new Separator());
+        var targets=vm.SamePathTargets;
+        foreach (var project in targets)
+        {
+            var id=project.Id;
+            menu.Items.Add(new MenuItem { Header=project.DisplayName, ToolTip=project.Path, Command=MainViewModel.Cmd(()=>vm.SwitchToSamePathAsync(id)) });
+        }
+        if (targets.Count==0) menu.Items.Add(new MenuItem { Header="다른 프로젝트가 없습니다", IsEnabled=false });
+        menu.IsOpen=true;
+    }
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         var pressedKey=e.Key==Key.System ? e.SystemKey : e.Key;
@@ -241,6 +260,8 @@ public partial class ExplorerView : UserControl
                 (Key.Tab,ModifierKeys.Control) => MainViewModel.Cmd(()=>tabs.CycleTabAsync(1)),
                 (Key.Tab,ModifierKeys.Control|ModifierKeys.Shift) => MainViewModel.Cmd(()=>tabs.CycleTabAsync(-1)),
                 (Key.D,ModifierKeys.Control|ModifierKeys.Shift) when tabs.CanDualPane => new RelayCommand(_ => tabs.IsDualPane=!tabs.IsDualPane),
+                (Key.PageDown,ModifierKeys.Alt) when !SecondPaneHost.IsKeyboardFocusWithin => MainViewModel.Cmd(()=>tabs.CycleSamePathAsync(1)),
+                (Key.PageUp,ModifierKeys.Alt) when !SecondPaneHost.IsKeyboardFocusWithin => MainViewModel.Cmd(()=>tabs.CycleSamePathAsync(-1)),
                 _ => null
             };
             if (tabCommand is not null) { tabCommand.Execute(null); e.Handled=true; return; }

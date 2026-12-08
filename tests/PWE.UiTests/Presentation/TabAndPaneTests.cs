@@ -186,6 +186,57 @@ public sealed class TabAndPaneTests
     });
 
     [Fact]
+    public Task SameRelativePathOpensInAnotherProjectWithFallbacks() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        await vm.RevealAsync(Alpha.Id, @"a\y.txt", false);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && vm.SelectedEntries.Count == 1);
+        Assert.Equal([Beta.Id], vm.SamePathTargets.Select(p => p.Id));
+
+        await vm.SwitchToSamePathAsync(Beta.Id);            // same folder, same file selected again
+        await Until(() => vm.CurrentPath == @"C:\beta\a" && vm.SelectedEntries.Count == 1);
+        Assert.Equal(@"C:\beta\a\y.txt", vm.SelectedEntries[0].FullPath);
+        Assert.Equal("'beta'의 같은 경로로 전환했습니다.", vm.Status);
+        Assert.Equal([Alpha.Id], vm.SamePathTargets.Select(p => p.Id));
+        vm.BackCommand.Execute(null);                       // the tab's history keeps the previous project
+        await Until(() => vm.CurrentPath == @"C:\alpha\a");
+
+        // Missing in the target: nearest openable parent, project root, or cancel.
+        f.Missing.Add(@"C:\beta\a\deep");
+        f.Missing.Add(@"C:\beta\a\deep\inner");
+        var prompts = new List<SamePathPrompt>();
+        var answer = SamePathFallback.Ancestor;
+        vm.ConfirmSamePathFallback = prompt => { prompts.Add(prompt); return answer; };
+        await vm.RevealAsync(Alpha.Id, @"a\deep\inner", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a\deep\inner");
+        await vm.SwitchToSamePathAsync(Beta.Id);
+        await Until(() => vm.CurrentPath == @"C:\beta\a");
+        Assert.Equal(new SamePathPrompt("beta", @"a\deep\inner", "a", "이 경로가 없습니다."), Assert.Single(prompts));
+        Assert.Equal(@"'beta'에 'a\deep\inner'이(가) 없어 'a'(으)로 이동했습니다.", vm.Status);
+
+        await vm.RevealAsync(Alpha.Id, @"a\deep\inner", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a\deep\inner");
+        answer = SamePathFallback.Cancel;
+        await vm.SwitchToSamePathAsync(Beta.Id);
+        Assert.Equal(@"C:\alpha\a\deep\inner", vm.CurrentPath);
+        Assert.Equal("같은 경로 전환을 취소했습니다.", vm.Status);
+        answer = SamePathFallback.Root;
+        await vm.SwitchToSamePathAsync(Beta.Id);
+        await Until(() => vm.CurrentPath == @"C:\beta");
+        Assert.Equal(3, prompts.Count);
+
+        // Alt+PageDown / Alt+PageUp walk the projects in tree order and wrap around.
+        await vm.CycleSamePathAsync(1);
+        await Until(() => vm.CurrentPath == @"C:\alpha");
+        await vm.CycleSamePathAsync(-1);
+        await Until(() => vm.CurrentPath == @"C:\beta");
+        Assert.Equal(3, prompts.Count);                     // the root always exists, so no prompt
+    });
+
+    [Fact]
     public Task TwoPanesBrowseSeparatelyAndTransferThroughTheQueue() => Sta(async () =>
     {
         var f = new Fakes();
@@ -378,7 +429,9 @@ public sealed class TabAndPaneTests
         public Task<Result<Unit>> UnregisterBatchAsync(IReadOnlyList<Guid> projectIds, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Result<Unit>> UpdateAsync(ProjectUpdate request, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<Result<Unit>> SetDefaultRootAsync(string? root, CancellationToken cancellationToken = default) => Task.FromResult(Result<Unit>.Success(Unit.Value));
+        public HashSet<string> Missing { get; } = new(StringComparer.OrdinalIgnoreCase);
         public Task<Result<ResolvedLocation>> ResolveAsync(ProjectRegistration project, string relativePath, PathIntent intent, CancellationToken cancellationToken = default) =>
+            Missing.Contains(Path.Combine(project.Path, relativePath)) ? Task.FromResult(Result<ResolvedLocation>.Failure(new(ErrorCode.NotFound, "missing"))) :
             Task.FromResult(Result<ResolvedLocation>.Success(new(new(project.Id, relativePath), relativePath.Length == 0 ? project.Path : Path.Combine(project.Path, relativePath))));
         public Task<Result<ValidatedOperation>> ValidateOperationAsync(FileOperationRequest request, IReadOnlyList<ProjectRegistration> projects, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public IWatchLease Watch(WatchRequest request, Action<DirectoryInvalidation> onInvalidated) => new Lease();
