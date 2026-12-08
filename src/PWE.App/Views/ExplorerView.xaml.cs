@@ -93,6 +93,66 @@ public partial class ExplorerView : UserControl
         OpenInNewTabItem.IsEnabled = Model?.CanAddTab==true && Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory };
         OpenInSecondPaneItem.IsEnabled = Model?.CanDualPane==true && Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory };
         CopyToPaneItem.Visibility = MoveToPaneItem.Visibility = Model?.IsDualPane==true ? Visibility.Visible : Visibility.Collapsed;
+        if (Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory } folder && Model is { } vm)
+        {
+            FavoriteItem.Visibility=Visibility.Visible;
+            FavoriteItem.Header=vm.IsFavorite(folder.Location.ProjectId,folder.Location.RelativePath) ? "즐겨찾기에서 빼기" : "즐겨찾기에 추가";
+        }
+        else FavoriteItem.Visibility=Visibility.Collapsed;
+    }
+    private void OnFavoriteItem(object sender, RoutedEventArgs e)
+    {
+        if (Model is { } vm && Files.SelectedItems.Count==1 && Files.SelectedItems[0] is FileEntry { Kind:EntryKind.Directory } folder)
+            vm.ToggleFavorite(folder.Location.ProjectId,folder.Location.RelativePath);
+    }
+    /// <summary>The favorites menu: add or remove the current folder, then the favorites grouped by project (B2-05).</summary>
+    private void OnFavoritesClick(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm) return;
+        var menu=new ContextMenu { PlacementTarget=FavoritesButton, Placement=PlacementMode.Bottom };
+        var current=vm.CurrentFolder;
+        menu.Items.Add(new MenuItem
+        {
+            Header=current is null ? "먼저 폴더를 여세요" : vm.IsCurrentFavorite ? "★ 지금 폴더를 즐겨찾기에서 빼기" : "☆ 지금 폴더를 즐겨찾기에 추가",
+            InputGestureText="Ctrl+D", IsEnabled=current is not null,
+            Command=new RelayCommand(_ => vm.ToggleCurrentFavorite())
+        });
+        menu.Items.Add(new Separator());
+        var favorites=vm.Favorites;
+        if (favorites.Count==0) menu.Items.Add(new MenuItem { Header="즐겨찾기가 없습니다", IsEnabled=false });
+        foreach (var group in favorites.GroupBy(f=>f.Project.Id))
+        {
+            var project=group.First().Project;
+            menu.Items.Add(new MenuItem { Header=project.DisplayName, IsEnabled=false, FontWeight=FontWeights.SemiBold });
+            foreach (var (_,favorite) in group)
+            {
+                var item=favorite;
+                menu.Items.Add(new MenuItem
+                {
+                    Header=item.RelativePath.Length==0 ? "(루트)" : item.RelativePath,
+                    ToolTip=item.RelativePath.Length==0 ? project.Path : Path.Combine(project.Path,item.RelativePath),
+                    FontWeight=current==new Location(item.ProjectId,item.RelativePath) ? FontWeights.SemiBold : FontWeights.Normal,
+                    Margin=new Thickness(12,0,0,0),
+                    Command=MainViewModel.Cmd(()=>vm.OpenFavoriteAsync(item))
+                });
+            }
+        }
+        if (favorites.Count>0)
+        {
+            menu.Items.Add(new Separator());
+            var remove=new MenuItem { Header="즐겨찾기에서 빼기" };
+            foreach (var (project,favorite) in favorites)
+            {
+                var item=favorite;
+                remove.Items.Add(new MenuItem
+                {
+                    Header=item.RelativePath.Length==0 ? $"{project.DisplayName} (루트)" : $"{project.DisplayName} · {item.RelativePath}",
+                    Command=new RelayCommand(_ => vm.ToggleFavorite(item.ProjectId,item.RelativePath))
+                });
+            }
+            menu.Items.Add(remove);
+        }
+        menu.IsOpen=true;
     }
     private void OnProjectContextMenuOpening(object sender, ContextMenuEventArgs e)
     {
@@ -155,6 +215,8 @@ public partial class ExplorerView : UserControl
                 Add("새 탭에서 열기",MainViewModel.Cmd(()=>vm.NewTabAsync(new Location(node.Project.Id,node.RelativePath))),vm.CanAddTab);
                 Add("오른쪽 패널에서 열기",MainViewModel.Cmd(()=>vm.OpenSecondPaneAsync(new Location(node.Project.Id,node.RelativePath))),vm.CanDualPane);
                 Add("이 폴더에서 찾기…",MainViewModel.Cmd(() => { OpenSearch(vm,new Location(node.Project.Id,node.RelativePath)); return Task.CompletedTask; }));
+                Add(vm.IsFavorite(node.Project.Id,node.RelativePath) ? "즐겨찾기에서 빼기" : "즐겨찾기에 추가",
+                    new RelayCommand(_ => vm.ToggleFavorite(node.Project.Id,node.RelativePath)));
             }
         }
         Add(nodes.Count>1 ? "선택한 경로 복사" : "경로 복사",MainViewModel.Cmd(() => { CopyTreePaths(nodes); return Task.CompletedTask; }));
@@ -266,6 +328,7 @@ public partial class ExplorerView : UserControl
                 (Key.D,ModifierKeys.Control|ModifierKeys.Shift) when tabs.CanDualPane => new RelayCommand(_ => tabs.IsDualPane=!tabs.IsDualPane),
                 (Key.PageDown,ModifierKeys.Alt) when !SecondPaneHost.IsKeyboardFocusWithin => MainViewModel.Cmd(()=>tabs.CycleSamePathAsync(1)),
                 (Key.PageUp,ModifierKeys.Alt) when !SecondPaneHost.IsKeyboardFocusWithin => MainViewModel.Cmd(()=>tabs.CycleSamePathAsync(-1)),
+                (Key.D,ModifierKeys.Control) when !SecondPaneHost.IsKeyboardFocusWithin => new RelayCommand(_ => tabs.ToggleCurrentFavorite()),
                 _ => null
             };
             if (tabCommand is not null) { tabCommand.Execute(null); e.Handled=true; return; }

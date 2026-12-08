@@ -60,6 +60,8 @@ public sealed record UiStateDocument
     public bool DualPane { get; init; }
     /// <summary>The right pane's last folder and filter, kept while the two-pane view is off.</summary>
     public UiTabState? SecondPane { get; init; }
+    /// <summary>Favorite folders in the order they were added (B2-05). Kept by project ID and relative path, so they survive a reconnect.</summary>
+    public UiFavorite[] Favorites { get; init; } = [];
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extensions { get; init; }
 }
 /// <summary>One saved tab: where it was and its name filter. Back/forward history is not saved.</summary>
@@ -67,6 +69,11 @@ public sealed record UiTabState(Guid ProjectId, string RelativePath, string Filt
 {
     public const int Limit = 20;
     public const int FilterLimit = 1000;
+}
+/// <summary>A favorite folder of a project (B2-05).</summary>
+public sealed record UiFavorite(Guid ProjectId, string RelativePath)
+{
+    public const int Limit = 200;
 }
 public enum StateReadState { Missing, Loaded, NeedsRecovery, UnsupportedSchema }
 public sealed record StateVersion(long Revision, string ContentSha256, bool IsMissing = false)

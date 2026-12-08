@@ -351,6 +351,10 @@ IFileOperation의 Undo/Recycle 관련 플래그는 요청 의미이며 모든 �
   - 실패하면(없음·경로 중 reparse·연결 불가·권한) 상대 경로를 한 단계씩 올라가며 열 수 있는 가장 가까운 상위 폴더를 찾고, `ConfirmSamePathFallback`(기본은 예/아니요/취소 대화상자)으로 상위 폴더·루트·취소 중 하나를 고르게 한다(FR-PROJ-007).
   - 이동은 현재 탭의 컨트롤러로 하므로 뒤로 기록에 남는다. 파일 하나가 선택돼 있었고 같은 경로로 갔으면 같은 이름 파일을 다시 선택한다(기존 `pendingTreeFile` 경로).
   - 화면: 위치 버튼 줄 앞 **⇄ 프로젝트 ▾**(다른 프로젝트 목록), Alt+PageDown/PageUp(트리 순서 다음·이전, 순환), 트리 프로젝트 루트 우클릭 **같은 경로로 열기**. 오른쪽 패널에는 아직 없다.
+- 즐겨찾기(B2-05 1차, 구현됨 2026-12-08, FR-PROJ-008): `UiStateDocument.Favorites`(`UiFavorite` = ProjectId+RelativePath, 추가 순서, 최대 200)에 둔다. 검증·정리는 탭과 같은 상대 경로 규칙이고, `UiStateSanitizer`가 등록에서 빠진 프로젝트와 대소문자만 다른 중복을 버린다(시작할 때와 등록 변경 때).
+  - 화면 모델: `MainViewModel.ToggleFavorite`/`ToggleCurrentFavorite`(Ctrl+D)/`IsFavorite`(대소문자 무시)/`Favorites`(트리 순서로 묶음)/`OpenFavoriteAsync`. 열기는 B2-01과 같은 `OpenableAsync`(없으면 가장 가까운 상위 폴더·루트·취소)를 거쳐 현재 탭으로 이동하므로 뒤로 기록에 남는다.
+  - 화면: 위치 버튼 줄 맨 앞 **★ 즐겨찾기 ▾**(지금 폴더 추가/빼기, 프로젝트별 목록, 빼기 하위 메뉴), 트리 폴더·프로젝트 행과 파일 목록 폴더 행 우클릭 **즐겨찾기에 추가/빼기**. 위치 버튼 줄은 `WrapPanel`이라 좁은 양쪽 패널에서는 위치 버튼이 다음 줄로 내려간다. 오른쪽 패널용 메뉴는 아직 없다.
+  - 남은 B2-05: 정렬 옵션·격자 보기.
 - 드래그 앤 드롭(B2-04, 구현됨 2026-12-08, ADR-018): 별도 작업 엔진 없이 놓기를 `MainViewModel.DropAsync` → 기존 `ExecuteAsync`(단일 큐·`PathPolicy`·작업 기록)로 보낸다. WPF 쪽은 `Views/FileDragDrop.cs`(`DragData`, 목록용 `FileListDragDrop`, 트리용 `ProjectTreeDragDrop`).
   - 끌어 내기: 파일 목록(양쪽 패널)의 선택 항목을 CF_HDROP + `Preferred DropEffect`=COPY + 앱 세션 표식(`PWE.FileDrag.v1`)으로 내보내고 허용 효과는 **Copy만** 준다. 다른 프로그램은 복사만 할 수 있고 원본을 옮기거나 지우지 않는다. 링크 폴더가 섞이면 끌기를 시작하지 않는다. 여러 항목 중 선택된 행을 누르면 놓을 때까지 선택을 유지한다(끌지 않고 떼면 그 행만 선택).
   - 놓기 대상: 목록 빈 곳·파일 행 → 그 목록의 현재 폴더(`CurrentPathIfWritable`, 읽는 중이면 거부), 목록 폴더 행·트리 프로젝트/폴더 행 → 그 폴더. 대상 행을 강조하고 상태 줄에 안내한다. `DropProblem`: 모두 이미 그 폴더에 있으면 아무것도 안 함, 일부만이면 안내, 폴더를 자기 안으로는 거부.

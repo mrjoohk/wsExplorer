@@ -52,6 +52,26 @@ public sealed class UiStateTabsTests
     }
 
     [Fact]
+    public void FavoritesAreValidatedAndCleanedWithTheirProjects()
+    {
+        var validator = new UiStateValidator(Rules);
+        var sanitizer = new UiStateSanitizer(Rules);
+        Assert.Empty(new UiStateDocument { WorkspaceId = Workspace.Workspace.Id }.Favorites);   // documents before favorites
+        var state = State([]) with { Favorites = [new(A.Id, @"src\ui"), new(B.Id, "")] };
+        Assert.Empty(validator.Validate(state));
+        Assert.NotEmpty(validator.Validate(state with { Favorites = null! }));
+        Assert.NotEmpty(validator.Validate(state with { Favorites = [new(Guid.Empty, "")] }));
+        Assert.NotEmpty(validator.Validate(state with { Favorites = [new(A.Id, @"..\outside")] }));
+        Assert.NotEmpty(validator.Validate(state with { Favorites = Enumerable.Range(0, UiFavorite.Limit + 1).Select(i => new UiFavorite(A.Id, $"d{i}")).ToArray() }));
+
+        // Removed projects, bad paths and repeats (after cleaning) go; the order of the rest stays.
+        var cleaned = sanitizer.Sanitize(Workspace, state with { Favorites = [new(Guid.NewGuid(), "x"), new(B.Id, "docs"), new(A.Id, "src/ui"), new(A.Id, @"SRC\UI"), new(A.Id, @"..\x"), new(A.Id, "")] });
+        Assert.Equal([new UiFavorite(B.Id, "docs"), new UiFavorite(A.Id, @"src\ui"), new UiFavorite(A.Id, "")], cleaned.Favorites);
+        Assert.Empty(validator.Validate(cleaned));
+        Assert.Equal(UiFavorite.Limit, sanitizer.Sanitize(Workspace, state with { Favorites = Enumerable.Range(0, 250).Select(i => new UiFavorite(A.Id, $"d{i}")).ToArray() }).Favorites.Length);
+    }
+
+    [Fact]
     public void SanitizerDropsTabsOfRemovedProjectsAndKeepsTheActiveOne()
     {
         var gone = Guid.NewGuid();

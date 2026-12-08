@@ -617,32 +617,39 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         if (RegisteredProject(projectId) is not { } project) { Status="프로젝트 등록이 바뀌어 전환할 수 없습니다."; return; }
         var relative=current.Location.RelativePath;
         var keepFile=SelectedEntries.Count==1 && !SelectedEntries[0].IsDirectory ? SelectedEntries[0].Name : null;
-        var destination=relative;
-        string? fallbackNote=null;
-        if (relative.Length>0 && await Task.Run(()=>pathPolicy.ResolveAsync(project,relative,PathIntent.Browse)) is { IsSuccess:false } failed)
-        {
-            var reason=failed.Error!.Code switch
-            {
-                ErrorCode.NotFound => "이 경로가 없습니다.",
-                ErrorCode.UnsupportedReparse => "경로 중간에 링크 폴더가 있어 열 수 없습니다.",
-                ErrorCode.Offline or ErrorCode.NetworkTimeout => "프로젝트 위치에 연결할 수 없습니다.",
-                ErrorCode.AccessDenied => "이 경로에 접근할 권한이 없습니다.",
-                _ => failed.Error.UserMessage
-            };
-            string? ancestor=null;
-            for (var parent=ParentRelative(relative); parent.Length>0; parent=ParentRelative(parent))
-                if ((await Task.Run(()=>pathPolicy.ResolveAsync(project,parent,PathIntent.Browse))).IsSuccess) { ancestor=parent; break; }
-            var choice=ConfirmSamePathFallback(new(project.DisplayName,relative,ancestor,reason));
-            if (choice==SamePathFallback.Cancel || (choice==SamePathFallback.Ancestor && ancestor is null))
-            { Status="같은 경로 전환을 취소했습니다."; return; }
-            destination=choice==SamePathFallback.Ancestor ? ancestor! : "";
-            fallbackNote=$"'{project.DisplayName}'에 '{relative}'이(가) 없어 {(destination.Length==0 ? "루트" : $"'{destination}'")}(으)로 이동했습니다.";
-        }
+        if (await OpenableAsync(project,relative) is not { } opened) { Status="같은 경로 전환을 취소했습니다."; return; }
+        var (destination,fallbackNote)=opened;
         ++userNavigation; ++treeSyncVersion;
         pendingTreeFile=keepFile is not null && destination==relative ? (projectId,System.IO.Path.Combine(relative,keepFile)) : null;
         await navigation.NavigateAsync(new(project,destination,ShowHidden));
         if (navigation.State.Error is null && snapshot?.Location==new Location(projectId,destination))
             Status=fallbackNote ?? $"'{project.DisplayName}'의 같은 경로로 전환했습니다.";
+    }
+
+    /// <summary>
+    /// Where a relative path of a project can be opened: the path itself, or when it cannot be opened (missing, behind a link,
+    /// unreachable, denied) its nearest openable parent folder or the project root, as the user chooses; null when cancelled.
+    /// The note says where the user ended up instead.
+    /// </summary>
+    private async Task<(string Destination,string? Note)?> OpenableAsync(ProjectRegistration project,string relative)
+    {
+        if (relative.Length==0 || await Task.Run(()=>pathPolicy.ResolveAsync(project,relative,PathIntent.Browse)) is not { IsSuccess:false } failed)
+            return (relative,null);
+        var reason=failed.Error!.Code switch
+        {
+            ErrorCode.NotFound => "이 경로가 없습니다.",
+            ErrorCode.UnsupportedReparse => "경로 중간에 링크 폴더가 있어 열 수 없습니다.",
+            ErrorCode.Offline or ErrorCode.NetworkTimeout => "프로젝트 위치에 연결할 수 없습니다.",
+            ErrorCode.AccessDenied => "이 경로에 접근할 권한이 없습니다.",
+            _ => failed.Error.UserMessage
+        };
+        string? ancestor=null;
+        for (var parent=ParentRelative(relative); parent.Length>0; parent=ParentRelative(parent))
+            if ((await Task.Run(()=>pathPolicy.ResolveAsync(project,parent,PathIntent.Browse))).IsSuccess) { ancestor=parent; break; }
+        var choice=ConfirmSamePathFallback(new(project.DisplayName,relative,ancestor,reason));
+        if (choice==SamePathFallback.Cancel || (choice==SamePathFallback.Ancestor && ancestor is null)) return null;
+        var destination=choice==SamePathFallback.Ancestor ? ancestor! : "";
+        return (destination,$"'{project.DisplayName}'에 '{relative}'이(가) 없어 {(destination.Length==0 ? "루트" : $"'{destination}'")}(으)로 이동했습니다.");
     }
 
     private static string ParentRelative(string relative)
@@ -655,15 +662,69 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     {
         var text=$"'{prompt.Project}'에서 '{prompt.RelativePath}'을(를) 열 수 없습니다.\n{prompt.Reason}\n\n";
         if (prompt.Ancestor is null)
-            return MessageBox.Show(text+"프로젝트 루트로 이동할까요?","같은 경로로 전환",MessageBoxButton.OKCancel,MessageBoxImage.Question)==MessageBoxResult.OK
+            return MessageBox.Show(text+"프로젝트 루트로 이동할까요?","폴더 열기",MessageBoxButton.OKCancel,MessageBoxImage.Question)==MessageBoxResult.OK
                 ? SamePathFallback.Root : SamePathFallback.Cancel;
-        return MessageBox.Show(text+$"예: 가장 가까운 상위 폴더 '{prompt.Ancestor}'(으)로 이동\n아니요: 프로젝트 루트로 이동\n취소: 전환하지 않음",
-                "같은 경로로 전환",MessageBoxButton.YesNoCancel,MessageBoxImage.Question) switch
+        return MessageBox.Show(text+$"예: 가장 가까운 상위 폴더 '{prompt.Ancestor}'(으)로 이동\n아니요: 프로젝트 루트로 이동\n취소: 열지 않음",
+                "폴더 열기",MessageBoxButton.YesNoCancel,MessageBoxImage.Question) switch
         {
             MessageBoxResult.Yes => SamePathFallback.Ancestor,
             MessageBoxResult.No => SamePathFallback.Root,
             _ => SamePathFallback.Cancel
         };
+    }
+
+    // ── Favorites (B2-05) ──────────────────────────────────────────────────────
+
+    /// <summary>Favorite folders of registered projects, grouped in tree order and kept in the order they were added.</summary>
+    internal IReadOnlyList<(ProjectRegistration Project,UiFavorite Favorite)> Favorites
+    {
+        get
+        {
+            var saved=uiState?.Favorites ?? [];
+            return RegisteredProjects.SelectMany(p=>saved.Where(f=>f.ProjectId==p.Id).Select(f=>(p,f))).ToArray();
+        }
+    }
+    internal bool IsFavorite(Guid projectId,string relative) =>
+        (uiState?.Favorites ?? []).Any(f=>f.ProjectId==projectId && string.Equals(f.RelativePath,relative,StringComparison.OrdinalIgnoreCase));
+    /// <summary>The folder the left list shows, as a favorite candidate.</summary>
+    internal Location? CurrentFolder => snapshot?.Location;
+
+    /// <summary>Adds a folder to the favorites, or removes it when it is one already.</summary>
+    internal void ToggleFavorite(Guid projectId,string relative)
+    {
+        if (uiState is null || RegisteredProject(projectId) is not { } project) return;
+        relative=relative.Trim('\\');
+        var name=relative.Length==0 ? project.DisplayName : $"{project.DisplayName}\\{relative}";
+        if (IsFavorite(projectId,relative))
+        {
+            uiState=uiState with { Favorites=uiState.Favorites.Where(f=>!(f.ProjectId==projectId && string.Equals(f.RelativePath,relative,StringComparison.OrdinalIgnoreCase))).ToArray() };
+            Status=$"즐겨찾기에서 '{name}'을(를) 뺐습니다.";
+        }
+        else
+        {
+            if (uiState.Favorites.Length>=UiFavorite.Limit) { Status=$"즐겨찾기는 {UiFavorite.Limit}개까지 둘 수 있습니다."; return; }
+            uiState=uiState with { Favorites=[..uiState.Favorites,new UiFavorite(projectId,relative)] };
+            Status=$"즐겨찾기에 '{name}'을(를) 추가했습니다.";
+        }
+        Changed(nameof(IsCurrentFavorite));
+        QueueSave();
+    }
+    internal bool IsCurrentFavorite => snapshot is { } current && IsFavorite(current.Location.ProjectId,current.Location.RelativePath);
+    internal void ToggleCurrentFavorite()
+    {
+        if (snapshot is not { } current) { Status="먼저 폴더를 여세요."; return; }
+        ToggleFavorite(current.Location.ProjectId,current.Location.RelativePath);
+    }
+
+    /// <summary>Opens a favorite in the current tab; a folder that cannot be opened offers its nearest parent or the root.</summary>
+    internal async Task OpenFavoriteAsync(UiFavorite favorite)
+    {
+        if (RegisteredProject(favorite.ProjectId) is not { } project) { Status="프로젝트 등록이 바뀌어 열 수 없습니다."; return; }
+        if (await OpenableAsync(project,favorite.RelativePath) is not { } opened) { Status="즐겨찾기 열기를 취소했습니다."; return; }
+        ++userNavigation; ++treeSyncVersion;
+        pendingTreeFile=null;
+        await navigation.NavigateAsync(new(project,opened.Destination,ShowHidden));
+        if (opened.Note is not null && navigation.State.Error is null) Status=opened.Note;
     }
 
     // ── Two panes (B2-06) ──────────────────────────────────────────────────────

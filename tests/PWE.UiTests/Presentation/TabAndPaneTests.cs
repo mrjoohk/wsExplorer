@@ -325,6 +325,66 @@ public sealed class TabAndPaneTests
     });
 
     [Fact]
+    public Task FavoritesAreKeptPerProjectAndOpenWithFallbacks() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await vm.RevealAsync(Alpha.Id, @"a\deep", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a\deep");
+        Assert.False(vm.IsCurrentFavorite);
+
+        vm.ToggleCurrentFavorite();                               // Ctrl+D
+        Assert.True(vm.IsCurrentFavorite);
+        Assert.Equal(@"즐겨찾기에 'alpha\a\deep'을(를) 추가했습니다.", vm.Status);
+        vm.ToggleFavorite(Beta.Id, "b");
+        vm.ToggleFavorite(Alpha.Id, "");
+        Assert.True(vm.IsFavorite(Alpha.Id, @"A\DEEP"));         // case does not matter
+        // Grouped in tree order, each group in the order added.
+        Assert.Equal([(Alpha.Id, @"a\deep"), (Alpha.Id, ""), (Beta.Id, "b")], vm.Favorites.Select(x => (x.Project.Id, x.Favorite.RelativePath)));
+
+        await vm.OpenFavoriteAsync(new(Beta.Id, "b"));            // opens in the current tab
+        await Until(() => vm.CurrentPath == @"C:\beta\b");
+        vm.BackCommand.Execute(null);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a\deep");
+
+        // A favorite that cannot be opened offers its nearest parent, the root, or cancel.
+        f.Missing.Add(@"C:\alpha\a\deep");
+        var answer = SamePathFallback.Ancestor;
+        var prompts = new List<SamePathPrompt>();
+        vm.ConfirmSamePathFallback = p => { prompts.Add(p); return answer; };
+        await vm.RevealAsync(Beta.Id, "", true);
+        await Until(() => vm.CurrentPath == @"C:\beta");
+        await vm.OpenFavoriteAsync(new(Alpha.Id, @"a\deep"));
+        await Until(() => vm.CurrentPath == @"C:\alpha\a");
+        Assert.Equal(new SamePathPrompt("alpha", @"a\deep", "a", "이 경로가 없습니다."), Assert.Single(prompts));
+        Assert.Equal(@"'alpha'에 'a\deep'이(가) 없어 'a'(으)로 이동했습니다.", vm.Status);
+        answer = SamePathFallback.Cancel;
+        await vm.OpenFavoriteAsync(new(Alpha.Id, @"a\deep"));
+        Assert.Equal(@"C:\alpha\a", vm.CurrentPath);
+        Assert.Equal("즐겨찾기 열기를 취소했습니다.", vm.Status);
+
+        // Saved with the UI state and restored; removing works the same way.
+        await vm.SaveStateAsync();
+        var saved = f.Ui.Saved!;
+        Assert.Equal([new UiFavorite(Alpha.Id, @"a\deep"), new UiFavorite(Beta.Id, "b"), new UiFavorite(Alpha.Id, "")], saved.Favorites);
+        Assert.Empty(new UiStateValidator(new WindowsPathRules()).Validate(saved));
+        var g = new Fakes(saved);
+        using var restored = g.Create();
+        await restored.InitializeAsync();
+        Assert.Equal(3, restored.Favorites.Count);
+        restored.ToggleFavorite(Beta.Id, "B");
+        Assert.Equal("즐겨찾기에서 'beta\\B'을(를) 뺐습니다.", restored.Status);
+        Assert.Equal(2, restored.Favorites.Count);
+
+        f.Unregister(Beta);                                       // a project's favorites go with it
+        await Until(() => vm.Projects.Count == 1);
+        Assert.All(vm.Favorites, x => Assert.Equal(Alpha.Id, x.Project.Id));
+        await vm.SaveStateAsync();
+        Assert.DoesNotContain(f.Ui.Saved!.Favorites, x => x.ProjectId == Beta.Id);
+    });
+
+    [Fact]
     public Task DroppedFilesGoThroughTheQueueAndProjectsReorder() => Sta(async () =>
     {
         var f = new Fakes();
