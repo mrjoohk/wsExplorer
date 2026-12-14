@@ -405,13 +405,19 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         Breadcrumbs.Add(new(project.DisplayName,new RelayCommand(async _ => { ++userNavigation; await navigation.NavigateAsync(new(project,"",ShowHidden)); })));
         var relative=""; foreach (var segment in current.Location.RelativePath.Split('\\',StringSplitOptions.RemoveEmptyEntries)) { relative=relative.Length==0 ? segment : relative+"\\"+segment; var target=relative; Breadcrumbs.Add(new(segment,new RelayCommand(async _ => { ++userNavigation; await navigation.NavigateAsync(new(project,target,ShowHidden)); }))); }
     }
+    private (string Text,Location At)? heldStatus;
+    /// <summary>Shows a result that the next refresh of the same folder must not replace with "준비".</summary>
+    private void HoldStatus(string text) { Status=text; heldStatus=snapshot is { } current ? (text,current.Location) : null; }
     private void NavigationChanged(NavigationState state) => dispatcher.BeginInvoke(async () =>
     {
         if (disposed || !ReferenceEquals(navigation.State, state)) return;
         UpdateFolderSizePause();
         NotifyListingState();
         Changed(nameof(CanWriteCurrentFolder)); CommandManager.InvalidateRequerySuggested();
-        Status = state.Error?.UserMessage ?? (state.IsLoading ? "불러오는 중…" : "준비");
+        // A result shown for this folder (a file operation, a switch) survives the refresh it causes; going elsewhere clears it.
+        var target=state.PendingLocation ?? state.Snapshot?.Location;
+        if (state.Error is null && heldStatus is { } held && target==held.At) Status=held.Text;
+        else { heldStatus=null; Status = state.Error?.UserMessage ?? (state.IsLoading ? "불러오는 중…" : "준비"); }
         if (state.Snapshot is null || ReferenceEquals(snapshot, state.Snapshot) || registry.Current?.Projects.Any(p=>p.Id==state.Snapshot.Location.ProjectId)!=true) return;
         var old=snapshot; snapshot=state.Snapshot;
         bool locationChanged=old?.Location!=snapshot.Location || !string.Equals(old?.AbsolutePath,snapshot.AbsolutePath,StringComparison.OrdinalIgnoreCase);
@@ -644,7 +650,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         pendingTreeFile=keepFile is not null && destination==relative ? (projectId,System.IO.Path.Combine(relative,keepFile)) : null;
         await navigation.NavigateAsync(new(project,destination,ShowHidden));
         if (navigation.State.Error is null && snapshot?.Location==new Location(projectId,destination))
-            Status=fallbackNote ?? $"'{project.DisplayName}'의 같은 경로로 전환했습니다.";
+            HoldStatus(fallbackNote ?? $"'{project.DisplayName}'의 같은 경로로 전환했습니다.");
     }
 
     /// <summary>
@@ -745,7 +751,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         ++userNavigation; ++treeSyncVersion;
         pendingTreeFile=null;
         await navigation.NavigateAsync(new(project,opened.Destination,ShowHidden));
-        if (opened.Note is not null && navigation.State.Error is null) Status=opened.Note;
+        if (opened.Note is not null && navigation.State.Error is null) HoldStatus(opened.Note);
     }
 
     // ── Two panes (B2-06) ──────────────────────────────────────────────────────
@@ -1023,6 +1029,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             }, x.ActualDestination ?? "",x.Error?.UserMessage ?? "")).ToArray();
             Status=result.Error?.UserMessage ?? $"파일 작업: {OperationRows.Count(x=>x.Status=="완료")}개 완료, {OperationRows.Count(x=>x.Status!="완료")}개 확인";
             if(result.ReconciliationRequired) Status+=" · 실제 파일과 작업 기록을 확인해 주세요.";
+            HoldStatus(Status);
             await navigation.RefreshAsync();
             selectedNode?.RefreshFolderSize();
             return result;

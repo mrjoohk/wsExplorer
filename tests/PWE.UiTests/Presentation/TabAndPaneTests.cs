@@ -325,6 +325,23 @@ public sealed class TabAndPaneTests
     });
 
     [Fact]
+    public Task OperationResultStaysInTheStatusBarUntilLeavingTheFolder() => Sta(async () =>
+    {
+        var f = new Fakes();
+        using var vm = f.Create();
+        await vm.InitializeAsync();
+        await vm.RevealAsync(Alpha.Id, "a", true);
+        await Until(() => vm.CurrentPath == @"C:\alpha\a" && vm.Entries.Count == 2);
+        await vm.DropAsync([new(@"C:\beta\b\z.txt", false, Beta.Id)], @"C:\alpha\a", move: false, fromOutside: false);
+        // The operation refreshes this folder; the refresh used to replace the result with "준비".
+        await Task.Delay(200);
+        await Until(() => !vm.IsListingLoading);
+        Assert.Equal("파일 작업: 1개 완료, 0개 확인", vm.Status);
+        await vm.RevealAsync(Beta.Id, "", true);                  // another folder: back to the plain state
+        await Until(() => vm.CurrentPath == @"C:\beta" && vm.Status == "준비");
+    });
+
+    [Fact]
     public Task IconViewAndSortOptionsAreSavedAndSwitchTheList() => Sta(async () =>
     {
         var f = new Fakes();

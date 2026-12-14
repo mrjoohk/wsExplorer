@@ -4,7 +4,7 @@
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
-    <Version>0.1.0-preview.15</Version>
+    <Version>0.1.0-preview.16</Version>
     <RestorePackagesPath>$(MSBuildThisFileDirectory).tools/nuget/packages</RestorePackagesPath>
   </PropertyGroup>
 </Project>
