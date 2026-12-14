@@ -156,6 +156,33 @@ public sealed class TreeFolderNodeViewModel : ObservableObject, IDisposable
     public string Color => Project.Color;
     private string availability = "";
     public string Availability { get => availability; private set { availability=value; Changed(); } }
+    // Git state of a project row (Phase 3): "⎇ main · 변경 3 ↑1"; empty when off, unknown or not a repository.
+    private string gitText = "", gitToolTip = "";
+    public string GitText { get => gitText; private set { gitText=value; Changed(); } }
+    public string GitToolTip { get => gitToolTip; private set { gitToolTip=value; Changed(); } }
+    /// <summary>Shows a project's Git state; a problem (Git missing, too slow, untrusted) shows only in the tooltip.</summary>
+    internal void SetGit(GitStatus? status, string? problem, DateTimeOffset checkedAt)
+    {
+        if (status is null)
+        {
+            GitText=problem is null ? "" : "⎇ ?";
+            GitToolTip=problem ?? "";
+            return;
+        }
+        var head=status.Branch ?? (status.Commit is { Length: >= 7 } commit ? $"분리된 HEAD {commit[..7]}" : "커밋 없음");
+        var text=$"⎇ {head}";
+        int changes=status.Changed+status.Untracked;
+        if (changes>0) text+=$" · 변경 {changes}";
+        if (status.Ahead is > 0) text+=$" ↑{status.Ahead}";
+        if (status.Behind is > 0) text+=$" ↓{status.Behind}";
+        GitText=text;
+        var lines=new List<string> { status.Branch is null ? head : $"브랜치: {status.Branch}" };
+        lines.Add(status.Ahead is null ? "추적하는 원격 브랜치 없음" : $"원격 대비 앞섬 {status.Ahead} · 뒤처짐 {status.Behind}");
+        lines.Add(status.IsClean ? "변경 없음" : $"스테이징 {status.Staged} · 수정 {status.Modified} · 추적 안 함 {status.Untracked}"+(status.Conflicts>0 ? $" · 충돌 {status.Conflicts}" : ""));
+        lines.Add($"확인: {checkedAt.ToLocalTime():HH:mm:ss}");
+        GitToolTip=string.Join(Environment.NewLine,lines);
+    }
+    internal void ClearGit() { GitText=""; GitToolTip=""; }
     public bool IsSelected { get => selected; set { selected=value; Changed(); } }
     public ObservableCollection<TreeFolderNodeViewModel> Children { get; } = [];
     public bool IsExpanded

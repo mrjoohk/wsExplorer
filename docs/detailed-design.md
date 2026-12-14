@@ -359,6 +359,11 @@ IFileOperation의 Undo/Recycle 관련 플래그는 요청 의미이며 모든 �
   - 저장: `UiLayout.FoldersFirst`·`NaturalSort`·`ViewMode`("details"|"icons"). 기존 문서는 기본값으로 읽는다.
   - 아이콘 보기: 같은 `Files` ListView의 `View`를 null로, `ItemsPanel`을 `VirtualizingTilePanel`(고정 104×92 DIP 타일, `IScrollInfo` 세로 스크롤, 보이는 줄만 컨테이너 생성·정리, `BringIndexIntoView`)로 바꾼다. 선택·우클릭 메뉴·끌어 놓기·즐겨찾기는 같은 목록이라 그대로 동작한다. 방향키는 화면 쪽에서 칸·줄 단위로 옮긴다. 10,000개 항목에서 한 화면 분량만 만드는지 시험한다.
   - 화면: 도구줄 **보기** 메뉴(자세히/아이콘, 정렬 기준·방향, 폴더 먼저, 숫자 순서). 오른쪽 패널은 자세히 보기만 둔다.
+- 도구 연동(Phase 3 일부, 구현됨 2026-12-14, ADR-019):
+  - 터미널: `ExplorerAppLauncher`의 `OpenTerminal`. 감지 순서 `%LOCALAPPDATA%\Microsoft\WindowsApps\wt.exe` → `pwsh.exe`(App Paths 또는 `Program Files\PowerShell\7`) → `System32\WindowsPowerShell\v1.0\powershell.exe`. Windows Terminal은 `-d <폴더>` 인수 하나로, PowerShell은 인수 없이 작업 폴더만 정해 새 콘솔로 띄운다. 기존 경로 검사(완전 경로, `"`·`*`·`?` 거부, 링크 거부)를 그대로 쓰고 파일은 부모 폴더로 바꾼다.
+  - Git 상태: `IGitStatusReader`(Core 포트) ← `GitStatusReader`(Windows). `git --no-optional-locks -c core.fsmonitor=false -c core.quotepath=false -C <폴더> status --porcelain=v2 --branch --ignore-submodules=all --untracked-files=normal`, 환경 `GIT_OPTIONAL_LOCKS=0`·`GIT_TERMINAL_PROMPT=0`·`LC_ALL=C`, 표준 입력 닫음, 5초 뒤 프로세스 트리 종료. 결과는 Core `GitStatusParser`가 `GitStatus`(브랜치·커밋·앞섬/뒤처짐·스테이징/수정/추적 안 함/충돌)로 읽는다. 저장소 아님은 성공+null, 소유자 불일치(dubious ownership)는 AccessDenied로 알린다.
+  - git.exe는 PATH의 완전 경로 항목(UNC 제외)과 `Program Files\Git\cmd`에서만 찾고, 작업 폴더를 git 폴더로 둔다. 프로젝트 폴더의 git.exe를 실행하지 않는다.
+  - 화면 모델: `MainViewModel.RefreshGitAsync(projects, force)`가 동시에 둘까지 읽고 결과를 캐시해 트리를 다시 만들 때도 다시 붙인다. 시작·등록 변경(새 프로젝트)·파일 작업 뒤(대상, 복사가 아니면 원본 프로젝트도)·창 활성화(15초 간격)·메뉴의 새로 고침에서 읽는다. `UiLayout.ShowGitStatus`로 끈다.
 - 드래그 앤 드롭(B2-04, 구현됨 2026-12-08, ADR-018): 별도 작업 엔진 없이 놓기를 `MainViewModel.DropAsync` → 기존 `ExecuteAsync`(단일 큐·`PathPolicy`·작업 기록)로 보낸다. WPF 쪽은 `Views/FileDragDrop.cs`(`DragData`, 목록용 `FileListDragDrop`, 트리용 `ProjectTreeDragDrop`).
   - 끌어 내기: 파일 목록(양쪽 패널)의 선택 항목을 CF_HDROP + `Preferred DropEffect`=COPY + 앱 세션 표식(`PWE.FileDrag.v1`)으로 내보내고 허용 효과는 **Copy만** 준다. 다른 프로그램은 복사만 할 수 있고 원본을 옮기거나 지우지 않는다. 링크 폴더가 섞이면 끌기를 시작하지 않는다. 여러 항목 중 선택된 행을 누르면 놓을 때까지 선택을 유지한다(끌지 않고 떼면 그 행만 선택).
   - 놓기 대상: 목록 빈 곳·파일 행 → 그 목록의 현재 폴더(`CurrentPathIfWritable`, 읽는 중이면 거부), 목록 폴더 행·트리 프로젝트/폴더 행 → 그 폴더. 대상 행을 강조하고 상태 줄에 안내한다. `DropProblem`: 모두 이미 그 폴더에 있으면 아무것도 안 함, 일부만이면 안내, 폴더를 자기 안으로는 거부.

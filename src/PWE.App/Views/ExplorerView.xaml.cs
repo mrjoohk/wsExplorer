@@ -68,6 +68,17 @@ public partial class ExplorerView : UserControl
         }
         return null;
     }
+    /// <summary>Opens Windows Terminal (or PowerShell) in the folder the left list shows.</summary>
+    private async void OnOpenTerminalHere(object sender, RoutedEventArgs e)
+    {
+        if (Model is not { } vm) return;
+        if (vm.CurrentPath.Length==0) { vm.ReportStatus("먼저 폴더를 여세요."); return; }
+        var apps=await ExplorerAppContextMenu.Apps;
+        if (!apps.HasTerminal) { vm.ReportStatus("터미널(Windows Terminal 또는 PowerShell)을 찾을 수 없습니다."); return; }
+        var path=vm.CurrentPath;
+        var result=await Task.Run(()=>apps.Execute(ExplorerAppCommand.OpenTerminal,[path]));
+        if (!result.IsSuccess) MessageBox.Show(result.Error!.UserMessage,"외부 앱 실행",MessageBoxButton.OK,MessageBoxImage.Warning);
+    }
     /// <summary>The view menu: details or icons, sort column and direction, folders first, numbers by value.</summary>
     private void OnViewMenuOpened(object sender, RoutedEventArgs e)
     {
@@ -83,6 +94,8 @@ public partial class ExplorerView : UserControl
         ViewMenu.Items.Add(new Separator());
         Item("폴더를 먼저 표시",vm.FoldersFirst,()=>vm.FoldersFirst=!vm.FoldersFirst);
         Item("숫자는 값 순서로 (2 → 10)",vm.NaturalSort,()=>vm.NaturalSort=!vm.NaturalSort);
+        ViewMenu.Items.Add(new Separator());
+        Item("프로젝트 Git 상태 표시",vm.ShowGitStatus,()=>vm.ShowGitStatus=!vm.ShowGitStatus);
 
         void Item(string header,bool isChecked,Action action) =>
             ViewMenu.Items.Add(new MenuItem { Header=header, IsCheckable=true, IsChecked=isChecked, StaysOpenOnClick=false, Command=new RelayCommand(_ => action()) });
@@ -296,6 +309,7 @@ public partial class ExplorerView : UserControl
                 Add("색상 변경",MainViewModel.Cmd(()=>vm.ColorAsync(id)));
                 if (vm.SamePathTargets.Any(p=>p.Id==id) && vm.SamePathRelative is { Length:>0 } relative)
                     menu.Items.Insert(0,new MenuItem { Header=$"같은 경로로 열기 ({relative})", Command=MainViewModel.Cmd(()=>vm.SwitchToSamePathAsync(id)) });
+                if (vm.HasGit && vm.ShowGitStatus) Add("Git 상태 새로 고침",MainViewModel.Cmd(()=>vm.RefreshGitAsync([id],force:true)));
                 Add("위로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,-1)),vm.CanMoveProject(id,-1));
                 Add("아래로 이동",MainViewModel.Cmd(()=>vm.MoveProjectAsync(id,1)),vm.CanMoveProject(id,1));
                 Add("경로 재연결…",MainViewModel.Cmd(()=>vm.ReconnectAsync(id)));

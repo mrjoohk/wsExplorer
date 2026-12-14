@@ -45,6 +45,8 @@ public sealed record UiLayout
     public bool FoldersFirst { get; init; } = true;
     /// <summary>Numbers in names compare by value, "file2" before "file10" (B2-05).</summary>
     public bool NaturalSort { get; init; } = true;
+    /// <summary>Branch and change count beside each project in the tree (Phase 3 tool integration).</summary>
+    public bool ShowGitStatus { get; init; } = true;
     [JsonExtensionData] public Dictionary<string, JsonElement>? Extensions { get; init; }
 }
 public sealed record UiStateDocument

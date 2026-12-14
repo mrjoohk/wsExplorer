@@ -86,6 +86,59 @@ public sealed class MainViewModel : ObservableObject, IDisposable
     public double LeftPanelWidth { get => uiState?.Layout.LeftPanelWidthDip ?? 300; set => SetLayout(l => l with { LeftPanelWidthDip=Math.Clamp(value,180,600) }); }
     public bool IsMaximized { get => uiState?.Layout.IsMaximized ?? false; set => SetLayout(l => l with { IsMaximized=value }); }
     public bool ShowHidden { get => uiState?.Layout.ShowHidden ?? false; set { if (uiState is null || uiState.Layout.ShowHidden==value) return; SetLayout(l => l with { ShowHidden=value }); if (registry.Current is { } doc) RebuildProjects(doc); if (snapshot is { } current && registry.Current?.Projects.FirstOrDefault(p=>p.Id==current.Location.ProjectId) is { } project) _=navigation.NavigateAsync(new(project,current.Location.RelativePath,value,NavigationKind.Refresh)); if (secondPane is { } pane) _=pane.RefreshAsync(); } }
+    // ── Git status of projects (Phase 3 tool integration) ──────────────────────
+    private readonly IGitStatusReader? git;
+    private readonly Dictionary<Guid,(GitStatus? Status,string? Problem,DateTimeOffset At)> gitStates=[];
+    private readonly Dictionary<Guid,DateTimeOffset> gitRequested=[];
+    private readonly SemaphoreSlim gitGate=new(2,2);
+    internal static readonly TimeSpan GitRecheckAfter=TimeSpan.FromSeconds(15);
+    /// <summary>Branch and change count beside each project in the tree.</summary>
+    public bool ShowGitStatus
+    {
+        get => uiState?.Layout.ShowGitStatus ?? true;
+        set
+        {
+            if (uiState is null || ShowGitStatus==value) return;
+            SetLayout(l=>l with { ShowGitStatus=value });
+            if (value) _=RefreshGitAsync(force:true);
+            else foreach (var root in Projects) root.ClearGit();
+        }
+    }
+    internal bool HasGit => git is not null;
+    /// <summary>
+    /// Reads the Git state of projects (all, or the given ones) at most two at a time. Without force, a project read in the
+    /// last 15 seconds is skipped, so switching back to the window often does not start a run each time.
+    /// </summary>
+    internal async Task RefreshGitAsync(IEnumerable<Guid>? only=null,bool force=false)
+    {
+        if (git is null || !ShowGitStatus || disposed) return;
+        var wanted=only?.ToHashSet();
+        var now=DateTimeOffset.UtcNow;
+        var projects=RegisteredProjects.Where(p=>(wanted is null || wanted.Contains(p.Id)) &&
+            (force || !gitRequested.TryGetValue(p.Id,out var last) || now-last>=GitRecheckAfter)).ToArray();
+        foreach (var project in projects) gitRequested[project.Id]=now;
+        await Task.WhenAll(projects.Select(async project =>
+        {
+            await gitGate.WaitAsync();
+            Result<GitStatus?> result;
+            try { result=await git.ReadAsync(project.Path); }
+            catch (Exception e) { result=Result<GitStatus?>.Failure(new(ErrorCode.Unknown,$"Git 상태를 읽지 못했습니다: {e.Message}")); }
+            finally { gitGate.Release(); }
+            if (disposed) return;
+            var state=(Status:result.IsSuccess ? result.Value : null,Problem:result.IsSuccess ? null : result.Error!.UserMessage,At:DateTimeOffset.UtcNow);
+            gitStates[project.Id]=state;
+            if (!ShowGitStatus) return;
+            foreach (var root in Projects.Where(r=>r.Project.Id==project.Id)) root.SetGit(state.Status,state.Problem,state.At);
+        }));
+    }
+    /// <summary>The window came to the front: the user may have committed or pulled elsewhere.</summary>
+    public void WindowActivated() => _=RefreshGitAsync();
+    private IEnumerable<Guid> ProjectsContaining(IEnumerable<string> paths)
+    {
+        var list=paths.ToArray();
+        return RegisteredProjects.Where(p=>list.Any(path=>IsSameOrInside(path,p.Path))).Select(p=>p.Id).ToArray();
+    }
+
     // ── Sort options and view mode (B2-05) ─────────────────────────────────────
     /// <summary>Folders before files in both file lists.</summary>
     public bool FoldersFirst { get => uiState?.Layout.FoldersFirst ?? true; set { if (uiState is null || FoldersFirst==value) return; SetLayout(l=>l with { FoldersFirst=value }); ListingOrderChanged(); } }
@@ -161,14 +214,15 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         else foreach (var path in changed) folderSizes?.Invalidate(path);
     }
-    private void SetLayout(Func<UiLayout,UiLayout> update) { if (uiState is null) return; uiState=uiState with { Layout=update(uiState.Layout) }; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending)); Changed(nameof(FoldersFirst)); Changed(nameof(NaturalSort)); Changed(nameof(IsIconView)); QueueSave(); }
+    private void SetLayout(Func<UiLayout,UiLayout> update) { if (uiState is null) return; uiState=uiState with { Layout=update(uiState.Layout) }; Changed(nameof(WindowWidth)); Changed(nameof(WindowHeight)); Changed(nameof(LeftPanelWidth)); Changed(nameof(IsMaximized)); Changed(nameof(ShowHidden)); Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending)); Changed(nameof(FoldersFirst)); Changed(nameof(NaturalSort)); Changed(nameof(IsIconView)); Changed(nameof(ShowGitStatus)); QueueSave(); }
 
     /// <param name="navigation">The first tab's controller.</param>
     /// <param name="newNavigation">Creates a controller for each further tab; null allows only the first tab.</param>
-    public MainViewModel(IProjectRegistry registry, INavigationController navigation, IDirectoryReader reader, IPathPolicy pathPolicy, IChangeMonitor monitor, IFileOperationService operations, IShellLauncher launcher, IClipboardBridge clipboard, IStateStore<WorkspaceDocument> workspaceStore, IStateStore<UiStateDocument> uiStore, UiStateSanitizer sanitizer, IFolderSizeService? folderSizes = null, Func<INavigationController>? newNavigation = null)
+    public MainViewModel(IProjectRegistry registry, INavigationController navigation, IDirectoryReader reader, IPathPolicy pathPolicy, IChangeMonitor monitor, IFileOperationService operations, IShellLauncher launcher, IClipboardBridge clipboard, IStateStore<WorkspaceDocument> workspaceStore, IStateStore<UiStateDocument> uiStore, UiStateSanitizer sanitizer, IFolderSizeService? folderSizes = null, Func<INavigationController>? newNavigation = null, IGitStatusReader? git = null)
     {
         this.registry=registry; this.navigation=navigation; this.reader=reader; this.pathPolicy=pathPolicy; this.monitor=monitor; this.operations=operations; this.launcher=launcher; this.clipboard=clipboard; this.workspaceStore=workspaceStore; this.uiStore=uiStore; this.sanitizer=sanitizer; this.folderSizes=folderSizes;
         this.newNavigation=newNavigation;
+        this.git=git;
         if (folderSizes is IProjectFolderSizeService projectSizes) projectSizes.StatusChanged+=FolderSizeStatusChanged;
         filterTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) }; filterTimer.Tick += (_, _) => { filterTimer.Stop(); _ = ProjectAsync(); };
         saveTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(750) }; saveTimer.Tick += async (_, _) => { saveTimer.Stop(); await SaveStateAsync(); };
@@ -209,7 +263,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         }
         else { Show(loaded.Error); uiState = new() { WorkspaceId = workspace.Value!.Workspace.Id }; }
         Changed(nameof(IsFolderSizeEnabled)); Changed(nameof(TreeSizeDescending));
-        RebuildProjects(workspace.Value!);
+        RebuildProjects(workspace.Value!);   // also starts reading each project's Git state
         if (uiState?.DualPane==true) await OpenSecondPaneAsync(null);
         if (await RestoreTabsAsync()) return;
         var project = workspace.Value!.Projects.FirstOrDefault(p => p.Id == uiState?.SelectedProjectId) ?? workspace.Value.Projects.OrderBy(p => p.Order).FirstOrDefault();
@@ -267,6 +321,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         // Preserve the live tree and its loaded children when registration only adds, removes or reorders roots.
         if (uiState is not null) uiState=sanitizer.Sanitize(document,uiState);
         ConfigureFolderSizes(ordered);
+        _=RefreshGitAsync();
         var retained=ordered.Select(project=>project.Id).ToHashSet();
         restoring=true;
         try
@@ -294,9 +349,13 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         PruneTabs();
         QueueSave();
     });
-    private TreeFolderNodeViewModel CreateProjectRoot(ProjectRegistration project) =>
-        new(project,"",project.DisplayName,reader,pathPolicy,false,() => ShowHidden,OnExpanded,treeBudget,
+    private TreeFolderNodeViewModel CreateProjectRoot(ProjectRegistration project)
+    {
+        var root=new TreeFolderNodeViewModel(project,"",project.DisplayName,reader,pathPolicy,false,() => ShowHidden,OnExpanded,treeBudget,
             folderSizes,() => IsFolderSizeEnabled,false,TreeSizeDescending,naturalNames:() => NaturalSort);
+        if (ShowGitStatus && gitStates.TryGetValue(project.Id,out var known)) root.SetGit(known.Status,known.Problem,known.At);
+        return root;
+    }
     private void ConfigureFolderSizes(ProjectRegistration[] ordered)
     {
         UpdateFolderSizePause();
@@ -328,6 +387,7 @@ public sealed class MainViewModel : ObservableObject, IDisposable
         foreach (var p in Projects) p.Dispose(); Projects.Clear(); selectedNode=null;
         var ordered=document.Projects.OrderBy(project=>project.Order).ToArray();
         ConfigureFolderSizes(ordered);
+        _=RefreshGitAsync();
         foreach (var project in ordered) Projects.Add(CreateProjectRoot(project));
         if (document.Projects.Length==0 || (selectedId is not null && !document.Projects.Any(p=>p.Id==selectedId)))
         {
@@ -1022,6 +1082,10 @@ public sealed class MainViewModel : ObservableObject, IDisposable
             InvalidateFolderSizes(result.Items.SelectMany(item=>item.ActualDestination is { } target ? new[] {item.SourcePath,target} : new[] {item.SourcePath})
                 .Concat(request.DestinationDirectory is { } destination ? new[] {destination} : []));
             OperationCompleted?.Invoke(result);
+            // Projects whose files changed: the destination, and the source too unless it was only copied.
+            bool sourceChanged=request.Kind is not FileOperationKind.Copy;
+            _=RefreshGitAsync(ProjectsContaining(result.Items.SelectMany(item=>(sourceChanged ? new[] {item.SourcePath} : []).Concat(item.ActualDestination is { } target ? new[] {target} : []))
+                .Concat(request.DestinationDirectory is { } d ? new[] {d} : [])),force:true);
             OperationRows=result.Items.Select(x=>new OperationRow(x.SourcePath, x.Status switch
             {
                 OperationItemStatus.Succeeded=>"완료", OperationItemStatus.Skipped=>"건너뜀", OperationItemStatus.Cancelled=>"취소",

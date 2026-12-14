@@ -10,6 +10,8 @@ namespace PWE.App.Views;
 public sealed class ExplorerAppContextMenu : ContextMenu
 {
     private static readonly Lazy<Task<ExplorerAppLauncher>> InstalledApps = new(() => Task.Run(ExplorerAppLauncher.Detect));
+    /// <summary>The installed apps (Code, Bandizip, terminal), detected once in the background.</summary>
+    internal static Task<ExplorerAppLauncher> Apps => InstalledApps.Value;
     private readonly List<Control> externalItems = [];
     private int opening;
     internal bool IncludeExternalCommands { get; set; } = true;
@@ -34,9 +36,11 @@ public sealed class ExplorerAppContextMenu : ContextMenu
         ClearExternal();
 
         bool showCode = apps.HasCode && paths.Length == 1;
-        if (!showCode && !apps.HasBandizip) return;
+        bool showTerminal = apps.HasTerminal && paths.Length == 1;
+        if (!showCode && !showTerminal && !apps.HasBandizip) return;
         AddExternal(new Separator());
         if (showCode) AddExternal(Action("Code(으)로 열기", ExplorerAppCommand.OpenInCode));
+        if (showTerminal) AddExternal(Action(apps.Terminal == TerminalKind.WindowsTerminal ? "터미널에서 열기" : "PowerShell에서 열기", ExplorerAppCommand.OpenTerminal));
         if (apps.HasBandizip)
         {
             var archive = new MenuItem { Header = "반디집" };

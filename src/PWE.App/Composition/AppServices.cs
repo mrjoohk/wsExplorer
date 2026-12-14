@@ -63,7 +63,7 @@ public sealed class AppServices : IDisposable
         var operations = new FileOperationService(paths, Journal, executor, Registry);
         ViewModel = new(Registry, Navigation, reader, paths, Monitor, operations,
             new ShellLauncher(ShellRuntime), new ClipboardBridge(), workspace, ui, new UiStateSanitizer(rules), FolderSizes,
-            () => new NavigationController(reader, paths));
+            () => new NavigationController(reader, paths), new PWE.Windows.Tools.GitStatusReader());
         ViewModel.OperationCompleted += result=>Diagnostics.Write("operation.completed",result.Error,result.OperationId);
         Registry.Changed += _=>Diagnostics.Write("workspace.changed");
     }

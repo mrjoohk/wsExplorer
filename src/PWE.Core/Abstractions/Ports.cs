@@ -28,6 +28,11 @@ public interface IProjectPathProbe { Task<PathProbeResult> ProbeAsync(string pat
 /// cloud placeholder), no folder holds two names that differ only by case, every folder could be read and the subtree stays
 /// within the entry limit.
 /// </summary>
+/// <summary>
+/// Reads a folder's Git working-tree state without changing the repository. Success with null: the folder is not in a
+/// repository. Failure: Git is missing, the folder is on a network drive, the repository is not trusted, or it took too long.
+/// </summary>
+public interface IGitStatusReader { Task<Result<GitStatus?>> ReadAsync(string folder, CancellationToken cancellationToken = default); }
 public interface IDirectoryTreeInspector { Task<Result<DirectoryTreeSummary>> InspectAsync(string directory, CancellationToken cancellationToken = default); }
 public interface IPathPolicy
 {

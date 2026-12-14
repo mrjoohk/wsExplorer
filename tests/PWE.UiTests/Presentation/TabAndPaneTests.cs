@@ -324,6 +324,61 @@ public sealed class TabAndPaneTests
         Assert.Contains("등록이 해제", vm.SecondPane!.Status);
     });
 
+    private sealed class FakeGit : IGitStatusReader
+    {
+        public ConcurrentQueue<string> Reads { get; } = new();
+        public Dictionary<string, Result<GitStatus?>> Answers { get; } = new(StringComparer.OrdinalIgnoreCase);
+        public Task<Result<GitStatus?>> ReadAsync(string folder, CancellationToken cancellationToken = default)
+        {
+            Reads.Enqueue(folder);
+            return Task.FromResult(Answers.TryGetValue(folder, out var answer) ? answer : Result<GitStatus?>.Success(null));
+        }
+    }
+
+    [Fact]
+    public Task ProjectRowsShowGitStateAndRefreshAfterChanges() => Sta(async () =>
+    {
+        var f = new Fakes();
+        var git = new FakeGit();
+        git.Answers[@"C:\alpha"] = Result<GitStatus?>.Success(new GitStatus("main", "abc1234def", 2, 0, 1, 1, 1, 0) { Changed = 2 });
+        git.Answers[@"C:\beta"] = Result<GitStatus?>.Failure(new(ErrorCode.NetworkTimeout, "Git 상태 확인이 5초 안에 끝나지 않았습니다."));
+        using var vm = f.Create(git);
+        await vm.InitializeAsync();
+        await Until(() => vm.Projects.Count == 2 && vm.Projects[0].GitText.Length > 0 && vm.Projects[1].GitText.Length > 0);
+        Assert.Equal("⎇ main · 변경 3 ↑2", vm.Projects[0].GitText);                 // 2 changed + 1 untracked
+        Assert.Contains("스테이징 1 · 수정 1 · 추적 안 함 1", vm.Projects[0].GitToolTip);
+        Assert.Equal("⎇ ?", vm.Projects[1].GitText);                                  // a problem shows only in the tooltip
+        Assert.Contains("5초", vm.Projects[1].GitToolTip);
+        Assert.Equal(2, git.Reads.Count);                                              // once per project at start
+
+        await vm.RefreshGitAsync();                                                    // within 15 s: not read again
+        Assert.Equal(2, git.Reads.Count);
+        vm.WindowActivated();
+        Assert.Equal(2, git.Reads.Count);
+
+        // A file operation in a project re-reads only that project.
+        await vm.DropAsync([new(@"C:\beta\b\z.txt", false, Beta.Id)], @"C:\alpha", move: false, fromOutside: false);
+        await Until(() => git.Reads.Count == 3);
+        Assert.Equal(@"C:\alpha", git.Reads.Last());
+        git.Answers[@"C:\alpha"] = Result<GitStatus?>.Success(new GitStatus(null, "abc1234def", null, null, 0, 0, 0, 0));
+        await vm.RefreshGitAsync([Alpha.Id], force: true);
+        Assert.Equal("⎇ 분리된 HEAD abc1234", vm.Projects[0].GitText);
+
+        vm.ShowGitStatus = false;                                                      // off: cleared and not read
+        Assert.All(vm.Projects, p => Assert.Equal("", p.GitText));
+        await vm.RefreshGitAsync(force: true);
+        Assert.Equal(4, git.Reads.Count);
+        vm.ShowGitStatus = true;                                                       // on again: read now
+        await Until(() => git.Reads.Count == 6 && vm.Projects[0].GitText.Length > 0);
+        await vm.SaveStateAsync();
+        Assert.True(f.Ui.Saved!.Layout.ShowGitStatus);
+
+        using var plain = new Fakes().Create();                                        // no reader: nothing shown, no menu item
+        await plain.InitializeAsync();
+        Assert.False(plain.HasGit);
+        Assert.All(plain.Projects, p => Assert.Equal("", p.GitText));
+    });
+
     [Fact]
     public Task OperationResultStaysInTheStatusBarUntilLeavingTheFolder() => Sta(async () =>
     {
@@ -641,8 +696,8 @@ public sealed class TabAndPaneTests
         public UiStore Ui { get; }
         public int Reads(string path) => reads.TryGetValue(path, out var n) ? n : 0;
 
-        public MainViewModel Create() => new(this, new NavigationController(this, this), this, this, this, this, this, this,
-            new WorkspaceStore(Current!), Ui, new UiStateSanitizer(new WindowsPathRules()), null, () => new NavigationController(this, this));
+        public MainViewModel Create(IGitStatusReader? git = null) => new(this, new NavigationController(this, this), this, this, this, this, this, this,
+            new WorkspaceStore(Current!), Ui, new UiStateSanitizer(new WindowsPathRules()), null, () => new NavigationController(this, this), git);
 
         public void Unregister(ProjectRegistration project) { Current = Current! with { Projects = Current.Projects.Where(p => p.Id != project.Id).ToArray() }; Changed?.Invoke(Current); }
         public void Rename(ProjectRegistration project) { Current = Current! with { Projects = Current.Projects.Select(p => p.Id == project.Id ? project : p).ToArray() }; Changed?.Invoke(Current); }

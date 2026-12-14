@@ -17,8 +17,12 @@ public enum ExplorerAppCommand
     ExtractDialog,
     ExtractHere,
     ExtractSmart,
-    ExtractToNamedFolder
+    ExtractToNamedFolder,
+    OpenTerminal
 }
+
+/// <summary>The terminal a folder opens in: Windows Terminal when installed, else PowerShell 7, else Windows PowerShell.</summary>
+public enum TerminalKind { WindowsTerminal, PowerShell7, WindowsPowerShell }
 
 public sealed class ExplorerAppLauncher
 {
@@ -33,19 +37,60 @@ public sealed class ExplorerAppLauncher
 
     private readonly string? _code;
     private readonly string? _bandizip;
+    private readonly (string Path, TerminalKind Kind)? _terminal;
 
-    private ExplorerAppLauncher(string? code, string? bandizip)
+    private ExplorerAppLauncher(string? code, string? bandizip, (string, TerminalKind)? terminal)
     {
         _code = code;
         _bandizip = bandizip;
+        _terminal = terminal;
     }
 
     public bool HasCode => _code is not null;
     public bool HasBandizip => _bandizip is not null;
+    public bool HasTerminal => _terminal is not null;
+    public TerminalKind? Terminal => _terminal?.Kind;
 
     public static ExplorerAppLauncher Detect() => new(
         FindExecutable("Code.exe", "Microsoft VS Code"),
-        FindExecutable("Bandizip.exe", "Bandizip"));
+        FindExecutable("Bandizip.exe", "Bandizip"),
+        FindTerminal());
+
+    /// <summary>
+    /// Windows Terminal's app alias, PowerShell 7 (App Paths or its install folder), or Windows PowerShell in System32.
+    /// </summary>
+    internal static (string, TerminalKind)? FindTerminal()
+    {
+        var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        if (Path.IsPathFullyQualified(local) && Path.Combine(local, "Microsoft", "WindowsApps", "wt.exe") is var wt && File.Exists(wt))
+            return (wt, TerminalKind.WindowsTerminal);
+        if (FindExecutable("pwsh.exe", Path.Combine("PowerShell", "7")) is { } pwsh) return (pwsh, TerminalKind.PowerShell7);
+        var system = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        var powershell = Path.Combine(system, "WindowsPowerShell", "v1.0", "powershell.exe");
+        return Path.IsPathFullyQualified(system) && File.Exists(powershell) ? (powershell, TerminalKind.WindowsPowerShell) : null;
+    }
+
+    /// <summary>
+    /// How a terminal opens in a folder. Windows Terminal gets the folder as "-d" (it splits its command line at ';', so such a
+    /// folder goes to PowerShell instead); PowerShell starts in the folder with no arguments, so the path never becomes a command.
+    /// </summary>
+    internal static ProcessStartInfo TerminalStart(string terminal, TerminalKind kind, string folder)
+    {
+        if (kind == TerminalKind.WindowsTerminal && !folder.Contains(';'))
+        {
+            var start = new ProcessStartInfo(terminal) { UseShellExecute = false, WorkingDirectory = folder };
+            start.ArgumentList.Add("-d");
+            start.ArgumentList.Add(folder);
+            return start;
+        }
+        var shell = kind == TerminalKind.WindowsTerminal
+            ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell", "v1.0", "powershell.exe")
+            : terminal;
+        // A console program started without a console gets a new console window.
+        var console = new ProcessStartInfo(shell) { UseShellExecute = false, CreateNoWindow = false, WorkingDirectory = folder };
+        console.ArgumentList.Add("-NoLogo");
+        return console;
+    }
 
     public static bool IsArchive(string path)
     {
@@ -60,13 +105,18 @@ public sealed class ExplorerAppLauncher
     public Result<Unit> Execute(ExplorerAppCommand command, IReadOnlyList<string> paths)
     {
         if (!Enum.IsDefined(command) || paths.Count == 0 ||
-            (command is ExplorerAppCommand.OpenInCode or ExplorerAppCommand.OpenArchive && paths.Count != 1))
+            (command is ExplorerAppCommand.OpenInCode or ExplorerAppCommand.OpenArchive or ExplorerAppCommand.OpenTerminal && paths.Count != 1))
             return Failure(ErrorCode.InvalidPath, "이 메뉴에 사용할 항목을 선택하세요.");
 
-        var executable = command == ExplorerAppCommand.OpenInCode ? _code : _bandizip;
+        var executable = command switch
+        {
+            ExplorerAppCommand.OpenInCode => _code,
+            ExplorerAppCommand.OpenTerminal => _terminal?.Path,
+            _ => _bandizip
+        };
         if (executable is null || !File.Exists(executable))
         {
-            var appName = command == ExplorerAppCommand.OpenInCode ? "Visual Studio Code" : "반디집";
+            var appName = command switch { ExplorerAppCommand.OpenInCode => "Visual Studio Code", ExplorerAppCommand.OpenTerminal => "터미널", _ => "반디집" };
             return Failure(ErrorCode.NotFound, $"설치된 {appName} 실행 파일을 찾을 수 없습니다.");
         }
 
@@ -92,12 +142,25 @@ public sealed class ExplorerAppLauncher
                     if (!isFile || !IsArchive(target))
                         return Failure(ErrorCode.UnsupportedPath, "압축 파일을 선택하세요.");
                 }
+                else if (command == ExplorerAppCommand.OpenTerminal)
+                {
+                    // A file opens the terminal in its folder.
+                    if (isFile) target = Path.GetDirectoryName(target) ?? target;
+                }
                 else if (command != ExplorerAppCommand.OpenInCode && Path.GetDirectoryName(target) is null)
                 {
                     return Failure(ErrorCode.UnsupportedPath, "드라이브 또는 공유 루트 아래의 압축할 항목을 선택하세요.");
                 }
 
                 targets.Add(target);
+            }
+
+            if (command == ExplorerAppCommand.OpenTerminal)
+            {
+                using var terminal = Process.Start(TerminalStart(executable, _terminal!.Value.Kind, targets[0]));
+                return terminal is null
+                    ? Failure(ErrorCode.Unknown, "Windows에서 터미널을 시작할 수 없습니다.")
+                    : Result<Unit>.Success(Unit.Value);
             }
 
             var start = new ProcessStartInfo(executable)
@@ -108,7 +171,7 @@ public sealed class ExplorerAppLauncher
 
             string[] arguments = command switch
             {
-                ExplorerAppCommand.OpenInCode or ExplorerAppCommand.OpenArchive => [],
+                ExplorerAppCommand.OpenInCode or ExplorerAppCommand.OpenArchive or ExplorerAppCommand.OpenTerminal => [],
                 ExplorerAppCommand.CompressDialog => ["cd", GetSuggestedArchivePath(targets[0])],
                 ExplorerAppCommand.CompressZip => ["bc", "-fmt:zip"],
                 ExplorerAppCommand.Compress7z => ["bc", "-fmt:7z"],

@@ -118,7 +118,7 @@ Phase 0의 초기 성능 임계값이 실측에 따라 바뀌었으면 최초 �
 | B2-05 | 즐겨찾기·정렬 옵션·격자 뷰 | versioned UI/settings 모델, 가상화 재검증 — **즐겨찾기 구현됨**(2026-12-08): `ui-state.json`의 `favorites`, **★ 즐겨찾기 ▾**·Ctrl+D·트리/목록 우클릭, 없으면 상위 폴더/루트/취소. **정렬 옵션·아이콘 보기 구현됨**(2026-12-08): 보기 메뉴, 폴더 먼저·숫자 순서, 가상화 타일 패널 |
 | B2-06 | 양쪽 패널 | 두 NavigationSession, 단일 파일 작업 큐 — **구현됨**(2026-12-07, 사용자 요청으로 선행): 오른쪽 `SecondPaneViewModel`, 패널 간 파일 복사·이동, 폴더 복사(하위 트리 검사 뒤, 이동은 제외) |
 | B2-07 | 네트워크 배포(SMB 우선) | 별도 DeploymentService·배포 큐, 탐색 원격 슬롯과 분리. 단계 D1~D5는 [네트워크 배포 설계](network-deployment-design.md) |
-| Phase 3 | VS Code/Codex/Terminal/Git 등 도구 연동 | 실제 CLI 버전 확인 후 명시적 실행 어댑터 |
+| Phase 3 | VS Code/Codex/Terminal/Git 등 도구 연동 | 실제 CLI 버전 확인 후 명시적 실행 어댑터 — **터미널 열기·Git 상태 구현됨**(2026-12-14, ADR-019): 우클릭·더 보기의 터미널 열기(Windows Terminal → PowerShell 7 → Windows PowerShell), 트리 프로젝트 행의 브랜치·변경 수. Codex 등 다른 도구는 남음 |
 | Phase 4 | 내용 색인·차이 비교·다중 Workspace | 실제 수요/데이터 규모와 인덱스 위치 정책부터 검토 |
 
 MVP에 현재 폴더 필터가 있으므로 Phase 2의 검색은 범위가 다른 기능이다. 검색·탭을 위해 Phase 0의 안전성 또는 성능 게이트를 생략하지 않는다.

@@ -19,7 +19,7 @@ public partial class MainWindow : Window
         services = value;
         DataContext = value.ViewModel;
         value.ViewModel.SetFolderSizeWindowActive(IsActive);
-        Activated += (_, _) => services?.ViewModel.SetFolderSizeWindowActive(true);
+        Activated += (_, _) => { services?.ViewModel.SetFolderSizeWindowActive(true); services?.ViewModel.WindowActivated(); };
         Deactivated += (_, _) => services?.ViewModel.SetFolderSizeWindowActive(false);
         SourceInitialized += (_, _) =>
         {

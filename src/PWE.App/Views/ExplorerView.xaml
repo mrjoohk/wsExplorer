@@ -26,6 +26,7 @@
                     <TextBlock Text="{Binding SizeText}" Style="{StaticResource TreeSizeText}" ToolTip="{Binding SizeToolTip}" FontWeight="SemiBold" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"/>
                     <ProgressBar Width="46" Height="5" Margin="5,0,0,0" Maximum="100" Value="{Binding SizeRatio, Mode=OneWay}" Foreground="{Binding SizeColor}" Visibility="{Binding HasSizeRatio, Converter={StaticResource VisibleIfTrue}}" ToolTip="{Binding SizeToolTip}" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding Availability}" Style="{StaticResource TreeSelectionText}" Margin="5,0,0,0" FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding GitText}" ToolTip="{Binding GitToolTip}" Style="{StaticResource TreeSelectionText}" Margin="6,0,0,0" FontSize="12" VerticalAlignment="Center"/>
                 </StackPanel>
                 </Border>
             </HierarchicalDataTemplate>
@@ -139,6 +140,7 @@
                                     <MenuItem Header="속성" Command="{Binding PropertiesCommand}"/>
                                     <MenuItem Header="탐색기에서 위치 열기" Command="{Binding ExplorerCommand}"/>
                                     <MenuItem Header="경로 복사" Command="{Binding CopyPathCommand}"/>
+                                    <MenuItem Header="지금 폴더에서 터미널 열기" Click="OnOpenTerminalHere" ToolTip="Windows Terminal(없으면 PowerShell)을 지금 보는 폴더에서 엽니다."/>
                                 </MenuItem>
                             </Menu>
                         </Border>
