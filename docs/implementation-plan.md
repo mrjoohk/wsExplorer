@@ -82,7 +82,7 @@ dotnet publish src/PWE.App/PWE.App.csproj -c Release -r win-x64 --self-contained
 
 자동 검사와 배포(2026-12-14):
 
-- **CI**(`.github/workflows/ci.yml`): main push와 PR마다 GitHub의 `windows-latest`에서 위 restore → Release build → 전체 test를 돌린다(Core·Windows Shell·STA UI). 용량 계산 시간 제한 시험이 부하로 시간 초과되면 작업을 다시 실행한다.
+- **CI**(`.github/workflows/ci.yml`): main push와 PR마다 GitHub의 `windows-latest`에서 위 restore → Release build → 전체 test를 돌린다(Core·Windows Shell·STA UI). 테스트는 `tools/ci-test.ps1`로 돌린다. 실패한 테스트가 있으면 전체를 한 번 더 돌리고, 첫 실행의 실패는 경고 주석으로 남긴다(GitHub 실행기에서 시간 제한 시험이 4번 중 2번 간헐 실패, 2026-12-14). 두 번째 실행의 실패와 테스트 호스트 중단만 작업을 실패시킨다. 첫 실행 경고가 반복되면 해당 시험의 시간 의존성을 고친다.
 - **릴리스**(`.github/workflows/release.yml`): `v<Version>` 태그를 push하면 같은 검사 뒤 self-contained win-x64를 게시하고, `tools/verify-release.ps1`(전역 .NET을 막고 스모크 시험, 패키지 안 런타임 확인)을 통과해야 ZIP과 `.sha256`을 GitHub Release에 올린다. 버전에 `-`가 있으면 사전 릴리스로 표시한다.
 - 순서: `Directory.Build.props`의 `<Version>`을 올려 커밋·push → CI 통과 확인 → `git tag v<Version>` 후 `git push origin v<Version>`. 태그와 `<Version>`이 다르면 릴리스 작업이 실패한다.
 - 로컬 확인: Windows PowerShell 5.1에서도 `powershell -ExecutionPolicy Bypass -File tools/verify-release.ps1 -PublishDirectory <게시 폴더>`로 같은 검증을 돌린다.
