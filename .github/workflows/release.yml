@@ -39,7 +39,8 @@ jobs:
         run: dotnet build ProjectWorkspaceExplorer.slnx -c Release --no-restore
 
       - name: Test
-        run: dotnet test ProjectWorkspaceExplorer.slnx -c Release --no-build
+        shell: pwsh
+        run: ./tools/ci-test.ps1
 
       - name: Publish self-contained win-x64
         run: dotnet publish src/PWE.App/PWE.App.csproj -c Release -r win-x64 --self-contained true --output artifacts/publish/win-x64

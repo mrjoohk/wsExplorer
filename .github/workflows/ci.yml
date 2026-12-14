@@ -45,7 +45,8 @@ jobs:
       # Core, Windows (real Shell file operations) and STA UI tests. Folder-size tests measure timing and
       # can time out on a busy machine; a rerun of the job is the remedy, not a skipped test.
       - name: Test
-        run: dotnet test ProjectWorkspaceExplorer.slnx -c Release --no-build
+        shell: pwsh
+        run: ./tools/ci-test.ps1
 
       - name: Upload test results
         if: failure()
