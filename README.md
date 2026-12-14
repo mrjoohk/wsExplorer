@@ -1,12 +1,14 @@
 # Project Workspace Explorer
 
+[![CI](https://github.com/mrjoohk/wsExplorer/actions/workflows/ci.yml/badge.svg)](https://github.com/mrjoohk/wsExplorer/actions/workflows/ci.yml)
+
 Windows 11에서 내부·외부 경로의 프로젝트를 한 화면으로 탐색하는 WPF 데스크톱 애플리케이션이다. 프로젝트 등록 정보는 사용자 데이터 영역에 보관하고, 파일 변경은 Windows Shell을 우선 활용한다.
 
 현재 상태는 **Phase 0 검증을 진행하며 구현한 개발 프리뷰**다. .NET 10 SDK 10.0.403으로 Core/Windows/WPF 앱을 빌드했고, 프로젝트 등록·탐색·상태 복원과 제한된 파일 작업을 연결했다. 휴지통 삭제·폴더 변경·외부 Cut은 검증 전 차단하며 전체 MVP 완료로 표시하지 않는다.
 
 [사용 방법](docs/user-guide.md) · [구현 상태](docs/implementation-status.md) · [초기 검증 결과](reports/phase0/2026-11-02/verification.md) · [용량 표시·부하 검토](docs/folder-size-performance.md) · [디자인 기준](design-system/wsexplorer/MASTER.md) · [현재 검증](reports/performance/2026-11-06-ux-polish/verification.md)
 
-실행 패키지: [Windows x64 개발 프리뷰 ZIP](artifacts/PWE-0.1.0-preview.16-win-x64.zip). 기존 앱을 종료한 뒤 압축을 풀고 `PWE.App.exe`를 실행한다. 별도 .NET 설치는 필요 없다.
+실행 패키지: [GitHub Releases](https://github.com/mrjoohk/wsExplorer/releases)의 `PWE-<버전>-win-x64.zip`(SHA-256 파일 함께 게시). 기존 앱을 종료한 뒤 압축을 풀고 `PWE.App.exe`를 실행한다. 별도 .NET 설치는 필요 없다. 로컬에서 만든 패키지는 `artifacts/`에 생긴다(저장소에는 올리지 않음).
 
 소스 실행: `powershell -ExecutionPolicy Bypass -File tools/run.ps1`(.NET 10 SDK 필요).
 

@@ -80,6 +80,13 @@ dotnet test tests/PWE.UiTests/PWE.UiTests.csproj -c Release
 dotnet publish src/PWE.App/PWE.App.csproj -c Release -r win-x64 --self-contained true -o artifacts/publish/win-x64
 ```
 
+자동 검사와 배포(2026-12-14):
+
+- **CI**(`.github/workflows/ci.yml`): main push와 PR마다 GitHub의 `windows-latest`에서 위 restore → Release build → 전체 test를 돌린다(Core·Windows Shell·STA UI). 용량 계산 시간 제한 시험이 부하로 시간 초과되면 작업을 다시 실행한다.
+- **릴리스**(`.github/workflows/release.yml`): `v<Version>` 태그를 push하면 같은 검사 뒤 self-contained win-x64를 게시하고, `tools/verify-release.ps1`(전역 .NET을 막고 스모크 시험, 패키지 안 런타임 확인)을 통과해야 ZIP과 `.sha256`을 GitHub Release에 올린다. 버전에 `-`가 있으면 사전 릴리스로 표시한다.
+- 순서: `Directory.Build.props`의 `<Version>`을 올려 커밋·push → CI 통과 확인 → `git tag v<Version>` 후 `git push origin v<Version>`. 태그와 `<Version>`이 다르면 릴리스 작업이 실패한다.
+- 로컬 확인: Windows PowerShell 5.1에서도 `powershell -ExecutionPolicy Bypass -File tools/verify-release.ps1 -PublishDirectory <게시 폴더>`로 같은 검증을 돌린다.
+
 GUI/STA/사용자 입력이 필요한 테스트와 VM 전용 파괴 조건 시험은 실행 방법·필요 환경을 별도로 제공한다. 일반 단위 테스트 실행만으로 그 항목들이 통과했다고 간주하지 않는다.
 
 ## 4. Phase 1 최종 인수와 전달물

@@ -1,0 +1,57 @@
+# Builds and runs every test on a clean Windows runner for each push to main and each pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+      DOTNET_NOLOGO: '1'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Cache NuGet packages
+        uses: actions/cache@v4
+        with:
+          path: .tools/nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Restore
+        run: dotnet restore ProjectWorkspaceExplorer.slnx
+
+      - name: Build
+        run: dotnet build ProjectWorkspaceExplorer.slnx -c Release --no-restore
+
+      # Core, Windows (real Shell file operations) and STA UI tests. Folder-size tests measure timing and
+      # can time out on a busy machine; a rerun of the job is the remedy, not a skipped test.
+      - name: Test
+        run: dotnet test ProjectWorkspaceExplorer.slnx -c Release --no-build
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            **/TestResults/**
+          if-no-files-found: ignore

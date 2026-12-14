@@ -1,0 +1,78 @@
+# Publishes the self-contained win-x64 package to a GitHub Release when a version tag (v0.1.0-preview.16) is pushed.
+# The tag must equal "v" + <Version> in Directory.Build.props, so the package always carries the version it is named for.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+      DOTNET_SKIP_FIRST_TIME_EXPERIENCE: '1'
+      DOTNET_NOLOGO: '1'
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Check the tag against the version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content -Raw Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ("v$version" -ne $env:TAG) { throw "Tag $env:TAG does not match <Version>$version</Version> in Directory.Build.props." }
+          "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Restore
+        run: dotnet restore ProjectWorkspaceExplorer.slnx
+
+      - name: Build
+        run: dotnet build ProjectWorkspaceExplorer.slnx -c Release --no-restore
+
+      - name: Test
+        run: dotnet test ProjectWorkspaceExplorer.slnx -c Release --no-build
+
+      - name: Publish self-contained win-x64
+        run: dotnet publish src/PWE.App/PWE.App.csproj -c Release -r win-x64 --self-contained true --output artifacts/publish/win-x64
+
+      # Runs the published app's smoke test with any installed .NET runtime blocked.
+      - name: Verify the package
+        shell: pwsh
+        run: ./tools/verify-release.ps1 -PublishDirectory artifacts/publish/win-x64
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $name = "PWE-$env:VERSION-win-x64.zip"
+          $zip = Join-Path (Resolve-Path artifacts).Path $name
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::CreateFromDirectory((Resolve-Path artifacts/publish/win-x64).Path, $zip, [IO.Compression.CompressionLevel]::Optimal, $false)
+          $hash = (Get-FileHash $zip -Algorithm SHA256).Hash
+          "$hash  $name" | Out-File -FilePath "$zip.sha256" -Encoding ascii -NoNewline
+          "ZIP=$zip" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "SHA256=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
+      - name: Create the GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @"
+          Windows x64 개발 프리뷰(자체 포함). 기존 앱을 종료하고 압축을 푼 뒤 ``PWE.App.exe``를 실행한다. 별도 .NET 설치는 필요 없다.
+
+          SHA-256: ``$env:SHA256``
+
+          아직 Phase 1 인수 전의 개발 프리뷰다. 휴지통 삭제, 폴더 이동·이름 변경, 외부 잘라내기는 막혀 있다.
+          "@
+          $flags = @()
+          if ($env:VERSION -match '-') { $flags += '--prerelease' }
+          gh release create $env:TAG $env:ZIP "$env:ZIP.sha256" --title "PWE $env:VERSION" --notes $notes --generate-notes @flags
